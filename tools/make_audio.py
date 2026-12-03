@@ -33,7 +33,10 @@ async def main():
         if os.path.exists(path) and os.path.getsize(path) > 0:
             return
         # een punt erachter laat de stem de toon volledig uitspreken
-        text = it["text"] if it["text"][-1] in END else it["text"] + "。"
+        # "say" (optioneel) wordt uitgesproken i.p.v. "text": voor losse tekens die de stem
+        # anders met de verkeerde toon leest, bv. 什 -> 神 (shén) en 兴 -> 幸 (xìng)
+        text = it.get("say") or it["text"]
+        text = text if text[-1] in END else text + "。"
         async with sem:
             if await one(text, rate, path):
                 made += 1

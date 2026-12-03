@@ -18,6 +18,13 @@ Microsoft Edge, via `edge-tts`). Daardoor werkt het geluid op elke pc en gsm,
 ook als daar geen Chinese stem geïnstalleerd is. Lukt een bestand niet, dan
 gebruikt de pagina de stem van je toestel.
 
+## Nieuwe lessen
+
+Krijg je nieuwe tekens of woorden? Stuur de slides of de lijst door, dan werk ik
+de zip bij. Jij hoeft daarna alleen de mappen `site` en `tools` opnieuw te uploaden
+(via **Add file > Upload files**, bestaande bestanden overschrijven). De rest
+blijft staan; GitHub publiceert vanzelf opnieuw en maakt de nieuwe audio.
+
 ## Lokaal openen
 
 Dubbelklikken op `site/index.html` werkt niet helemaal (de browser blokkeert

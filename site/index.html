@@ -119,7 +119,7 @@ h2.sec{font-size:22px;margin:40px 0 4px}
 .it.s1{border-color:var(--grid)}.it.s2,.it.s3{border-color:var(--gold);background:var(--goldsoft)}
 .foot{margin-top:24px;font-size:13px;color:var(--mut)}
 .foot button{background:none;border:0;text-decoration:underline;color:var(--mut);padding:8px 0;min-height:44px}
-.credit{margin:8px 0 24px;font-size:12px;color:var(--mut);text-align:center}
+.top .note{margin:10px 0 0;font-size:12px;line-height:1.45;opacity:.85}
 @media(max-width:600px){.card{min-height:640px}.backgrid{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:12px}.facts dl{text-align:left}.keys{display:none}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
@@ -128,6 +128,7 @@ h2.sec{font-size:22px;margin:40px 0 4px}
 <header class="top">
   <h1><span class="hz">汉字</span> Flashcards</h1>
   <p>48 tekens en 215 woorden uit je lessen Chinees. Draai de kaart om, bekijk de trekvolgorde en zeg eerlijk hoe goed je hem kent.</p>
+  <p class="note">Gemaakt door Alexander, niet officieel. De audio is computergegenereerd. Sommige pinyin en betekenissen zijn aangevuld, dus controleer bij twijfel met de cursus.</p>
 </header>
 <main class="wrap">
   <div class="bar" id="decks"></div>
@@ -156,7 +157,6 @@ h2.sec{font-size:22px;margin:40px 0 4px}
   <p class="sub">Goud = ken je, roze = bijna. Tik op een kaart om hem meteen te oefenen.</p>
   <div class="list" id="list"></div>
   <div class="foot">Je voortgang wordt alleen in deze browser bewaard. <button id="reset" type="button">Voortgang wissen</button></div>
-  <p class="credit">Made by Alex</p>
 </main>
 <script>/**
  * Hanzi Writer v3.7.2 | https://chanind.github.io/hanzi-writer
@@ -238,7 +238,9 @@ const speech = window.speechSynthesis;
 let zhVoice = null;
 function pickVoice(){ try{ const vs=speech.getVoices(); zhVoice = vs.find(v=>/^zh[-_]CN/i.test(v.lang)) || vs.find(v=>/^zh/i.test(v.lang)&&!/HK|yue/i.test(v.lang)) || vs.find(v=>/^cmn/i.test(v.lang)) || null; }catch(e){} }
 if(speech){ pickVoice(); try{ speech.addEventListener("voiceschanged", pickVoice); }catch(e){} }
-function sayText(d){ return d.hz.replace(/\s*\/\s*〇/,"").replace(/[()（）]/g," ").replace(/…+/g,"，"); }
+// losse tekens die een stem anders met de verkeerde toon leest: een klankgelijk teken laten uitspreken
+const SAY_AS = {"什":"神", "兴":"幸"};
+function sayText(d){ if(!isW(d) && SAY_AS[d.hz]) return SAY_AS[d.hz]; return d.hz.replace(/\s*\/\s*〇/,"").replace(/[()（）]/g," ").replace(/…+/g,"，"); }
 function say(rate, btn){
   const m = btn.closest(".face")?.querySelector(".saymsg") || null;
   if(m) m.textContent="";
