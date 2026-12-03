@@ -1,6 +1,7 @@
 // Offline-ondersteuning voor de flashcards.
 // - De pagina zelf: eerst het netwerk (zodat updates meteen binnenkomen), anders de bewaarde versie.
-// - Audio: één keer gedownload = voor altijd bewaard (cache "hanzi-audio").
+// - Audio: meteen de bewaarde versie afspelen, en op de achtergrond kijken of er een nieuwe opname is
+//   (hoogstens één keer per uur per bestand). Een verbeterde opname komt zo één keer afspelen later binnen.
 // - strokes.json, iconen en lettertypes: bewaarde versie meteen, op de achtergrond bijwerken.
 // Verander CORE_CACHE (v1 -> v2) als je de lijst CORE aanpast.
 const CORE_CACHE = "hanzi-core-v1", AUDIO = "hanzi-audio", FONTS = "hanzi-fonts";
@@ -19,7 +20,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin === location.origin) {
-    if (url.pathname.includes("/audio/")) e.respondWith(audio(req));
+    if (url.pathname.includes("/audio/")) e.respondWith(audio(req, e));
     else if (req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")) e.respondWith(page(req));
     else e.respondWith(fresh(req, CORE_CACHE));
   } else if (/(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
@@ -44,10 +45,22 @@ async function fresh(req, name) {
 }
 
 // Audio-elementen vragen vaak een stukje (Range). Uit de cache geven we dat stukje zelf terug (206).
-async function audio(req) {
+const checked = new Map();
+async function refreshAudio(c, key) {
+  const now = Date.now();
+  if (now - (checked.get(key) || 0) < 3600e3) return;
+  checked.set(key, now);
+  try {
+    // "no-cache": de browser vraagt de server of het bestand veranderd is (meestal een klein 304-antwoord)
+    const r = await fetch(key, { cache: "no-cache" });
+    if (r.ok) await c.put(key, r);
+  } catch (e) {}
+}
+async function audio(req, evt) {
   const c = await caches.open(AUDIO), key = req.url.split("#")[0];
   let res = await c.match(key);
-  if (!res) {
+  if (res) evt.waitUntil(refreshAudio(c, key));
+  else {
     let r;
     try { r = await fetch(key); } catch (e) { return Response.error(); }
     if (!r.ok) return r;

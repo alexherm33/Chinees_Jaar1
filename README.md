@@ -1,6 +1,6 @@
 # Hanzi flashcards
 
-48 tekens en 215 woorden (CHIN1), met trekvolgorde en uitspraak.
+48 tekens en 215 woorden Chinees, met trekvolgorde en uitspraak.
 
 Tabbladen bovenaan de pagina:
 

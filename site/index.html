@@ -6,6 +6,7 @@
 <title>Hanzi flashcards</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
+<script>try{var t=JSON.parse(localStorage.getItem("hz-pref")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Hanzi">
@@ -47,9 +48,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .track .k{background:var(--gold)}.track .b{background:var(--grid)}
 .prog b{color:var(--ink);white-space:nowrap}
 .stage{perspective:1400px;margin-top:6px}
-.card{position:relative;width:100%;min-height:520px;border:0;padding:0;background:none;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1);display:block;text-align:left}
+.card{position:relative;width:100%;min-height:520px;border:0;padding:0;background:none;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1);display:grid;text-align:left}
 .card.flip{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:2px solid var(--red);border-radius:18px;padding:22px;display:flex;flex-direction:column;box-shadow:0 10px 0 -4px var(--redsoft)}
+.face{position:relative;grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:2px solid var(--red);border-radius:18px;padding:22px;display:flex;flex-direction:column;box-shadow:0 10px 0 -4px var(--redsoft)}
 .back{transform:rotateY(180deg)}
 .tag{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut);font-weight:600}
 .tag span:last-child{color:var(--red)}
@@ -101,8 +102,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .facts dt{color:var(--mut)}
 .facts dd{margin:0}
 .facts dd .hz{font-size:17px}
-.t1{color:#1f6fd1}.t2{color:#1d9b4a}.t3{color:#b97c00}.t4{color:var(--red)}
-:root[data-theme=dark] .t1{color:#6fb0ff}
+.t1{color:light-dark(#1f6fd1,#6fb0ff)}.t2{color:#1d9b4a}.t3{color:#b97c00}.t4{color:var(--red)}
 .rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
 .rate button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 .rate small{font-weight:400;color:var(--mut);font-size:13px}
@@ -127,6 +127,20 @@ h2.sec{font-size:22px;margin:40px 0 4px}
 .foot{margin-top:24px;font-size:13px;color:var(--mut)}
 .foot button{background:none;border:0;text-decoration:underline;color:var(--mut);padding:8px 0;min-height:44px}
 [hidden]{display:none!important}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.toprow h1{flex:1}
+.topr{flex:none;display:flex;gap:6px;align-items:center}
+@media(max-width:420px){.top h1{font-size:26px;gap:8px}.streak{font-size:13px;padding:3px 8px}}
+.streak{font-size:14px;font-weight:700;white-space:nowrap;background:rgba(255,255,255,.16);border-radius:16px;padding:4px 10px}
+.streak:empty{display:none}
+.themebtn{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);background:none;color:#fff;font-size:20px;line-height:1;display:grid;place-items:center}
+.themebtn:hover{background:rgba(255,255,255,.14)}
+.duec{border-color:var(--gold)!important;color:var(--gold)}
+.duec[aria-pressed=true]{background:var(--gold)!important;color:#fff!important}
+.search{width:100%;min-height:46px;margin:0 0 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:0 14px}
+.search:focus{outline:none;border-color:var(--red)}
+.facts dd.rel{display:flex;flex-wrap:wrap;gap:2px 12px}
+.facts dd.rel .hz{font-size:17px}
 .foot p{margin:0 0 6px}
 .foot .app{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .foot .app h2{font-size:15px;margin:0 0 4px;color:var(--ink)}
@@ -213,13 +227,19 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .top .note{margin:10px 0 0;font-size:12px;line-height:1.45;opacity:.85}
+.cell .hw{touch-action:none}
+.cell.big{width:min(340px,84vw)}
+.card.drawing .facts{display:none}
 @media(max-width:600px){.card{min-height:640px}.backgrid{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:12px}.facts dl{text-align:left}.keys{display:none}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
 <body>
 <header class="top">
+  <div class="toprow">
   <h1><span class="hz">汉字</span> Flashcards</h1>
+  <div class="topr"><span class="streak" id="streak" role="status"></span><button class="themebtn" id="theme" type="button"></button></div>
+  </div>
   <p>48 tekens en 215 woorden uit je lessen Chinees. Draai de kaart om, bekijk de trekvolgorde en zeg eerlijk hoe goed je hem kent.</p>
   <p class="note">Gemaakt door Alexander, niet officieel. De audio is computergegenereerd. Sommige pinyin en betekenissen zijn aangevuld, dus controleer bij twijfel met de cursus.</p>
 </header>
@@ -252,6 +272,7 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
   </div>
   <h2 class="sec" id="alltitle">Alle tekens</h2>
   <p class="sub">Goud = ken je, roze = bijna. Tik op een kaart om hem meteen te oefenen.</p>
+  <input class="search" id="q" type="search" placeholder="Zoek op Nederlands, pinyin of teken" aria-label="Zoeken in alle kaarten" autocomplete="off" spellcheck="false">
   <div class="list" id="list"></div>
   </div>
   <section id="v-ex" hidden></section>
@@ -285,9 +306,19 @@ const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(
 let box = store.get("hz-box",{});
 let hard = new Set(store.get("hz-hard",[]));
 const saveHard = () => store.set("hz-hard",[...hard]);
-let st = Object.assign({deck:"c",les:"all",mode:"nl",view:"cards",zpy:true,znl:true,pfaint:4,porder:true,tmode:1}, store.get("hz-pref",{}));
+// Herhalen op tijd: per kaart de dag waarop hij terugkomt (d) en de tussenpoos in dagen (iv).
+// Ken ik: 1, 3, 7, 14, 30, 60 dagen. Bijna: morgen. Nog niet: vandaag nog.
+const dayNo = () => { const t=new Date(); return Math.floor((t.getTime()-t.getTimezoneOffset()*60000)/864e5); };
+const IV = [1,3,7,14,30,60];
+let due = store.get("hz-due",{});
+{ const t=dayNo(); let ch=false; for(const id in box){ if(box[id]>=2 && !due[id]){ due[id]={d:t+3,iv:3}; ch=true; } } if(ch) store.set("hz-due",due); }
+const isDue = d => !!due[d.id] && due[d.id].d<=dayNo();
+// Reeks: elke dag minstens GOAL kaarten of antwoorden
+const GOAL = 10;
+let days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0});
+let st = Object.assign({deck:"c",les:"all",mode:"nl",view:"cards",zpy:true,znl:true,pfaint:4,porder:true,tmode:1,theme:"auto",tmix:false}, store.get("hz-pref",{}));
 if(!DK[st.deck]) st.deck="c"; D = DK[st.deck];
-if(st.les!=="all" && !(st.les==="hard" ? D.some(d=>hard.has(d.id)) : D.some(d=>d.les===st.les))) st.les="all";
+if(st.les!=="all" && !(st.les==="hard" ? D.some(d=>hard.has(d.id)) : st.les==="due" ? D.some(isDue) : D.some(d=>d.les===st.les))) st.les="all";
 let queue = [], cur = null, flipped = false, W = null;
 let S = {}, ci = 0;
 const cjk = d => [...d.hz].filter(ch=>/[\u4e00-\u9fff]/.test(ch));
@@ -297,22 +328,53 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const tone = p => /[āēīōūǖ]/.test(p)?1:/[áéíóúǘ]/.test(p)?2:/[ǎěǐǒǔǚăĕĭŏŭ]/.test(p)?3:/[àèìòùǜ]/.test(p)?4:0;
 const pin = p => p.split(/(\s*\/\s*|\s+)/).map(w=>{const t=tone(w);return t?`<span class="t${t}">${esc(w)}</span>`:esc(w)}).join("");
 const grid = `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="var(--grid)" stroke-width=".8" stroke-dasharray="3 3" fill="none"><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100"/></g></svg>`;
-const inSel = d => st.les==="all" || (st.les==="hard" ? hard.has(d.id) : d.les===st.les);
+const inSel = d => st.les==="all" || (st.les==="hard" ? hard.has(d.id) : st.les==="due" ? isDue(d) : d.les===st.les);
 const nHard = () => D.filter(d=>hard.has(d.id)).length;
+const nDue = () => D.filter(isDue).length;
 function chips(){
   if(st.les==="hard" && !nHard()) st.les="all";
   $("decks").innerHTML = [["c","Tekens",DK.c.length],["w","Woorden",DK.w.length]].map(([k,n,c])=>`<button class="deck" type="button" data-deck="${k}" aria-pressed="${st.deck===k}">${n}<small>${c}</small></button>`).join("");
-  $("alltitle").textContent = st.les==="hard"?"Moeilijke kaarten":st.deck==="c"?"Alle tekens":"Alle woorden";
-  const LES = st.deck==="c"?LESC:LESW, nh = nHard(), sl = $("lessons").scrollLeft;
+  const LES = st.deck==="c"?LESC:LESW, nh = nHard(), nd = nDue(), sl = $("lessons").scrollLeft;
   setTimeout(()=>{ $("lessons").scrollLeft = sl; });
-  $("lessons").innerHTML = `<span class="lbl">${st.deck==="c"?"Les":"Thema"}</span>`+LES.map(([k,n])=>`<button class="chip" type="button" data-les="${esc(k)}" aria-pressed="${st.les===k}">${esc(n)}</button>`).join("")
-    + (nh?`<button class="chip hardc" type="button" data-les="hard" aria-pressed="${st.les==="hard"}" title="Kaarten die je op Nog niet zette of fout had">Moeilijk ${nh}</button>`:"");
+  const chip = ([k,n]) => `<button class="chip" type="button" data-les="${esc(k)}" aria-pressed="${st.les===k}">${esc(n)}</button>`;
+  // Vandaag en Moeilijk vooraan, zodat je ze op een gsm meteen ziet
+  $("lessons").innerHTML = `<span class="lbl">${st.deck==="c"?"Les":"Thema"}</span>` + chip(LES[0])
+    + (nd || st.les==="due" ? `<button class="chip duec" type="button" data-les="due" aria-pressed="${st.les==="due"}" title="Kaarten die vandaag terugkomen">Vandaag ${nd}</button>` : "")
+    + (nh ? `<button class="chip hardc" type="button" data-les="hard" aria-pressed="${st.les==="hard"}" title="Kaarten die je op Nog niet zette of fout had">Moeilijk ${nh}</button>` : "")
+    + LES.slice(1).map(chip).join("");
   $("modes").innerHTML = '<span class="lbl">Vraag</span>'+MODES.map(([k,n])=>`<button class="chip" type="button" data-mode="${k}" aria-pressed="${st.mode===k}">${n}</button>`).join("");
+}
+// reeks bijhouden: elke beoordeelde kaart of elk antwoord telt
+function practiced(){
+  const t=dayNo(); if(days.day!==t){ days.day=t; days.n=0; }
+  days.n++;
+  if(days.n>=GOAL && days.last!==t){ days.streak = days.last===t-1 ? days.streak+1 : 1; days.last=t; }
+  store.set("hz-days",days); showStreak();
+}
+function showStreak(){
+  const t=dayNo(), el=$("streak"), alive = days.last>=t-1 ? days.streak : 0, n = days.day===t ? days.n : 0;
+  let txt, tip;
+  if(days.last===t){ txt=`🔥 ${alive}`; tip=`${alive} ${alive===1?"dag":"dagen"} op rij geoefend. Goed bezig!`; }
+  else if(alive){ txt=`🔥 ${alive} · ${n}/${GOAL}`; tip=`Oefen vandaag nog ${GOAL-n} kaarten om je reeks van ${alive} ${alive===1?"dag":"dagen"} te houden.`; }
+  else { txt=`${n}/${GOAL} vandaag`; tip=`Oefen ${GOAL} kaarten per dag om een reeks te starten.`; }
+  el.textContent=txt; el.title=tip; el.setAttribute("aria-label",tip);
+}
+// thema: automatisch (volgt je toestel), licht of donker
+const THEMES = {auto:["◐","automatisch"], light:["☀","licht"], dark:["☾","donker"]};
+function applyTheme(){
+  if(!THEMES[st.theme]) st.theme="auto";
+  if(st.theme==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",st.theme);
+  const [ic,nm]=THEMES[st.theme], b=$("theme"); b.textContent=ic; b.title=`Thema: ${nm} (tik om te wisselen)`; b.setAttribute("aria-label",`Thema: ${nm}. Tik om te wisselen.`);
+}
+function cycleTheme(){
+  st.theme = {auto:"light", light:"dark", dark:"auto"}[st.theme] || "auto";
+  store.set("hz-pref",st); applyTheme();
+  if(st.view==="cards" && cur){ const f=flipped; render(); if(f && W) W.showCharacter(); }
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function build(){
   const sel = D.filter(inSel);
-  let todo = st.les==="hard" ? sel.slice() : sel.filter(d=>(box[d.id]||0)<2);
+  let todo = st.les==="hard"||st.les==="due" ? sel.slice() : sel.filter(d=>(box[d.id]||0)<2 || isDue(d));
   if(!todo.length) todo = sel.slice();
   queue = shuffle(todo).sort((a,b)=>(box[a.id]||0)-(box[b.id]||0));
   next();
@@ -324,12 +386,21 @@ function next(){
   $("stage").style.display = has?"":"none";
   $("done").style.display = has?"none":"block";
   if(!has){
-    const sel=D.filter(inSel), k=sel.filter(d=>(box[d.id]||0)>=2).length;
-    $("donetxt").textContent = `Je kent nu ${k} van de ${sel.length} tekens in deze selectie.`;
+    const sel=D.filter(inSel), k=sel.filter(d=>(box[d.id]||0)>=2).length, t=dayNo();
+    const tm=D.filter(d=>due[d.id] && due[d.id].d===t+1).length, extra = tm ? ` Morgen ${tm===1?"komt 1 kaart":"komen "+tm+" kaarten"} terug.` : "";
+    $("donetxt").textContent = st.les==="due" ? `Alles voor vandaag is herhaald!${extra}` : `Je kent nu ${k} van de ${sel.length} ${st.deck==="c"?"tekens":"woorden"} in deze selectie.${extra}`;
   } else render();
   rateState(); progress(); list();
 }
+// woorden uit de woordenlijst met dit teken erin (de kortste eerst, max. 4)
+function relHtml(d){
+  const ch = cjk(d)[0]; if(!ch) return "";
+  const seen = new Set([d.hz]), r = [];
+  for(const w of DK.w.slice().sort((a,b)=>a.hz.length-b.hz.length)){ if(r.length>=4) break; if(w.hz.includes(ch) && !seen.has(w.hz)){ seen.add(w.hz); r.push(w); } }
+  return r.length ? `<dt>Woorden</dt><dd class="rel">${r.map(w=>`<span><span class="hz">${esc(w.hz)}</span> ${esc(w.py)}</span>`).join("")}</dd>` : "";
+}
 function render(){
+  $("card").classList.remove("drawing");
   const d=cur, w=isW(d), cs=cjk(d), one=cs.length<=1 && !w || (w && [...d.hz].length===1);
   if(ci>=cs.length) ci=0;
   const c=cs[ci]||null, long=[...d.hz].length>5;
@@ -339,11 +410,11 @@ function render(){
     : `<div class="mid">${one?`<div class="cell">${grid}<div class="hz">${esc(d.hz)}</div></div>`:`<div class="hz wordbig${long?" long":""}">${esc(d.hz)}</div>`}<div class="hint">Wat betekent dit en hoe spreek je het uit?</div></div>`;
   $("front").innerHTML = head+front;
   const pick = cs.length>1 ? `<div class="pick">${cs.map((ch,i)=>`<button type="button" class="hz" data-ci="${i}" aria-pressed="${i===ci}" aria-label="Trekvolgorde van ${esc(ch)}">${esc(ch)}</button>`).join("")}</div>` : "";
-  const ctrl = c ? `<div class="swb"><button class="mini" id="play" type="button">Trekvolgorde</button><button class="mini" id="quiz" type="button" aria-pressed="false">Zelf tekenen</button></div><div class="swmsg" id="swmsg">${!w&&c!==d.hz?"Trekvolgorde van "+esc(c):""}</div>` : "";
+  const ctrl = c ? `<div class="swb"><button class="mini" id="play" type="button">Trekvolgorde</button><button class="mini" id="quiz" type="button" aria-pressed="false">Zelf tekenen</button><button class="mini" id="blind" type="button" aria-pressed="${!!st.blind}" title="Tekenen zonder grijs voorbeeld">Zonder voorbeeld</button></div><div class="swmsg" id="swmsg">${!w&&c!==d.hz?"Trekvolgorde van "+esc(c):""}</div>` : "";
   const cell = c ? `<div class="cell" id="bcell">${grid}<div class="hz">${esc(c)}</div><div class="hw" id="hw"></div></div>` : "";
   const facts = w
     ? `<div class="facts">${one?"":`<div class="hz hzw${long?" long":""}">${esc(d.hz)}</div>`}<div class="big">${pinC(d.py)}</div>${tonesHtml(d.py)}${sayBtns()}<div class="mean">${esc(d.nl)}</div>${d.ex?`<dl><dt>Let op</dt><dd class="hz">${esc(d.ex)}</dd></dl>`:""}${d.add?`<div class="addn">Pinyin en betekenis aangevuld, stonden niet op je lijst.</div>`:""}</div>`
-    : `<div class="facts"><div class="big">${pinC(d.py)}</div>${tonesHtml(d.py)}${sayBtns()}<div class="mean">${esc(d.nl)}</div><dl>${d.key?`<dt>Opbouw</dt><dd class="hz">${esc(d.key)}</dd>`:""}<dt>Trekjes</dt><dd>${d.n}</dd>${d.ex?`<dt>Voorbeeld</dt><dd class="hz">${esc(d.ex)}</dd>`:""}</dl></div>`;
+    : `<div class="facts"><div class="big">${pinC(d.py)}</div>${tonesHtml(d.py)}${sayBtns()}<div class="mean">${esc(d.nl)}</div><dl>${d.key?`<dt>Opbouw</dt><dd class="hz">${esc(d.key)}</dd>`:""}<dt>Trekjes</dt><dd>${d.n}</dd>${d.ex?`<dt>Voorbeeld</dt><dd class="hz">${esc(d.ex)}</dd>`:""}${relHtml(d)}</dl></div>`;
   $("back").innerHTML = head+`<div class="backgrid"><div class="sw">${cell}${pick}${ctrl}</div>${facts}</div>`;
   mkWriter();
 }
@@ -435,44 +506,84 @@ function sc(d){const ch=cjk(d)[ci]; return ch&&S[ch]?ch:null}
 function msg(t){const m=$("swmsg"); if(m) m.textContent=t}
 function mkWriter(){
   W=null; const c=cur&&sc(cur); if(!c||!window.HanziWriter) return;
+  $("hw").innerHTML="";
   const cell=$("bcell"), size=cell.clientWidth-4, ink=getComputedStyle(document.body).color, red=getComputedStyle(cell).borderTopColor;
   try{
     W=HanziWriter.create($("hw"),c,{width:size,height:size,padding:Math.round(size*.07),showOutline:true,showCharacter:true,strokeColor:ink,radicalColor:red,outlineColor:"rgba(140,120,115,.28)",highlightColor:red,drawingColor:ink,drawingWidth:Math.max(6,size/22),strokeAnimationSpeed:1.1,delayBetweenStrokes:220,charDataLoader:(ch,done)=>done(S[ch])});
     cell.classList.add("live");
   }catch(e){W=null}
 }
-function play(){ if(!W) return; W.cancelQuiz(); const q=$("quiz"); if(q) q.setAttribute("aria-pressed","false"); msg(""); W.animateCharacter(); }
+// op een gsm wordt het tekenvak groot zolang je tekent (de uitleg ernaast verdwijnt dan even)
+const phone = () => matchMedia("(max-width:600px)").matches;
+function setBig(on){
+  const cell=$("bcell"); if(!cell || cell.classList.contains("big")===on) return;
+  cell.classList.toggle("big",on); $("card").classList.toggle("drawing",on); mkWriter();
+}
+function endQuiz(){
+  if(!W) return; W.cancelQuiz();
+  const q=$("quiz"); if(q) q.setAttribute("aria-pressed","false"); msg("");
+  if($("bcell")?.classList.contains("big")) setBig(false); else { W.showOutline(); W.showCharacter(); }
+}
+function play(){ if(!W) return; endQuiz(); if(W) W.animateCharacter(); }
 function quiz(){
   if(!W) return; const q=$("quiz"), on=q.getAttribute("aria-pressed")!=="true";
-  q.setAttribute("aria-pressed",String(on));
-  if(!on){W.cancelQuiz(); W.showCharacter(); msg(""); return;}
-  msg("Teken trek 1 in het vak");
+  if(!on){ endQuiz(); return; }
+  W.cancelQuiz();
+  if(phone()) setBig(true);
+  if(!W) return;
+  q.setAttribute("aria-pressed","true");
+  const blind = !!st.blind, d0 = cur;
+  if(blind) W.hideOutline(); else W.showOutline();
+  msg(blind ? "Teken uit je geheugen: trek 1" : "Teken trek 1 in het vak");
   W.quiz({showHintAfterMisses:3,
     onCorrectStroke:s=>msg(s.strokesRemaining?`Goed! Trek ${s.strokeNum+2} van ${s.strokeNum+1+s.strokesRemaining}`:""),
     onMistake:s=>msg(s.mistakesOnStroke>=3?"Volg de hint die oplicht":"Niet helemaal, probeer die trek opnieuw"),
-    onComplete:s=>{msg(s.totalMistakes?`Klaar, met ${s.totalMistakes} ${s.totalMistakes===1?"fout":"fouten"}`:"Perfect, geen fouten!"); q.setAttribute("aria-pressed","false");}});
+    onComplete:s=>{ msg(s.totalMistakes?`Klaar, met ${s.totalMistakes} ${s.totalMistakes===1?"fout":"fouten"}`:"Perfect, geen fouten!"); q.setAttribute("aria-pressed","false");
+      if(W) W.showOutline();
+      // na even kijken terug naar de gewone kaart
+      if($("bcell")?.classList.contains("big")) setTimeout(()=>{ if(cur===d0 && $("quiz")?.getAttribute("aria-pressed")!=="true"){ const m=$("swmsg")?.textContent; setBig(false); msg(m||""); } },1600); }});
+}
+function toggleBlind(btn){
+  st.blind = !st.blind; store.set("hz-pref",st); btn.setAttribute("aria-pressed", String(st.blind));
+  if($("quiz")?.getAttribute("aria-pressed")==="true"){ $("quiz").setAttribute("aria-pressed","false"); quiz(); }
 }
 function flip(){ if(!cur) return; flipped=!flipped; $("card").classList.toggle("flip",flipped); rateState();
-  if(W){ if(flipped){ setTimeout(()=>{ if(flipped&&W&&$("quiz")?.getAttribute("aria-pressed")!=="true") W.animateCharacter(); },450); } else { W.cancelQuiz(); W.showCharacter(); const q=$("quiz"); if(q) q.setAttribute("aria-pressed","false"); msg(""); } } }
+  if(W){ if(flipped){ setTimeout(()=>{ if(flipped&&W&&$("quiz")?.getAttribute("aria-pressed")!=="true") W.animateCharacter(); },450); } else endQuiz(); } }
 function rateState(){ ["r1","r2","r3"].forEach(id=>$(id).disabled=!flipped); $("flipbtn").textContent = flipped?"Terug naar de vraag":"Draai om"; }
 function rate(r){
   if(!cur||!flipped) return;
-  const b=box[cur.id]||0;
-  if(r===1){box[cur.id]=0; queue.splice(Math.min(3,queue.length),0,cur); hard.add(cur.id);}
-  if(r===2){box[cur.id]=1; queue.splice(Math.min(8,queue.length),0,cur);}
-  if(r===3){box[cur.id]=Math.min(3,Math.max(2,b+1)); hard.delete(cur.id);}
-  store.set("hz-box",box); saveHard();
+  const b=box[cur.id]||0, t=dayNo();
+  if(r===1){box[cur.id]=0; queue.splice(Math.min(3,queue.length),0,cur); hard.add(cur.id); due[cur.id]={d:t,iv:0};}
+  if(r===2){box[cur.id]=1; queue.splice(Math.min(8,queue.length),0,cur); due[cur.id]={d:t+1,iv:1};}
+  if(r===3){box[cur.id]=Math.min(3,Math.max(2,b+1)); hard.delete(cur.id); const p=(due[cur.id]&&due[cur.id].iv)||0, iv=IV.find(x=>x>p)||IV[IV.length-1]; due[cur.id]={d:t+iv,iv};}
+  store.set("hz-box",box); saveHard(); store.set("hz-due",due); practiced();
   const was=st.les; chips(); if(was!==st.les){ build(); return; }
   next();
 }
 function progress(){
   const sel=D.filter(inSel), n=sel.length;
   const k=sel.filter(d=>(box[d.id]||0)>=2).length, b=sel.filter(d=>(box[d.id]||0)===1).length;
-  $("track").innerHTML=`<i class="k" style="width:${k/n*100}%"></i><i class="b" style="width:${b/n*100}%"></i>`;
+  $("track").innerHTML=`<i class="k" style="width:${k/(n||1)*100}%"></i><i class="b" style="width:${b/(n||1)*100}%"></i>`;
   $("count").textContent=`${k} / ${n} gekend`;
 }
+// zoeken: Nederlands, pinyin met of zonder tonen (ni hao, nǐ hǎo, ni3 hao3) of tekens, in beide stapels
+const fold = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+function hit(d, q){
+  const hzq = [...q].filter(c=>/[\u3400-\u9fff]/.test(c));
+  if(hzq.length) return hzq.every(c=>d.hz.includes(c));
+  const f = fold(q.replace(/u:/g,"u")).replace(/v/g,"u"); if(!f) return false;
+  if(fold(d.nl).includes(f)) return true;
+  if(/\d/.test(f)) return sylInfo(d.py).map(([b,t])=>b+(t||"")).join("").replace(/v/g,"u").includes(f.replace(/[05]/g,""));
+  return fold(d.py).includes(f);
+}
 function list(){
-  $("list").innerHTML = D.filter(inSel).map(d=>`<button type="button" class="it s${box[d.id]||0}${[...d.hz].length>2?" lw":""}" data-id="${esc(d.id)}"><span class="hz">${esc(d.hz)}</span><b>${esc(d.py)}</b><span>${esc(d.nl)}</span></button>`).join("");
+  const q = ($("q")?.value||"").trim();
+  // hele woorden eerst: "moe" geeft eerst 累 (moe), daarna 外婆 (oma langs moeders kant)
+  const whole = d => { const f=fold(q); return f && d.nl.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").split(/[^a-z0-9]+/).includes(f) ? 0 : 1; };
+  const items = q ? [...D, ...DK[st.deck==="c"?"w":"c"]].filter(d=>hit(d,q)).map((d,i)=>[d,whole(d),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]) : D.filter(inSel);
+  $("alltitle").textContent = q ? `Zoekresultaten (${items.length})` : st.les==="hard" ? "Moeilijke kaarten" : st.les==="due" ? "Vandaag te herhalen" : st.deck==="c" ? "Alle tekens" : "Alle woorden";
+  $("list").innerHTML = items.map(d=>`<button type="button" class="it s${box[d.id]||0}${[...d.hz].length>2?" lw":""}" data-id="${esc(d.id)}"><span class="hz">${esc(d.hz)}</span><b>${esc(d.py)}</b><span>${esc(d.nl)}</span></button>`).join("")
+    || `<p class="hint">Niets gevonden. Probeer een ander woord, of pinyin zonder tonen.</p>`;
 }
 document.addEventListener("click",e=>{
   const t=e.target.closest("button"); if(!t) return;
@@ -483,13 +594,18 @@ document.addEventListener("click",e=>{
   else if(t.dataset.ci){ci=+t.dataset.ci; render(); if(flipped&&W) W.animateCharacter();}
   else if(t.dataset.les){st.les=t.dataset.les; savePref(); chips(); refresh();}
   else if(t.dataset.mode){st.mode=t.dataset.mode; store.set("hz-pref",st); chips(); if(cur){flipped=false;$("card").classList.remove("flip");render();rateState();}}
-  else if(t.dataset.id){const d=D.find(x=>x.id==t.dataset.id); if(cur) queue.unshift(cur); queue=queue.filter(x=>x!==d); queue.unshift(d); next(); $("stage").scrollIntoView({behavior:"smooth",block:"center"});}
+  else if(t.dataset.id){let d=D.find(x=>x.id==t.dataset.id);
+    if(!d){ const o=st.deck==="c"?"w":"c", x=DK[o].find(y=>y.id==t.dataset.id); if(!x) return; st.deck=o; D=DK[o]; st.les="all"; savePref(); chips(); build(); d=x; }
+    if(cur) queue.unshift(cur); queue=queue.filter(x=>x!==d); queue.unshift(d); next(); $("stage").scrollIntoView({behavior:"smooth",block:"center"});}
+  else if(t.id==="theme") cycleTheme();
   else if(t.id==="flipbtn") flip();
-  else if(t.id==="play") play(); else if(t.id==="quiz") quiz();
+  else if(t.id==="play") play(); else if(t.id==="quiz") quiz(); else if(t.id==="blind") toggleBlind(t);
   else if(t.id==="r1") rate(1); else if(t.id==="r2") rate(2); else if(t.id==="r3") rate(3);
   else if(t.id==="again") build();
-  else if(t.id==="reset"){ if(!confirm("Al je voortgang en je lijst met moeilijke kaarten wissen?")) return; box={}; store.set("hz-box",box); hard.clear(); saveHard(); chips(); refresh();}
+  else if(t.id==="reset"){ if(!confirm("Al je voortgang en je lijst met moeilijke kaarten wissen?")) return; box={}; store.set("hz-box",box); hard.clear(); saveHard(); TH={}; store.set("hz-thist",TH); due={}; store.set("hz-due",due); chips(); refresh();}
 });
+$("q").addEventListener("input", list);
+$("q").addEventListener("keydown", e=>{ if(e.key==="Escape"){ e.target.value=""; list(); } });
 $("card").addEventListener("click",e=>{ if(e.target.closest(".sw,.sayrow")) return; flip(); });
 document.addEventListener("keydown",e=>{
   if(e.target.closest&&e.target.closest("input,textarea,select")) return;
@@ -511,7 +627,7 @@ const pool = () => D.filter(inSel);
 const pyKey = x => x.py.toLowerCase().replace(/[^a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/g,"");
 function selName(){
   const L = (st.deck==="c"?LESC:LESW).find(x=>x[0]===st.les);
-  return (st.deck==="c"?"tekens":"woorden") + (st.les==="all" ? ", alles" : st.les==="hard" ? ", moeilijke kaarten" : ", "+(L?L[1]:st.les));
+  return (st.deck==="c"?"tekens":"woorden") + (st.les==="all" ? ", alles" : st.les==="hard" ? ", moeilijke kaarten" : st.les==="due" ? ", vandaag te herhalen" : ", "+(L?L[1]:st.les));
 }
 function show(){
   stopEx();
@@ -528,13 +644,14 @@ function stopEx(){ if(ex){ clearInterval(ex.tick); clearTimeout(ex.auto); } ex =
 function distract(d, n, key, skip){
   const len = x => cjk(x).length || [...x.hz].length, L = len(d);
   const rank = x => (len(x)===L?0:2) + (x.les===d.les?0:1);
-  const c = shuffle(D.filter(x=>x!==d && x.hz!==d.hz && !(skip&&skip(x)))).sort((a,b)=>rank(a)-rank(b));
+  const src = isW(d) ? DK.w : DK.c;   // foute antwoorden uit dezelfde stapel als de vraag
+  const c = shuffle(src.filter(x=>x!==d && x.hz!==d.hz && !(skip&&skip(x)))).sort((a,b)=>rank(a)-rank(b));
   const seen = new Set([d[key]]), out = [];
   for(const x of c){ if(out.length>=n) break; if(seen.has(x[key])) continue; seen.add(x[key]); out.push(x); }
   return out;
 }
-function intro(title, text, n=pool().length){
-  EXV.innerHTML = `<div class="exbox"><h2>${title}</h2><p>${text}</p><p class="hint">Selectie: ${esc(selName())} (${n} ${n===1?"kaart":"kaarten"}). Kies hierboven een les of thema.</p><button class="go" type="button" id="exstart"${n?"":" disabled"}>Start</button></div>`;
+function intro(title, text, n=pool().length, extra="", selTxt=null){
+  EXV.innerHTML = `<div class="exbox"><h2>${title}</h2><p>${text}</p>${extra}<p class="hint">${selTxt ?? `Selectie: ${esc(selName())} (${n} ${n===1?"kaart":"kaarten"}). Kies hierboven een les of thema.`}</p><button class="go" type="button" id="exstart"${n?"":" disabled"}>Start</button></div>`;
 }
 const exHead = () => `<div class="exhead"><span>Vraag ${ex.i+1} / ${ex.items.length}</span><span>${ex.ok} goed</span><button class="link" type="button" id="exstop">Stoppen</button></div>`;
 const optsHtml = (q, lab, cls) => `<div class="opts ${cls}">${q.opts.map((o,k)=>`<button type="button" class="opt${cls==="ohz"&&[...o.hz].length>3?" lw":""}" data-opt="${k}"><b>${k+1}</b>${lab(o)}</button>`).join("")}</div>`;
@@ -544,6 +661,8 @@ function answer(k){
   if(!ex || ex.answered || !ex.items[ex.i]) return;
   ex.answered = true; clearInterval(ex.tick);
   const q = ex.items[ex.i], good = k>=0 && q.opts[k]===q.ans;
+  q.chosen = k>=0 ? q.opts[k] : null;
+  practiced();
   EXV.querySelectorAll(".opt").forEach((b,j)=>{ b.disabled=true; if(q.opts[j]===q.ans) b.classList.add("ok"); else if(j===k) b.classList.add("bad"); });
   if(good) ex.ok++;
   else if(ex.kind!=="tones"){ ex.wrong.push({d:q.d, got: k===-1 ? "geen antwoord (tijd om)" : q.gotText(q.opts[k])}); hard.add(q.d.id); saveHard(); }
@@ -578,6 +697,7 @@ function exClick(t){
   if(id==="exnext"){ nextQ(); return true; }
   if(id==="exstop"){ stopEx(); startView(); return true; }
   if(id==="exhard"){ st.view="cards"; st.les="hard"; savePref(); chips(); show(); window.scrollTo({top:0}); return true; }
+  if(t.dataset.tmix){ st.tmix = t.dataset.tmix==="1"; savePref(); testIntro(); return true; }
   if(t.dataset.tmode){ st.tmode=+t.dataset.tmode; savePref(); stopEx(); tonesStart(); return true; }
   if(t.dataset.zt){ const k=t.dataset.zt; st[k]=!st[k]; savePref(); t.setAttribute("aria-pressed", st[k]); EXV.querySelector(".zins").classList.toggle(k==="zpy"?"nopy":"nonl", !st[k]); return true; }
   if(t.dataset.dlg){ playDlg(+t.dataset.dlg); return true; }
@@ -599,9 +719,16 @@ function exKey(e){
 
 // ---- 1. Toets: 20 vragen, 15 seconden per vraag ----
 const TEST_N = 20, TEST_S = 15;
-function testIntro(){ intro("Toets", `${TEST_N} willekeurige vragen uit je selectie, ${TEST_S} seconden per vraag. Soms kies je de betekenis, soms het teken, soms de uitspraak. Op het einde krijg je je score en een lijst met je fouten.`); }
+// gemengd: tekens en woorden samen, alle lessen (of alle moeilijke kaarten)
+const testPool = () => st.tmix ? [...DK.c, ...DK.w].filter(d=>st.les==="hard" ? hard.has(d.id) : st.les==="due" ? isDue(d) : true) : pool();
+function testIntro(){
+  const n = testPool().length;
+  const extra = `<div class="bar"><span class="lbl">Vragen uit</span><button class="chip" type="button" data-tmix="0" aria-pressed="${!st.tmix}">Deze selectie</button><button class="chip" type="button" data-tmix="1" aria-pressed="${!!st.tmix}">Tekens + woorden</button></div>`;
+  const sel = st.tmix ? `Gemengd: tekens en woorden${st.les==="hard"?", moeilijke kaarten":st.les==="due"?", vandaag te herhalen":", alle lessen"} (${n} kaarten).` : null;
+  intro("Toets", `${TEST_N} willekeurige vragen, ${TEST_S} seconden per vraag. Soms kies je de betekenis, soms het teken, soms de uitspraak. Op het einde krijg je je score en een lijst met je fouten.`, n, extra, sel);
+}
 function testStart(){
-  const p = pool(); if(!p.length) return;
+  const p = testPool(); if(!p.length) return;
   const T = ["hz2nl","nl2hz","hz2py"];
   ex = {kind:"test", items: shuffle(p.slice()).slice(0,TEST_N).map(d=>({d, ans:d, type:T[Math.floor(Math.random()*3)]})), i:0, ok:0, wrong:[], t0:Date.now()};
   testQ();
@@ -612,7 +739,7 @@ function testQ(){
   q.gotText = o => o[key];
   const lab = o => key==="hz" ? `<span class="hz">${esc(o.hz)}</span>` : key==="py" ? pinC(o.py) : esc(o.nl);
   const prompt = q.type==="nl2hz"
-    ? `<div class="hint">Welk ${st.deck==="c"?"teken":"woord"} betekent</div><div class="prompt">${esc(d.nl)}</div>`
+    ? `<div class="hint">Welk ${isW(d)?"woord":"teken"} betekent</div><div class="prompt">${esc(d.nl)}</div>`
     : `<div class="hz exhz${[...d.hz].length>4?" long":""}">${esc(d.hz)}</div><div class="hint">${q.type==="hz2nl"?"Wat betekent dit?":"Hoe spreek je dit uit?"}</div>`;
   EXV.innerHTML = exHead() + `<div class="exbox"><div class="timer"><i id="tbar"></i></div>${prompt}${optsHtml(q, lab, key==="hz"?"ohz":"")}<div class="fb" id="fb" aria-live="polite"></div>${nextBtn}<div class="saymsg"></div></div>`;
   ex.qt = Date.now();
@@ -660,8 +787,11 @@ function tonesStart(){
   tonesQ();
 }
 function tonesQ(){
-  const P = tonePools()[st.tmode];
-  let b; do{ b = P[Math.floor(Math.random()*P.length)]; } while(P.length>1 && b===ex.last);
+  const P = tonePools()[st.tmode].filter(x=>x!==ex.last);
+  // tonen die je vaak mist komen vaker terug (gewicht 1 tot 5 per lettergreep)
+  const w = P.map(x=>[...x.ans].reduce((s,t)=>s+1+4*toneErr(t),0)/x.ans.length);
+  let r = Math.random()*w.reduce((a,b)=>a+b,0), b = P[P.length-1];
+  for(let i=0;i<P.length;i++){ r -= w[i]; if(r<0){ b = P[i]; break; } }
   ex.last = b;
   const q = {d:b.d, ans:b.ans};
   if(st.tmode===1) q.opts = ["1","2","3","4"];
@@ -674,10 +804,15 @@ function tonesQ(){
   const lab = o => `<span>${[...o].map(t=>`<span class="t${t}">${toneSvg(+t)}</span>`).join("")}</span>${st.tmode===1 ? o+"e toon" : [...o].join(" + ")}`;
   EXV.innerHTML = `<div class="exhead"><span class="bar">${[[1,"1 lettergreep"],[2,"2 lettergrepen"]].map(([k,n])=>`<button class="chip" type="button" data-tmode="${k}" aria-pressed="${st.tmode===k}">${n}</button>`).join("")}</span></div>`
     + `<div class="exbox"><div class="hint">Welke ${st.tmode===1?"toon":"tonen"} hoor je?</div>${sayPair(q.d,"Nog eens")}<div class="saymsg" aria-live="polite"></div>${optsHtml(q, lab, "otn")}<div class="fb" id="fb" aria-live="polite"></div>${nextBtn}<div class="stats" id="tstats">${toneStatsHtml()}</div></div>`
-    + `<p class="hint">1 = hoog en vlak · 2 = stijgend · 3 = dalend en weer stijgend · 4 = scherp dalend. Toetsen: 1 tot 4 = kiezen, L = nog eens, Enter = volgende.</p>`;
+    + `<p class="hint">1 = hoog en vlak · 2 = stijgend · 3 = dalend en weer stijgend · 4 = scherp dalend. Tonen die je vaak mist, komen vaker terug. Toetsen: 1 tot 4 = kiezen, L = nog eens, Enter = volgende.</p>`;
   say(1, null, q.d);
 }
+// laatste 20 antwoorden per toon (true = goed), bewaard tussen sessies
+let TH = store.get("hz-thist",{});
+const toneErr = t => { const h=TH[t]||[]; return (h.filter(x=>!x).length+0.5)/(h.length+2); };
 function toneStats(good, q){
+  [...q.ans].forEach((t,i)=>{ const h = TH[t] || (TH[t]=[]); h.push(!!q.chosen && q.chosen[i]===t); if(h.length>20) h.shift(); });
+  store.set("hz-thist",TH);
   ex.n++; ex.streak = good ? ex.streak+1 : 0;
   if(ex.streak>ex.best){ ex.best = ex.streak; const b=store.get("hz-tbest",{}); b[st.tmode]=ex.best; store.set("hz-tbest",b); }
   if(st.tmode===1){ const p = ex.per[q.ans] || (ex.per[q.ans]=[0,0]); p[1]++; if(good) p[0]++; }
@@ -692,7 +827,7 @@ function toneStatsHtml(){
 // ---- 4. Pinyin typen met toonnummers ----
 const TYPE_N = 10;
 const typeOK = d => !/[…\d]/.test(d.hz+d.py) && syls(d.py).length>0;
-const sylInfo = py => syls(py).map(x=>[x.normalize("NFD").replace(/ü/g,"v").replace(/[̀-ͯ]/g,"").toLowerCase(), tone(x.toLowerCase())]);
+const sylInfo = py => syls(py).map(x=>[x.normalize("NFD").replace(/u\u0308/g,"v").replace(/[\u0300-\u036f]/g,"").toLowerCase(), tone(x.toLowerCase())]);
 const numbered = py => sylInfo(py).map(([b,t])=>b+(t||"")).join(" ");
 function pyVariants(py){
   const out = new Set();
@@ -839,7 +974,7 @@ function sheetView(){
 }
 
 // ---- Back-up van de voortgang (alles staat in localStorage) ----
-const BK_KEYS = ["hz-box","hz-hard","hz-pref","hz-tbest"];
+const BK_KEYS = ["hz-box","hz-hard","hz-pref","hz-tbest","hz-thist","hz-due","hz-days"];
 async function backupOut(){
   const m = $("bkmsg"), data = {app:"hanzi-flashcards", v:1, saved:new Date().toISOString(), data:{}};
   for(const k of BK_KEYS){ const v = store.get(k, null); if(v!==null) data.data[k] = v; }
@@ -866,10 +1001,12 @@ $("bkfile").addEventListener("change", async e=>{
   const n = Object.values(j.data["hz-box"]||{}).filter(x=>x>=2).length;
   if(!confirm(`Back-up van ${String(j.saved||"").slice(0,10)} terugzetten (${n} gekende kaarten)? Je huidige voortgang op dit toestel wordt vervangen.`)) return;
   for(const k of BK_KEYS){ if(k in j.data) store.set(k, j.data[k]); else try{ localStorage.removeItem(k); }catch(err){} }
-  box = store.get("hz-box",{}); hard = new Set(store.get("hz-hard",[]));
-  st = Object.assign({deck:"c",les:"all",mode:"nl",view:"cards",zpy:true,znl:true,pfaint:4,porder:true,tmode:1}, store.get("hz-pref",{}));
+  box = store.get("hz-box",{}); hard = new Set(store.get("hz-hard",[])); TH = store.get("hz-thist",{});
+  due = store.get("hz-due",{}); days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0});
+  st = Object.assign({deck:"c",les:"all",mode:"nl",view:"cards",zpy:true,znl:true,pfaint:4,porder:true,tmode:1,theme:"auto",tmix:false}, store.get("hz-pref",{}));
+  applyTheme(); showStreak();
   if(!DK[st.deck]) st.deck = "c"; D = DK[st.deck];
-  if(st.les!=="all" && st.les!=="hard" && !D.some(d=>d.les===st.les)) st.les = "all";
+  if(st.les!=="all" && st.les!=="hard" && st.les!=="due" && !D.some(d=>d.les===st.les)) st.les = "all";
   if(!VIEWS.some(v=>v[0]===st.view)) st.view = "cards";
   chips(); show(); window.scrollTo({top:0});
   m.textContent = "Back-up teruggezet.";
@@ -907,6 +1044,7 @@ async function saveOffline(){
   }catch(e){ m.textContent = "Bewaren lukte niet. Is er genoeg opslagruimte?"; }
   b.disabled = false;
 }
+applyTheme(); showStreak();
 chips(); show();
 fetch("strokes.json").then(r=>r.ok?r.json():{}).then(j=>{ S=j||{}; if(cur && st.view==="cards"){ render(); } if(st.view==="print") sheetView(); }).catch(()=>{});
 }
