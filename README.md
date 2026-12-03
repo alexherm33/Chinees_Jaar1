@@ -13,6 +13,9 @@ Tabbladen bovenaan de pagina:
 - **Zinnen**: korte dialogen met audio (zelf samengesteld, niet uit de cursus).
 - **Oefenblad**: afdrukbaar blad met vakjes om over te trekken en trekvolgorde.
 
+Voortgang staat alleen in de browser. Onderaan de pagina kun je een **back-up**
+maken (een klein `.json`-bestand) en die op een ander toestel terugzetten.
+
 De site is ook als app te installeren (Android: menu > *App installeren*,
 iPhone: Safari > Deel > *Zet op beginscherm*) en werkt dan offline.
 

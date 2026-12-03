@@ -256,7 +256,9 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
   </div>
   <section id="v-ex" hidden></section>
   <div class="foot">
-    <p>Je voortgang wordt alleen in deze browser bewaard. <button id="reset" type="button">Voortgang wissen</button></p>
+    <p>Je voortgang wordt alleen in deze browser bewaard. Nieuwe gsm of browser? Maak eerst een back-up.</p>
+    <p class="bk"><button id="bkout" type="button">Back-up maken</button> · <button id="bkin" type="button">Back-up terugzetten</button> · <button id="reset" type="button">Voortgang wissen</button>
+      <input type="file" id="bkfile" accept=".json,application/json" hidden> <span id="bkmsg" aria-live="polite"></span></p>
     <div class="app" id="app" hidden>
       <h2>Als app op je gsm</h2>
       <p><b>Android (Chrome):</b> tik op <button class="inl" id="install" type="button" hidden>Installeer als app</button><span id="installalt">menu ⋮ en dan <i>App installeren</i> of <i>Toevoegen aan startscherm</i></span>.
@@ -583,6 +585,8 @@ function exClick(t){
   if(t.dataset.porder){ st.porder=t.dataset.porder==="1"; savePref(); sheetView(); return true; }
   if(id==="doprint"){ window.print(); return true; }
   if(id==="install"){ installApp(); return true; }
+  if(id==="bkout"){ backupOut(); return true; }
+  if(id==="bkin"){ $("bkfile").click(); return true; }
   if(id==="offline"){ saveOffline(); return true; }
   return false;
 }
@@ -833,6 +837,43 @@ function sheetView(){
     + `<button class="go" type="button" id="doprint"${rows.length?"":" disabled"}>Afdrukken</button><p class="hint">Tip: kies in het afdrukvenster <i>Opslaan als PDF</i> om het blad te bewaren of door te sturen.${Object.keys(S).length?"":" De trekvolgorde laadt nog…"}</p></div>`
     + `<div class="sheet"><svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>${defs}</defs></svg><div class="shead"><b><span class="hz">汉字</span> oefenblad</b><span>${esc(selName())}</span><span>Naam: ________________</span><span>Datum: __________</span></div>${rows.map(r=>srow(r,f)).join("")}</div>`;
 }
+
+// ---- Back-up van de voortgang (alles staat in localStorage) ----
+const BK_KEYS = ["hz-box","hz-hard","hz-pref","hz-tbest"];
+async function backupOut(){
+  const m = $("bkmsg"), data = {app:"hanzi-flashcards", v:1, saved:new Date().toISOString(), data:{}};
+  for(const k of BK_KEYS){ const v = store.get(k, null); if(v!==null) data.data[k] = v; }
+  const t = new Date(), day = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`, name = `hanzi-backup-${day}.json`;
+  const blob = new Blob([JSON.stringify(data)], {type:"application/json"});
+  const known = Object.values(box).filter(x=>x>=2).length;
+  // op gsm: deelmenu (bewaren in Bestanden, mailen naar jezelf...); anders gewoon downloaden
+  try{
+    const file = new File([blob], name, {type:"application/json"});
+    if(matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:"Hanzi back-up"});
+      m.textContent = `Back-up gemaakt (${known} gekende kaarten).`; return;
+    }
+  }catch(e){ if(e && e.name==="AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  m.textContent = `Back-up gedownload als ${name} (${known} gekende kaarten).`;
+}
+$("bkfile").addEventListener("change", async e=>{
+  const f = e.target.files && e.target.files[0], m = $("bkmsg"); e.target.value = "";
+  if(!f) return;
+  let j; try{ j = JSON.parse(await f.text()); }catch(err){ j = null; }
+  if(!j || j.app!=="hanzi-flashcards" || !j.data || typeof j.data!=="object"){ m.textContent = "Dit is geen back-up van deze flashcards."; return; }
+  const n = Object.values(j.data["hz-box"]||{}).filter(x=>x>=2).length;
+  if(!confirm(`Back-up van ${String(j.saved||"").slice(0,10)} terugzetten (${n} gekende kaarten)? Je huidige voortgang op dit toestel wordt vervangen.`)) return;
+  for(const k of BK_KEYS){ if(k in j.data) store.set(k, j.data[k]); else try{ localStorage.removeItem(k); }catch(err){} }
+  box = store.get("hz-box",{}); hard = new Set(store.get("hz-hard",[]));
+  st = Object.assign({deck:"c",les:"all",mode:"nl",view:"cards",zpy:true,znl:true,pfaint:4,porder:true,tmode:1}, store.get("hz-pref",{}));
+  if(!DK[st.deck]) st.deck = "c"; D = DK[st.deck];
+  if(st.les!=="all" && st.les!=="hard" && !D.some(d=>d.les===st.les)) st.les = "all";
+  if(!VIEWS.some(v=>v[0]===st.view)) st.view = "cards";
+  chips(); show(); window.scrollTo({top:0});
+  m.textContent = "Back-up teruggezet.";
+});
 
 // ---- 10. Installeren als app en offline ----
 let installEvt = null;
