@@ -1,30 +1,43 @@
-"""Maakt voor elke kaart een mp3 in site/audio/ met een Chinese (Mandarijn) stem.
-Gebruikt edge-tts (pip install edge-tts). Bestaande bestanden worden overgeslagen."""
+"""Maakt voor elke kaart twee mp3's in site/audio/: normaal (X.mp3) en langzaam (X-slow.mp3).
+Gebruikt edge-tts (pip install edge-tts). Bestaande bestanden worden overgeslagen.
+Andere stem proberen? Zet VOICE, bv. zh-CN-YunxiNeural (man) of zh-CN-XiaoxiaoNeural (vrouw)."""
 import asyncio, json, os, sys
 import edge_tts
 
 VOICE = os.environ.get("VOICE", "zh-CN-XiaoxiaoNeural")
+RATES = {"": os.environ.get("RATE", "-10%"), "-slow": os.environ.get("SLOW_RATE", "-45%")}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site", "audio")
+END = "。！？!?，,"
+
+async def one(text, rate, path):
+    for attempt in range(4):
+        try:
+            await edge_tts.Communicate(text, VOICE, rate=rate).save(path)
+            if os.path.getsize(path) > 0:
+                return True
+        except Exception as e:
+            print("opnieuw:", os.path.basename(path), e, file=sys.stderr)
+        await asyncio.sleep(2 + attempt * 2)
+    print("MISLUKT:", os.path.basename(path), file=sys.stderr)
+    return False
 
 async def main():
     os.makedirs(OUT, exist_ok=True)
     items = json.load(open(os.path.join(ROOT, "tools", "speak.json"), encoding="utf-8"))
+    sem = asyncio.Semaphore(6)
     made = 0
-    for it in items:
-        path = os.path.join(OUT, it["file"])
+    async def job(it, suffix, rate):
+        nonlocal made
+        path = os.path.join(OUT, it["file"].replace(".mp3", suffix + ".mp3"))
         if os.path.exists(path) and os.path.getsize(path) > 0:
-            continue
-        for attempt in range(3):
-            try:
-                await edge_tts.Communicate(it["text"], VOICE).save(path)
+            return
+        # een punt erachter laat de stem de toon volledig uitspreken
+        text = it["text"] if it["text"][-1] in END else it["text"] + "。"
+        async with sem:
+            if await one(text, rate, path):
                 made += 1
-                break
-            except Exception as e:
-                print("opnieuw:", it["file"], e, file=sys.stderr)
-                await asyncio.sleep(2)
-        else:
-            print("MISLUKT:", it["file"], file=sys.stderr)
-    print(f"{made} nieuwe audiobestanden, {len(items)} in totaal")
+    await asyncio.gather(*(job(it, sfx, r) for it in items for sfx, r in RATES.items()))
+    print(f"{made} nieuwe audiobestanden ({VOICE}), {len(items) * 2} in totaal")
 
 asyncio.run(main())

@@ -80,6 +80,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .sayrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
 .mid .sayrow{justify-content:center}
 .saymsg{font-size:13px;color:var(--mut)}
+.tones{display:flex;flex-wrap:wrap;gap:2px 6px;margin:2px 0 4px}
+.tn{display:flex;flex-direction:column;align-items:center;width:58px}
+.tn svg{width:58px;height:44px;overflow:visible}
+.tn i{font-style:normal;font-size:14px;font-weight:600;line-height:1.2}
+.tn b{font-size:11px;font-weight:600;color:var(--mut)}
+.t0{color:var(--mut)}
 .big{font-size:clamp(28px,5vw,40px);font-weight:800;letter-spacing:-.01em}
 .mean{font-size:20px;font-weight:600;text-wrap:balance}
 .backgrid{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;padding-top:10px}
@@ -219,8 +225,8 @@ function render(){
   const ctrl = c ? `<div class="swb"><button class="mini" id="play" type="button">Trekvolgorde</button><button class="mini" id="quiz" type="button" aria-pressed="false">Zelf tekenen</button></div><div class="swmsg" id="swmsg">${!w&&c!==d.hz?"Trekvolgorde van "+esc(c):""}</div>` : "";
   const cell = c ? `<div class="cell" id="bcell">${grid}<div class="hz">${esc(c)}</div><div class="hw" id="hw"></div></div>` : "";
   const facts = w
-    ? `<div class="facts">${one?"":`<div class="hz hzw${long?" long":""}">${esc(d.hz)}</div>`}<div class="big">${pin(d.py)}</div>${sayBtns()}<div class="mean">${esc(d.nl)}</div>${d.ex?`<dl><dt>Let op</dt><dd class="hz">${esc(d.ex)}</dd></dl>`:""}${d.add?`<div class="addn">Pinyin en betekenis aangevuld, stonden niet op je lijst.</div>`:""}</div>`
-    : `<div class="facts"><div class="big">${pin(d.py)}</div>${sayBtns()}<div class="mean">${esc(d.nl)}</div><dl>${d.key?`<dt>Opbouw</dt><dd class="hz">${esc(d.key)}</dd>`:""}<dt>Trekjes</dt><dd>${d.n}</dd>${d.ex?`<dt>Voorbeeld</dt><dd class="hz">${esc(d.ex)}</dd>`:""}</dl></div>`;
+    ? `<div class="facts">${one?"":`<div class="hz hzw${long?" long":""}">${esc(d.hz)}</div>`}<div class="big">${pinC(d.py)}</div>${tonesHtml(d.py)}${sayBtns()}<div class="mean">${esc(d.nl)}</div>${d.ex?`<dl><dt>Let op</dt><dd class="hz">${esc(d.ex)}</dd></dl>`:""}${d.add?`<div class="addn">Pinyin en betekenis aangevuld, stonden niet op je lijst.</div>`:""}</div>`
+    : `<div class="facts"><div class="big">${pinC(d.py)}</div>${tonesHtml(d.py)}${sayBtns()}<div class="mean">${esc(d.nl)}</div><dl>${d.key?`<dt>Opbouw</dt><dd class="hz">${esc(d.key)}</dd>`:""}<dt>Trekjes</dt><dd>${d.n}</dd>${d.ex?`<dt>Voorbeeld</dt><dd class="hz">${esc(d.ex)}</dd>`:""}</dl></div>`;
   $("back").innerHTML = head+`<div class="backgrid"><div class="sw">${cell}${pick}${ctrl}</div>${facts}</div>`;
   mkWriter();
 }
@@ -236,14 +242,20 @@ function say(rate, btn){
   if(m) m.textContent="";
   try{ if(speech) speech.cancel(); }catch(e){}
   if(window.__au){ try{ window.__au.pause(); }catch(e){} }
+  const base = `audio/${isW(cur)?cur.id:"c"+cur.id}`, slow = rate<1;
   let done=false;
   const fallback=()=>{ if(done) return; done=true; tts(rate,m); };
-  try{
-    const au = new Audio(`audio/${isW(cur)?cur.id:"c"+cur.id}.mp3`);
-    window.__au = au; au.playbackRate = rate; au.preservesPitch = true;
-    au.onerror = fallback;
-    const p = au.play(); if(p && p.then) p.then(()=>{done=true}).catch(fallback);
-  }catch(e){ fallback(); }
+  const play=(src, pr, next)=>{
+    let failed=false;
+    const fail=()=>{ if(failed) return; failed=true; next(); };
+    try{
+      const au=new Audio(src); window.__au=au; au.playbackRate=pr; au.preservesPitch=true;
+      au.onerror=fail;
+      const p=au.play(); if(p&&p.then) p.then(()=>{done=true}).catch(fail);
+    }catch(e){ fail(); }
+  };
+  if(slow) play(base+"-slow.mp3", 1, ()=>play(base+".mp3", 0.75, fallback));
+  else play(base+".mp3", 1, fallback);
 }
 function tts(rate, m){
   if(!speech || !window.SpeechSynthesisUtterance){ if(m) m.textContent="Je browser kan geen spraak afspelen."; return; }
@@ -254,6 +266,43 @@ function tts(rate, m){
     speech.speak(u);
     if(m) m.textContent = zhVoice ? "" : "Geen Chinese stem gevonden; je toestel probeert het toch.";
   }catch(e){ if(m) m.textContent="Afspelen lukte niet."; }
+}
+const VW="aeiouüvāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ";
+const isV=c=>!!c&&VW.includes(c);
+function spans(py){
+  const w=py.toLowerCase(), out=[], L=/[a-zāáǎàēéěèīíǐìōóǒòūúǔùüǖǘǚǜ]/;
+  let i=0;
+  while(i<w.length){
+    if(!L.test(w[i])){ i++; continue; }
+    const st=i;
+    if(/^(zh|ch|sh)/.test(w.slice(i))) i+=2; else if(!isV(w[i])) i+=1;
+    if(!isV(w[i])){ i=st+1; continue; }
+    while(isV(w[i])) i++;
+    if(w.startsWith("ng",i) && !isV(w[i+2])) i+=2;
+    else if(w[i]==="n" && !isV(w[i+1])) i+=1;
+    else if(w[i]==="r" && !isV(w[i+1])) i+=1;
+    out.push([st,i]);
+  }
+  return out;
+}
+const syls = py => spans(py).map(([a,b])=>py.slice(a,b));
+function pinC(py){
+  let h="", k=0;
+  for(const [a,b] of spans(py)){ h+=esc(py.slice(k,a)); const x=py.slice(a,b); h+=`<span class="t${tone(x.toLowerCase())}">${esc(x)}</span>`; k=b; }
+  return h+esc(py.slice(k));
+}
+const TL=[[3],[5,5],[3,5],[2,1,4],[5,1]], TN=["neutrale toon","1e toon: hoog en vlak","2e toon: stijgend","3e toon: dalend en weer stijgend","4e toon: scherp dalend"];
+function toneSvg(t){
+  const y=l=>4+(5-l)*6.5, L=TL[t];
+  if(t===0) return `<svg viewBox="0 0 46 34" aria-hidden="true"><circle cx="23" cy="${y(3)}" r="3.5" fill="currentColor"/></svg>`;
+  const pts=L.map((l,k)=>[6+k*34/(L.length-1),y(l)]);
+  const d=L.length===3?`M${pts[0][0]} ${pts[0][1]} Q${pts[1][0]} ${pts[1][1]+9} ${pts[2][0]} ${pts[2][1]}`:`M${pts[0][0]} ${pts[0][1]} L${pts[1][0]} ${pts[1][1]}`;
+  const e=pts[pts.length-1];
+  return `<svg viewBox="0 0 46 34" aria-hidden="true"><path d="M2 ${y(5)}H44M2 ${y(1)}H44" stroke="currentColor" stroke-opacity=".18" stroke-width="1"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><circle cx="${e[0]}" cy="${e[1]}" r="3" fill="currentColor"/></svg>`;
+}
+function tonesHtml(py){
+  const ss=syls(py); if(!ss.length) return "";
+  return `<div class="tones">${ss.map(x=>{const t=tone(x.toLowerCase());return `<span class="tn t${t}" title="${TN[t]}" aria-label="${esc(x)}, ${TN[t]}">${toneSvg(t)}<i>${esc(x)}</i><b>${t?t:"·"}</b></span>`}).join("")}</div>`;
 }
 function sc(d){const ch=cjk(d)[ci]; return ch&&S[ch]?ch:null}
 function msg(t){const m=$("swmsg"); if(m) m.textContent=t}
