@@ -2,6 +2,20 @@
 
 48 tekens en 215 woorden (CHIN1), met trekvolgorde en uitspraak.
 
+Tabbladen bovenaan de pagina:
+
+- **Kaarten**: flashcards per les of thema. Kaarten die je op *Nog niet* zet of
+  fout hebt in een oefening komen in de stapel **Moeilijk**.
+- **Toets**: 20 vragen, 15 seconden per vraag, met score en een lijst van je fouten.
+- **Luisteren**: je hoort een teken of woord en kiest het juiste uit 4.
+- **Tonen**: je hoort een lettergreep (of twee) en kiest de toon.
+- **Typen**: pinyin typen met toonnummers (`ni3 hao3`, `v` = ü).
+- **Zinnen**: korte dialogen met audio (zelf samengesteld, niet uit de cursus).
+- **Oefenblad**: afdrukbaar blad met vakjes om over te trekken en trekvolgorde.
+
+De site is ook als app te installeren (Android: menu > *App installeren*,
+iPhone: Safari > Deel > *Zet op beginscherm*) en werkt dan offline.
+
 ## Online zetten op GitHub Pages
 
 1. Maak op github.com een nieuwe **public** repository, bijvoorbeeld `hanzi`.
@@ -30,3 +44,9 @@ blijft staan; GitHub publiceert vanzelf opnieuw en maakt de nieuwe audio.
 Dubbelklikken op `site/index.html` werkt niet helemaal (de browser blokkeert
 `strokes.json`). Start in de map `site` een kleine server:
 `python -m http.server` en open `http://localhost:8000`.
+
+## Na een update
+
+Een geïnstalleerde app haalt de nieuwe versie zelf op zodra er internet is.
+Zie je toch de oude versie, sluit de app dan helemaal af en open ze opnieuw.
+Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook `hanzi-core-v1` naar `v2`.

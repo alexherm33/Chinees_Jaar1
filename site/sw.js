@@ -1,0 +1,66 @@
+// Offline-ondersteuning voor de flashcards.
+// - De pagina zelf: eerst het netwerk (zodat updates meteen binnenkomen), anders de bewaarde versie.
+// - Audio: één keer gedownload = voor altijd bewaard (cache "hanzi-audio").
+// - strokes.json, iconen en lettertypes: bewaarde versie meteen, op de achtergrond bijwerken.
+// Verander CORE_CACHE (v1 -> v2) als je de lijst CORE aanpast.
+const CORE_CACHE = "hanzi-core-v1", AUDIO = "hanzi-audio", FONTS = "hanzi-fonts";
+const CORE = ["./", "strokes.json", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CORE_CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k.startsWith("hanzi-core") && k !== CORE_CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", e => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin === location.origin) {
+    if (url.pathname.includes("/audio/")) e.respondWith(audio(req));
+    else if (req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")) e.respondWith(page(req));
+    else e.respondWith(fresh(req, CORE_CACHE));
+  } else if (/(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
+    e.respondWith(fresh(req, FONTS));
+  }
+});
+
+async function page(req) {
+  const c = await caches.open(CORE_CACHE);
+  const net = fetch(req).then(r => { if (r.ok) c.put("./", r.clone()); return r; });
+  const cached = await c.match("./");
+  if (!cached) return net.catch(() => Response.error());
+  // traag netwerk: na 3 seconden de bewaarde versie tonen
+  return Promise.race([net.catch(() => cached), new Promise(res => setTimeout(() => res(cached), 3000))]);
+}
+
+async function fresh(req, name) {
+  const c = await caches.open(name), hit = await c.match(req);
+  const net = fetch(req).then(r => { if (r.ok || r.type === "opaque") c.put(req, r.clone()); return r; })
+    .catch(() => hit || Response.error());
+  return hit || net;
+}
+
+// Audio-elementen vragen vaak een stukje (Range). Uit de cache geven we dat stukje zelf terug (206).
+async function audio(req) {
+  const c = await caches.open(AUDIO), key = req.url.split("#")[0];
+  let res = await c.match(key);
+  if (!res) {
+    let r;
+    try { r = await fetch(key); } catch (e) { return Response.error(); }
+    if (!r.ok) return r;
+    await c.put(key, r.clone());
+    res = r;
+  }
+  const range = req.headers.get("range");
+  if (!range) return res;
+  const buf = await res.arrayBuffer(), size = buf.byteLength, m = /bytes=(\d*)-(\d*)/.exec(range);
+  let s = 0, end = size - 1;
+  if (m && m[1] !== "") { s = +m[1]; if (m[2] !== "") end = Math.min(+m[2], size - 1); }
+  else if (m && m[2] !== "") s = Math.max(0, size - +m[2]);
+  return new Response(buf.slice(s, end + 1), { status: 206, headers: {
+    "Content-Type": "audio/mpeg", "Content-Range": `bytes ${s}-${end}/${size}`,
+    "Content-Length": String(end - s + 1), "Accept-Ranges": "bytes" } });
+}

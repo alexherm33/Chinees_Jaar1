@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hanzi flashcards</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c8102e">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Hanzi">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -119,6 +126,92 @@ h2.sec{font-size:22px;margin:40px 0 4px}
 .it.s1{border-color:var(--grid)}.it.s2,.it.s3{border-color:var(--gold);background:var(--goldsoft)}
 .foot{margin-top:24px;font-size:13px;color:var(--mut)}
 .foot button{background:none;border:0;text-decoration:underline;color:var(--mut);padding:8px 0;min-height:44px}
+[hidden]{display:none!important}
+.foot p{margin:0 0 6px}
+.foot .app{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.foot .app h2{font-size:15px;margin:0 0 4px;color:var(--ink)}
+.foot .inl{font-weight:700;color:var(--red);min-height:32px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;background:var(--card);border-bottom:1.5px solid var(--line);padding:0 max(12px,calc((100% - 860px)/2))}
+.tabs button{flex:none;min-height:50px;padding:0 13px;border:0;border-bottom:3px solid transparent;background:none;font-weight:700;color:var(--mut)}
+.tabs button[aria-pressed=true]{color:var(--red);border-bottom-color:var(--red)}
+.tabs button:hover{color:var(--ink)}
+.hardc{border-color:var(--red)!important;color:var(--red)}
+.hardc[aria-pressed=true]{background:var(--red)!important;color:#fff!important}
+.exbox{background:var(--card);border:2px solid var(--red);border-radius:18px;padding:22px;box-shadow:0 10px 0 -4px var(--redsoft);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;margin-top:16px}
+.exbox h2{margin:0;font-size:28px;line-height:1.1}
+.exbox h3{margin:8px 0 0;font-size:18px}
+.exbox p{margin:0;max-width:56ch}
+.go{min-height:52px;padding:0 26px;border-radius:14px;border:0;background:var(--red);color:#fff;font-weight:800;font-size:17px}
+.exhead{display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut);font-weight:600;margin-top:16px}
+.link{background:none;border:0;text-decoration:underline;color:var(--mut);min-height:44px;padding:0 4px}
+.exnav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.timer{width:100%;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--gold)}
+.exhz{font-size:clamp(64px,14vw,110px);line-height:1.1}
+.exhz.long{font-size:clamp(30px,7vw,52px)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:600px}
+.opt{position:relative;min-height:64px;padding:10px 14px 10px 34px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:600;font-size:17px;line-height:1.3;text-align:left}
+.opt>b{position:absolute;left:12px;top:8px;font-size:12px;color:var(--mut)}
+.opt:hover:not(:disabled){border-color:var(--red)}
+.opt:disabled{cursor:default;opacity:.5}
+.opt.ok{opacity:1;border-color:#1d9b4a;background:light-dark(#e3f5e9,#16341f)}
+.opt.bad{opacity:1;border-color:var(--red);background:var(--redsoft)}
+.ohz .opt{font-size:clamp(26px,6vw,36px);text-align:center;padding:12px 12px 12px 30px}
+.ohz .opt.lw{font-size:clamp(18px,4vw,24px)}
+.otn .opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px;text-align:center}
+.otn .opt span{display:flex;gap:2px}
+.otn svg{width:52px;height:38px;overflow:visible}
+@media(min-width:640px){.otn{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mini svg{width:18px;height:18px;fill:currentColor;vertical-align:-4px;margin-right:4px}
+.exhead .bar .chip{min-height:40px}
+.fb{min-height:1.6em;font-size:17px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.fb .hz{font-size:28px}
+.fb .yes{color:#1d9b4a;font-weight:800}.fb .nope{color:var(--red);font-weight:800}
+.sayrow.big{justify-content:center}
+.sayrow.big .say{min-height:56px;padding:0 22px;font-size:16px}
+.tform{display:flex;gap:8px;width:100%;max-width:440px}
+.tform input{flex:1;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:20px;padding:0 14px}
+.tform input:focus{outline:none;border-color:var(--red)}
+.res h2{font-size:56px}
+.wl{list-style:none;padding:0;margin:0;width:100%;max-width:600px;text-align:left;display:grid;gap:6px}
+.wl li{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;padding:8px 12px;border-radius:10px;background:var(--bg);border:1.5px solid var(--line)}
+.wl .hz{font-size:24px}
+.wl small{color:var(--mut);margin-left:auto}
+.stats{display:flex;gap:4px 16px;flex-wrap:wrap;justify-content:center;font-size:14px;color:var(--mut)}
+.stats b{color:var(--ink)}
+.zins .dlg{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
+.dlg h3{margin:0 0 6px;font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.zl{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid var(--line);border-radius:8px}
+.zl.on{background:var(--goldsoft)}
+.who{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--redsoft);color:var(--red)}
+.who.b{background:var(--goldsoft);color:var(--gold)}
+.zh{font-size:24px;line-height:1.35}
+.zpy{font-size:15px;font-weight:600}
+.znl{font-size:14px;color:var(--mut)}
+.zins.nopy .zpy,.zins.nonl .znl{display:none}
+.zl .say{padding:0 12px}
+.sheet{color-scheme:light;background:#fff;color:#111;border-radius:12px;padding:18px;margin-top:16px;box-shadow:0 0 0 1px var(--line)}
+.shead{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;border-bottom:2px solid #c8102e;padding-bottom:8px;margin-bottom:12px;font-size:14px}
+.shead b{font-size:20px;margin-right:auto}
+.srow{break-inside:avoid;page-break-inside:avoid;margin:0 0 12px}
+.slab{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:13px;margin-bottom:3px}
+.slab .hz{font-size:18px}
+.sord{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:4px}
+.ob{position:relative;width:26px;height:26px;border:1px solid #e9bcc0}
+.bxs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));border-left:1.5px solid #c8102e;border-top:1.5px solid #c8102e}
+.bx{position:relative;aspect-ratio:1;border-right:1.5px solid #c8102e;border-bottom:1.5px solid #c8102e;container-type:size}
+.bx>svg,.ob>svg{position:absolute;inset:0;width:100%;height:100%}
+.gl.solid{fill:#111;color:#111}.gl.faint{fill:#cdcdcd;color:#cdcdcd}.ob .gl{fill:#b3b3b3}.ob .gl .cur{fill:#c8102e}
+span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cqw;line-height:1}
+@media print{
+  @page{size:A4;margin:10mm}
+  :root{color-scheme:light}
+  body{background:#fff}
+  .top,.tabs,#selbar,#v-cards,.foot,.noprint{display:none!important}
+  .wrap{max-width:none;margin:0;padding:0}
+  .sheet{box-shadow:none;border-radius:0;padding:0;margin:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 .top .note{margin:10px 0 0;font-size:12px;line-height:1.45;opacity:.85}
 @media(max-width:600px){.card{min-height:640px}.backgrid{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:12px}.facts dl{text-align:left}.keys{display:none}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
@@ -130,9 +223,13 @@ h2.sec{font-size:22px;margin:40px 0 4px}
   <p>48 tekens en 215 woorden uit je lessen Chinees. Draai de kaart om, bekijk de trekvolgorde en zeg eerlijk hoe goed je hem kent.</p>
   <p class="note">Gemaakt door Alexander, niet officieel. De audio is computergegenereerd. Sommige pinyin en betekenissen zijn aangevuld, dus controleer bij twijfel met de cursus.</p>
 </header>
+<nav class="tabs" id="tabs" aria-label="Oefenvorm"></nav>
 <main class="wrap">
+  <div id="selbar">
   <div class="bar" id="decks"></div>
   <div class="bar scr" id="lessons"></div>
+  </div>
+  <div id="v-cards">
   <div class="bar" id="modes"><span class="lbl">Vraag</span></div>
   <div class="prog"><div class="track" id="track"></div><b id="count"></b></div>
   <div class="stage" id="stage">
@@ -156,7 +253,17 @@ h2.sec{font-size:22px;margin:40px 0 4px}
   <h2 class="sec" id="alltitle">Alle tekens</h2>
   <p class="sub">Goud = ken je, roze = bijna. Tik op een kaart om hem meteen te oefenen.</p>
   <div class="list" id="list"></div>
-  <div class="foot">Je voortgang wordt alleen in deze browser bewaard. <button id="reset" type="button">Voortgang wissen</button></div>
+  </div>
+  <section id="v-ex" hidden></section>
+  <div class="foot">
+    <p>Je voortgang wordt alleen in deze browser bewaard. <button id="reset" type="button">Voortgang wissen</button></p>
+    <div class="app" id="app" hidden>
+      <h2>Als app op je gsm</h2>
+      <p><b>Android (Chrome):</b> tik op <button class="inl" id="install" type="button" hidden>Installeer als app</button><span id="installalt">menu ⋮ en dan <i>App installeren</i> of <i>Toevoegen aan startscherm</i></span>.
+      <b>iPhone (Safari):</b> tik op de deelknop (vierkantje met pijl omhoog) en dan <i>Zet op beginscherm</i>.</p>
+      <p>De kaarten werken daarna ook zonder internet. Het geluid wordt bewaard zodra je het één keer hebt afgespeeld, of meteen allemaal: <button class="inl" id="offline" type="button">Alle audio offline bewaren</button> <span id="appmsg" aria-live="polite"></span></p>
+    </div>
+  </div>
 </main>
 <script>/**
  * Hanzi Writer v3.7.2 | https://chanind.github.io/hanzi-writer
@@ -174,9 +281,11 @@ const LESW = [["all","Alle"],...[...new Set(DK.w.map(w=>w.les))].map(c=>[c,c])];
 const MODES = [["nl","NL → Chinees"],["hz","Chinees → NL"]];
 const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let box = store.get("hz-box",{});
-let st = Object.assign({deck:"c",les:"all",mode:"nl"}, store.get("hz-pref",{}));
+let hard = new Set(store.get("hz-hard",[]));
+const saveHard = () => store.set("hz-hard",[...hard]);
+let st = Object.assign({deck:"c",les:"all",mode:"nl",view:"cards",zpy:true,znl:true,pfaint:4,porder:true,tmode:1}, store.get("hz-pref",{}));
 if(!DK[st.deck]) st.deck="c"; D = DK[st.deck];
-if(st.les!=="all" && !D.some(d=>d.les===st.les)) st.les="all";
+if(st.les!=="all" && !(st.les==="hard" ? D.some(d=>hard.has(d.id)) : D.some(d=>d.les===st.les))) st.les="all";
 let queue = [], cur = null, flipped = false, W = null;
 let S = {}, ci = 0;
 const cjk = d => [...d.hz].filter(ch=>/[\u4e00-\u9fff]/.test(ch));
@@ -186,18 +295,22 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const tone = p => /[āēīōūǖ]/.test(p)?1:/[áéíóúǘ]/.test(p)?2:/[ǎěǐǒǔǚăĕĭŏŭ]/.test(p)?3:/[àèìòùǜ]/.test(p)?4:0;
 const pin = p => p.split(/(\s*\/\s*|\s+)/).map(w=>{const t=tone(w);return t?`<span class="t${t}">${esc(w)}</span>`:esc(w)}).join("");
 const grid = `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="var(--grid)" stroke-width=".8" stroke-dasharray="3 3" fill="none"><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100"/></g></svg>`;
-const inSel = d => st.les==="all" || d.les===st.les;
+const inSel = d => st.les==="all" || (st.les==="hard" ? hard.has(d.id) : d.les===st.les);
+const nHard = () => D.filter(d=>hard.has(d.id)).length;
 function chips(){
+  if(st.les==="hard" && !nHard()) st.les="all";
   $("decks").innerHTML = [["c","Tekens",DK.c.length],["w","Woorden",DK.w.length]].map(([k,n,c])=>`<button class="deck" type="button" data-deck="${k}" aria-pressed="${st.deck===k}">${n}<small>${c}</small></button>`).join("");
-  $("alltitle").textContent = st.deck==="c"?"Alle tekens":"Alle woorden";
-  const LES = st.deck==="c"?LESC:LESW;
-  $("lessons").innerHTML = `<span class="lbl">${st.deck==="c"?"Les":"Thema"}</span>`+LES.map(([k,n])=>`<button class="chip" type="button" data-les="${esc(k)}" aria-pressed="${st.les===k}">${esc(n)}</button>`).join("");
+  $("alltitle").textContent = st.les==="hard"?"Moeilijke kaarten":st.deck==="c"?"Alle tekens":"Alle woorden";
+  const LES = st.deck==="c"?LESC:LESW, nh = nHard(), sl = $("lessons").scrollLeft;
+  setTimeout(()=>{ $("lessons").scrollLeft = sl; });
+  $("lessons").innerHTML = `<span class="lbl">${st.deck==="c"?"Les":"Thema"}</span>`+LES.map(([k,n])=>`<button class="chip" type="button" data-les="${esc(k)}" aria-pressed="${st.les===k}">${esc(n)}</button>`).join("")
+    + (nh?`<button class="chip hardc" type="button" data-les="hard" aria-pressed="${st.les==="hard"}" title="Kaarten die je op Nog niet zette of fout had">Moeilijk ${nh}</button>`:"");
   $("modes").innerHTML = '<span class="lbl">Vraag</span>'+MODES.map(([k,n])=>`<button class="chip" type="button" data-mode="${k}" aria-pressed="${st.mode===k}">${n}</button>`).join("");
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function build(){
   const sel = D.filter(inSel);
-  let todo = sel.filter(d=>(box[d.id]||0)<2);
+  let todo = st.les==="hard" ? sel.slice() : sel.filter(d=>(box[d.id]||0)<2);
   if(!todo.length) todo = sel.slice();
   queue = shuffle(todo).sort((a,b)=>(box[a.id]||0)-(box[b.id]||0));
   next();
@@ -240,32 +353,40 @@ function pickVoice(){ try{ const vs=speech.getVoices(); zhVoice = vs.find(v=>/^z
 if(speech){ pickVoice(); try{ speech.addEventListener("voiceschanged", pickVoice); }catch(e){} }
 // losse tekens die een stem anders met de verkeerde toon leest: een klankgelijk teken laten uitspreken
 const SAY_AS = {"什":"神", "兴":"幸"};
-function sayText(d){ if(!isW(d) && SAY_AS[d.hz]) return SAY_AS[d.hz]; return d.hz.replace(/\s*\/\s*〇/,"").replace(/[()（）]/g," ").replace(/…+/g,"，"); }
-function say(rate, btn){
-  const m = btn.closest(".face")?.querySelector(".saymsg") || null;
+function sayText(d){ if(!d.sid && !isW(d) && SAY_AS[d.hz]) return SAY_AS[d.hz]; return d.hz.replace(/\s*\/\s*〇/,"").replace(/[()（）]/g," ").replace(/…+/g,"，"); }
+// audio/<id>.mp3: c1 = teken 1, w1 = woord 1, s1-2 = zin 2 van dialoog 1
+const audioId = d => d.sid || (isW(d) ? d.id : "c"+d.id);
+const REF = new Map();
+const ref = d => { const k=audioId(d); REF.set(k,d); return k; };
+// één audio-element hergebruiken: dan mag iOS ook afspelen zonder nieuwe tik
+const AU = new Audio(); AU.preload="auto";
+function stopSound(){ try{ AU.pause(); }catch(e){} try{ if(speech) speech.cancel(); }catch(e){} }
+function say(rate, btn, d=cur, onend){
+  if(!d) return;
+  const m = (btn ? btn.closest(".face,.exbox,.dlg") : $("v-ex"))?.querySelector(".saymsg") || null;
   if(m) m.textContent="";
-  try{ if(speech) speech.cancel(); }catch(e){}
-  if(window.__au){ try{ window.__au.pause(); }catch(e){} }
-  const base = `audio/${isW(cur)?cur.id:"c"+cur.id}`, slow = rate<1;
+  stopSound();
+  const base = "audio/"+audioId(d), slow = rate<1;
   let done=false;
-  const fallback=()=>{ if(done) return; done=true; tts(rate,m); };
+  const fallback=()=>{ if(done) return; done=true; tts(rate,m,d,onend); };
   const play=(src, pr, next)=>{
     let failed=false;
     const fail=()=>{ if(failed) return; failed=true; next(); };
     try{
-      const au=new Audio(src); window.__au=au; au.playbackRate=pr; au.preservesPitch=true;
-      au.onerror=fail;
-      const p=au.play(); if(p&&p.then) p.then(()=>{done=true}).catch(fail);
+      AU.onerror=fail; AU.onended=()=>{ if(onend) onend(); };
+      AU.src=src; AU.defaultPlaybackRate=pr; AU.playbackRate=pr; AU.preservesPitch=true;
+      const p=AU.play(); if(p&&p.then) p.then(()=>{done=true; AU.playbackRate=pr;}).catch(e=>{ if(e&&e.name==="AbortError") return; fail(); });
     }catch(e){ fail(); }
   };
   if(slow) play(base+"-slow.mp3", 1, ()=>play(base+".mp3", 0.75, fallback));
   else play(base+".mp3", 1, fallback);
 }
-function tts(rate, m){
+function tts(rate, m, d=cur, onend){
   if(!speech || !window.SpeechSynthesisUtterance){ if(m) m.textContent="Je browser kan geen spraak afspelen."; return; }
   try{
-    const u = new SpeechSynthesisUtterance(sayText(cur));
+    const u = new SpeechSynthesisUtterance(sayText(d));
     u.lang = "zh-CN"; u.rate = rate; if(zhVoice) u.voice = zhVoice;
+    if(onend) u.onend = onend;
     u.onerror = ()=>{ if(m) m.textContent="Afspelen lukte niet. Installeer een Chinese stem op je toestel."; };
     speech.speak(u);
     if(m) m.textContent = zhVoice ? "" : "Geen Chinese stem gevonden; je toestel probeert het toch.";
@@ -335,10 +456,12 @@ function rateState(){ ["r1","r2","r3"].forEach(id=>$(id).disabled=!flipped); $("
 function rate(r){
   if(!cur||!flipped) return;
   const b=box[cur.id]||0;
-  if(r===1){box[cur.id]=0; queue.splice(Math.min(3,queue.length),0,cur);}
+  if(r===1){box[cur.id]=0; queue.splice(Math.min(3,queue.length),0,cur); hard.add(cur.id);}
   if(r===2){box[cur.id]=1; queue.splice(Math.min(8,queue.length),0,cur);}
-  if(r===3){box[cur.id]=Math.min(3,Math.max(2,b+1));}
-  store.set("hz-box",box); next();
+  if(r===3){box[cur.id]=Math.min(3,Math.max(2,b+1)); hard.delete(cur.id);}
+  store.set("hz-box",box); saveHard();
+  const was=st.les; chips(); if(was!==st.les){ build(); return; }
+  next();
 }
 function progress(){
   const sel=D.filter(inSel), n=sel.length;
@@ -351,27 +474,400 @@ function list(){
 }
 document.addEventListener("click",e=>{
   const t=e.target.closest("button"); if(!t) return;
-  if(t.dataset.say){ e.stopPropagation(); say(+t.dataset.say, t); return; }
-  if(t.dataset.deck){st.deck=t.dataset.deck; D=DK[st.deck]; st.les="all"; store.set("hz-pref",st); chips(); build();}
+  if(t.dataset.say){ e.stopPropagation(); dlgTok++; say(+t.dataset.say, t, t.dataset.ref ? REF.get(t.dataset.ref) : cur); return; }
+  if(t.dataset.view){ st.view=t.dataset.view; savePref(); show(); window.scrollTo({top:0}); return; }
+  if(exClick(t)) return;
+  if(t.dataset.deck){st.deck=t.dataset.deck; D=DK[st.deck]; st.les="all"; savePref(); chips(); refresh();}
   else if(t.dataset.ci){ci=+t.dataset.ci; render(); if(flipped&&W) W.animateCharacter();}
-  else if(t.dataset.les){st.les=t.dataset.les; store.set("hz-pref",st); chips(); build();}
+  else if(t.dataset.les){st.les=t.dataset.les; savePref(); chips(); refresh();}
   else if(t.dataset.mode){st.mode=t.dataset.mode; store.set("hz-pref",st); chips(); if(cur){flipped=false;$("card").classList.remove("flip");render();rateState();}}
   else if(t.dataset.id){const d=D.find(x=>x.id==t.dataset.id); if(cur) queue.unshift(cur); queue=queue.filter(x=>x!==d); queue.unshift(d); next(); $("stage").scrollIntoView({behavior:"smooth",block:"center"});}
   else if(t.id==="flipbtn") flip();
   else if(t.id==="play") play(); else if(t.id==="quiz") quiz();
   else if(t.id==="r1") rate(1); else if(t.id==="r2") rate(2); else if(t.id==="r3") rate(3);
   else if(t.id==="again") build();
-  else if(t.id==="reset"){box={}; store.set("hz-box",box); build();}
+  else if(t.id==="reset"){ if(!confirm("Al je voortgang en je lijst met moeilijke kaarten wissen?")) return; box={}; store.set("hz-box",box); hard.clear(); saveHard(); chips(); refresh();}
 });
 $("card").addEventListener("click",e=>{ if(e.target.closest(".sw,.sayrow")) return; flip(); });
 document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("input,textarea,select")) return;
   if(e.target.closest&&e.target.closest("button")&&(e.key===" "||e.key==="Enter")) return;
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  if(st.view!=="cards"){ exKey(e); return; }
   if(e.key===" "||e.key==="Enter"){e.preventDefault(); flip();}
   else if((e.key==="l"||e.key==="L") && cur && flipped){ const b=document.querySelector("#back [data-say='1']"); if(b) say(1,b); }
   else if(e.key==="1") rate(1); else if(e.key==="2") rate(2); else if(e.key==="3") rate(3);
 });
-chips(); build();
-fetch("strokes.json").then(r=>r.ok?r.json():{}).then(j=>{ S=j||{}; if(cur){ render(); } }).catch(()=>{});
+// ================= oefenvormen =================
+const savePref = () => store.set("hz-pref", st);
+const VIEWS = [["cards","Kaarten"],["test","Toets"],["listen","Luisteren"],["tones","Tonen"],["type","Typen"],["zin","Zinnen"],["print","Oefenblad"]];
+const USESEL = {cards:1, test:1, listen:1, type:1, print:1};
+if(!VIEWS.some(v=>v[0]===st.view)) st.view = "cards";
+const EXV = $("v-ex");
+let ex = null, dlgTok = 0;
+const pool = () => D.filter(inSel);
+const pyKey = x => x.py.toLowerCase().replace(/[^a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/g,"");
+function selName(){
+  const L = (st.deck==="c"?LESC:LESW).find(x=>x[0]===st.les);
+  return (st.deck==="c"?"tekens":"woorden") + (st.les==="all" ? ", alles" : st.les==="hard" ? ", moeilijke kaarten" : ", "+(L?L[1]:st.les));
+}
+function show(){
+  stopEx();
+  $("tabs").innerHTML = VIEWS.map(([k,n])=>`<button type="button" data-view="${k}" aria-pressed="${st.view===k}">${n}</button>`).join("");
+  $("selbar").hidden = !USESEL[st.view];
+  $("v-cards").hidden = st.view!=="cards";
+  EXV.hidden = st.view==="cards";
+  if(st.view==="cards") build(); else startView();
+}
+function refresh(){ if(st.view==="cards") build(); else { stopEx(); startView(); } }
+function startView(){ ({test:testIntro, listen:listenIntro, tones:tonesStart, type:typeIntro, zin:zinView, print:sheetView})[st.view](); }
+function stopEx(){ if(ex){ clearInterval(ex.tick); clearTimeout(ex.auto); } ex = null; dlgTok++; stopSound(); }
+// 3 foute antwoorden: liefst uit dezelfde les en even lang, nooit hetzelfde teken
+function distract(d, n, key, skip){
+  const len = x => cjk(x).length || [...x.hz].length, L = len(d);
+  const rank = x => (len(x)===L?0:2) + (x.les===d.les?0:1);
+  const c = shuffle(D.filter(x=>x!==d && x.hz!==d.hz && !(skip&&skip(x)))).sort((a,b)=>rank(a)-rank(b));
+  const seen = new Set([d[key]]), out = [];
+  for(const x of c){ if(out.length>=n) break; if(seen.has(x[key])) continue; seen.add(x[key]); out.push(x); }
+  return out;
+}
+function intro(title, text, n=pool().length){
+  EXV.innerHTML = `<div class="exbox"><h2>${title}</h2><p>${text}</p><p class="hint">Selectie: ${esc(selName())} (${n} ${n===1?"kaart":"kaarten"}). Kies hierboven een les of thema.</p><button class="go" type="button" id="exstart"${n?"":" disabled"}>Start</button></div>`;
+}
+const exHead = () => `<div class="exhead"><span>Vraag ${ex.i+1} / ${ex.items.length}</span><span>${ex.ok} goed</span><button class="link" type="button" id="exstop">Stoppen</button></div>`;
+const optsHtml = (q, lab, cls) => `<div class="opts ${cls}">${q.opts.map((o,k)=>`<button type="button" class="opt${cls==="ohz"&&[...o.hz].length>3?" lw":""}" data-opt="${k}"><b>${k+1}</b>${lab(o)}</button>`).join("")}</div>`;
+const sayPair = (d, a="Luister") => { const r=ref(d); return `<div class="sayrow big"><button class="say" type="button" data-say="1" data-ref="${r}">${SPK}${a}</button><button class="say slow" type="button" data-say="0.6" data-ref="${r}">Langzaam</button></div>`; };
+const nextBtn = `<div class="exnav"><button class="go" type="button" id="exnext" hidden>Volgende</button></div>`;
+function answer(k){
+  if(!ex || ex.answered || !ex.items[ex.i]) return;
+  ex.answered = true; clearInterval(ex.tick);
+  const q = ex.items[ex.i], good = k>=0 && q.opts[k]===q.ans;
+  EXV.querySelectorAll(".opt").forEach((b,j)=>{ b.disabled=true; if(q.opts[j]===q.ans) b.classList.add("ok"); else if(j===k) b.classList.add("bad"); });
+  if(good) ex.ok++;
+  else if(ex.kind!=="tones"){ ex.wrong.push({d:q.d, got: k===-1 ? "geen antwoord (tijd om)" : q.gotText(q.opts[k])}); hard.add(q.d.id); saveHard(); }
+  if(ex.kind==="tones") toneStats(good, q);
+  const d = q.d;
+  $("fb").innerHTML = `<span class="${good?"yes":"nope"}">${good?"Juist!":k===-1?"Tijd om!":"Niet juist."}</span>${q.msg?`<span>${q.msg}</span>`:""}<span><span class="hz">${esc(d.hz)}</span> ${pinC(d.py)}</span>${ex.kind==="tones"?tonesHtml(d.py):""}<span>${esc(d.nl)}</span>${ex.kind==="test"||ex.kind==="type"?sayPair(d):""}`;
+  if(ex.kind==="type" || (ex.kind==="test" && !good)) say(1, null, d);
+  const nx = $("exnext"); nx.hidden = false;
+  if(good) ex.auto = setTimeout(nextQ, ex.kind==="test" ? 800 : ex.kind==="type" ? 1600 : 1300);
+  else nx.focus({preventScroll:true});
+}
+function nextQ(){
+  if(!ex || !ex.answered) return;
+  clearTimeout(ex.auto);
+  if(ex.kind==="tones"){ tonesQ(); return; }
+  ex.i++;
+  if(ex.i>=ex.items.length) results(); else ({test:testQ, listen:listenQ, type:typeQ})[ex.kind]();
+}
+function results(){
+  const n = ex.items.length, p = Math.round(ex.ok/n*100), s = Math.round((Date.now()-ex.t0)/1000), w = ex.wrong;
+  const tm = ex.kind==="test" ? ` in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}` : "";
+  const msg = p>=90 ? "Klaar voor de toets!" : p>=70 ? "Goed bezig. Herhaal je fouten nog eens." : "Oefen nog wat met de kaarten en probeer opnieuw.";
+  EXV.innerHTML = `<div class="exbox res"><h2>${ex.ok} / ${n}</h2><p><b>${p}% juist${tm}.</b> ${msg}</p>`
+    + (w.length ? `<h3>Fouten (${w.length})</h3><ul class="wl">${w.map(x=>`<li><span class="hz">${esc(x.d.hz)}</span><b>${pinC(x.d.py)}</b><span>${esc(x.d.nl)}</span><small>jij: ${esc(x.got)}</small></li>`).join("")}</ul><p class="hint">Je fouten staan nu ook bij <b>Moeilijk</b>.</p>` : "<p>Geen enkele fout. Knap!</p>")
+    + `<div class="exnav"><button class="go" type="button" id="exstart">Nog een keer</button>${w.length?`<button class="chip" type="button" id="exhard">Fouten oefenen als kaarten</button>`:""}</div></div>`;
+  ex = null; chips();
+}
+function exClick(t){
+  const id = t.id;
+  if(t.dataset.opt!=null && t.closest("#v-ex")){ answer(+t.dataset.opt); return true; }
+  if(id==="exstart"){ const f={test:testStart, listen:listenStart, type:typeStart}[st.view]; if(f) f(); return true; }
+  if(id==="exnext"){ nextQ(); return true; }
+  if(id==="exstop"){ stopEx(); startView(); return true; }
+  if(id==="exhard"){ st.view="cards"; st.les="hard"; savePref(); chips(); show(); window.scrollTo({top:0}); return true; }
+  if(t.dataset.tmode){ st.tmode=+t.dataset.tmode; savePref(); stopEx(); tonesStart(); return true; }
+  if(t.dataset.zt){ const k=t.dataset.zt; st[k]=!st[k]; savePref(); t.setAttribute("aria-pressed", st[k]); EXV.querySelector(".zins").classList.toggle(k==="zpy"?"nopy":"nonl", !st[k]); return true; }
+  if(t.dataset.dlg){ playDlg(+t.dataset.dlg); return true; }
+  if(t.dataset.pfaint){ st.pfaint=+t.dataset.pfaint; savePref(); sheetView(); return true; }
+  if(t.dataset.porder){ st.porder=t.dataset.porder==="1"; savePref(); sheetView(); return true; }
+  if(id==="doprint"){ window.print(); return true; }
+  if(id==="install"){ installApp(); return true; }
+  if(id==="offline"){ saveOffline(); return true; }
+  return false;
+}
+function exKey(e){
+  if(!ex) return;
+  if(/^[1-4]$/.test(e.key) && !ex.answered){ const b=EXV.querySelector(`[data-opt="${+e.key-1}"]`); if(b){ e.preventDefault(); b.click(); } }
+  else if(e.key==="Enter" && ex.answered){ e.preventDefault(); nextQ(); }
+  else if((e.key==="l"||e.key==="L") && ex.kind!=="test" && ex.items[ex.i]) say(1, null, ex.items[ex.i].d);
+}
+
+// ---- 1. Toets: 20 vragen, 15 seconden per vraag ----
+const TEST_N = 20, TEST_S = 15;
+function testIntro(){ intro("Toets", `${TEST_N} willekeurige vragen uit je selectie, ${TEST_S} seconden per vraag. Soms kies je de betekenis, soms het teken, soms de uitspraak. Op het einde krijg je je score en een lijst met je fouten.`); }
+function testStart(){
+  const p = pool(); if(!p.length) return;
+  const T = ["hz2nl","nl2hz","hz2py"];
+  ex = {kind:"test", items: shuffle(p.slice()).slice(0,TEST_N).map(d=>({d, ans:d, type:T[Math.floor(Math.random()*3)]})), i:0, ok:0, wrong:[], t0:Date.now()};
+  testQ();
+}
+function testQ(){
+  const q = ex.items[ex.i], d = q.d, key = {hz2nl:"nl", nl2hz:"hz", hz2py:"py"}[q.type];
+  q.opts = shuffle([d, ...distract(d, 3, key)]); ex.answered = false;
+  q.gotText = o => o[key];
+  const lab = o => key==="hz" ? `<span class="hz">${esc(o.hz)}</span>` : key==="py" ? pinC(o.py) : esc(o.nl);
+  const prompt = q.type==="nl2hz"
+    ? `<div class="hint">Welk ${st.deck==="c"?"teken":"woord"} betekent</div><div class="prompt">${esc(d.nl)}</div>`
+    : `<div class="hz exhz${[...d.hz].length>4?" long":""}">${esc(d.hz)}</div><div class="hint">${q.type==="hz2nl"?"Wat betekent dit?":"Hoe spreek je dit uit?"}</div>`;
+  EXV.innerHTML = exHead() + `<div class="exbox"><div class="timer"><i id="tbar"></i></div>${prompt}${optsHtml(q, lab, key==="hz"?"ohz":"")}<div class="fb" id="fb" aria-live="polite"></div>${nextBtn}<div class="saymsg"></div></div>`;
+  ex.qt = Date.now();
+  ex.tick = setInterval(()=>{
+    const left = TEST_S-(Date.now()-ex.qt)/1000, b = $("tbar");
+    if(b){ b.style.width = Math.max(0,left/TEST_S*100)+"%"; if(left<5) b.style.background = "var(--red)"; }
+    if(left<=0) answer(-1);
+  }, 100);
+}
+
+// ---- 2. Luisteren: hoor een woord, kies uit 4 ----
+const LISTEN_N = 10;
+function listenIntro(){ intro("Luisteren", `Je hoort een ${st.deck==="c"?"teken":"woord"} en kiest het juiste uit 4. ${LISTEN_N} vragen. Zet je geluid aan. Woorden die precies hetzelfde klinken (zoals 他 en 她) komen nooit samen voor.`); }
+function listenStart(){
+  const p = pool(); if(!p.length) return;
+  ex = {kind:"listen", items: shuffle(p.slice()).slice(0,LISTEN_N).map(d=>({d, ans:d})), i:0, ok:0, wrong:[], t0:Date.now()};
+  listenQ();
+}
+function listenQ(){
+  const q = ex.items[ex.i], d = q.d;
+  q.opts = shuffle([d, ...distract(d, 3, "hz", x=>pyKey(x)===pyKey(d))]); ex.answered = false;
+  q.gotText = o => `${o.hz} ${o.py}`;
+  EXV.innerHTML = exHead() + `<div class="exbox"><div class="hint">Luister en kies wat je hoort.</div>${sayPair(d,"Nog eens")}<div class="saymsg" aria-live="polite"></div>${optsHtml(q, o=>`<span class="hz">${esc(o.hz)}</span>`, "ohz")}<div class="fb" id="fb" aria-live="polite"></div>${nextBtn}</div><p class="hint">Toetsen: 1 tot 4 = kiezen, L = nog eens luisteren, Enter = volgende.</p>`;
+  say(1, null, d);
+}
+
+// ---- 3. Toon-trainer: hoor een lettergreep, kies de toon ----
+let TP = null;
+function tonePools(){
+  if(TP) return TP;
+  const one = new Map(), two = new Map();
+  for(const d of [...DK.c, ...DK.w]){
+    if(/[\/…\d]/.test(d.hz+d.py)) continue;
+    const cs = cjk(d), ss = syls(d.py); if(!ss.length || cs.length!==ss.length) continue;
+    const ts = ss.map(x=>tone(x.toLowerCase())); if(ts.includes(0)) continue;
+    if(ss.length===1){ const k=cs[0]+ts[0]; if(!one.has(k)) one.set(k, {d, ans:String(ts[0])}); }
+    // 3+3 klinkt als 2+3 (toonsandhi): die slaan we over om niet te verwarren
+    else if(ss.length===2 && !(ts[0]===3 && ts[1]===3) && !two.has(d.hz)) two.set(d.hz, {d, ans:ts.join("")});
+  }
+  return TP = {1:[...one.values()], 2:[...two.values()]};
+}
+function tonesStart(){
+  if(st.tmode!==1 && st.tmode!==2) st.tmode = 1;
+  ex = {kind:"tones", items:[], i:0, ok:0, n:0, streak:0, best:(store.get("hz-tbest",{})[st.tmode]||0), per:{}, wrong:[], last:null};
+  tonesQ();
+}
+function tonesQ(){
+  const P = tonePools()[st.tmode];
+  let b; do{ b = P[Math.floor(Math.random()*P.length)]; } while(P.length>1 && b===ex.last);
+  ex.last = b;
+  const q = {d:b.d, ans:b.ans};
+  if(st.tmode===1) q.opts = ["1","2","3","4"];
+  else {
+    const all = []; for(let x=1;x<5;x++) for(let y=1;y<5;y++) if(!(x===3&&y===3)) all.push(""+x+y);
+    const s = new Set([q.ans]); for(const x of shuffle(all)){ if(s.size>=4) break; s.add(x); }
+    q.opts = shuffle([...s]);
+  }
+  ex.items = [q]; ex.i = 0; ex.answered = false;
+  const lab = o => `<span>${[...o].map(t=>`<span class="t${t}">${toneSvg(+t)}</span>`).join("")}</span>${st.tmode===1 ? o+"e toon" : [...o].join(" + ")}`;
+  EXV.innerHTML = `<div class="exhead"><span class="bar">${[[1,"1 lettergreep"],[2,"2 lettergrepen"]].map(([k,n])=>`<button class="chip" type="button" data-tmode="${k}" aria-pressed="${st.tmode===k}">${n}</button>`).join("")}</span></div>`
+    + `<div class="exbox"><div class="hint">Welke ${st.tmode===1?"toon":"tonen"} hoor je?</div>${sayPair(q.d,"Nog eens")}<div class="saymsg" aria-live="polite"></div>${optsHtml(q, lab, "otn")}<div class="fb" id="fb" aria-live="polite"></div>${nextBtn}<div class="stats" id="tstats">${toneStatsHtml()}</div></div>`
+    + `<p class="hint">1 = hoog en vlak · 2 = stijgend · 3 = dalend en weer stijgend · 4 = scherp dalend. Toetsen: 1 tot 4 = kiezen, L = nog eens, Enter = volgende.</p>`;
+  say(1, null, q.d);
+}
+function toneStats(good, q){
+  ex.n++; ex.streak = good ? ex.streak+1 : 0;
+  if(ex.streak>ex.best){ ex.best = ex.streak; const b=store.get("hz-tbest",{}); b[st.tmode]=ex.best; store.set("hz-tbest",b); }
+  if(st.tmode===1){ const p = ex.per[q.ans] || (ex.per[q.ans]=[0,0]); p[1]++; if(good) p[0]++; }
+  $("tstats").innerHTML = toneStatsHtml();
+}
+function toneStatsHtml(){
+  if(!ex) return "";
+  return `<span>Goed <b>${ex.ok} / ${ex.n}</b></span><span>Reeks <b>${ex.streak}</b></span><span>Record <b>${ex.best}</b></span>`
+    + (st.tmode===1 ? ["1","2","3","4"].filter(t=>ex.per[t]).map(t=>`<span class="t${t}">${t}e toon: <b>${ex.per[t][0]}/${ex.per[t][1]}</b></span>`).join("") : "");
+}
+
+// ---- 4. Pinyin typen met toonnummers ----
+const TYPE_N = 10;
+const typeOK = d => !/[…\d]/.test(d.hz+d.py) && syls(d.py).length>0;
+const sylInfo = py => syls(py).map(x=>[x.normalize("NFD").replace(/ü/g,"v").replace(/[̀-ͯ]/g,"").toLowerCase(), tone(x.toLowerCase())]);
+const numbered = py => sylInfo(py).map(([b,t])=>b+(t||"")).join(" ");
+function pyVariants(py){
+  const out = new Set();
+  for(const a of py.split("/")){ out.add(a.replace(/[()（）]/g," ")); out.add(a.replace(/\([^)]*\)|（[^）]*）/g," ")); }
+  return [...out].filter(v=>syls(v).length);
+}
+// "ok", "tone" (letters goed, tonen fout) of "spell"
+function checkPy(input, py){
+  let u = input.toLowerCase();
+  if(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(u)) u = sylInfo(u).map(([b,t])=>b+(t||"")).join("");
+  u = u.replace(/u:|ü/g,"v").replace(/[^a-z0-5]/g,"");
+  let best = "spell";
+  for(const v of pyVariants(py)){
+    const S = sylInfo(v);
+    const re = new RegExp("^"+S.map(([b,t])=>b+(t===0 ? "[05]?" : b==="bu"&&(t===2||t===4) ? "[24]" : b==="yi"&&t!==3 ? "[124]" : String(t))).join("")+"$");
+    if(re.test(u)) return "ok";
+    if(u.replace(/[0-5]/g,"")===S.map(x=>x[0]).join("")) best = "tone";
+  }
+  return best;
+}
+function typeIntro(){ intro("Pinyin typen", `Je ziet een ${st.deck==="c"?"teken":"woord"} en typt de pinyin met toonnummers, bijvoorbeeld <b>ni3 hao3</b> voor nǐ hǎo. Voor ü typ je v (<b>nv3</b> = nǚ), de neutrale toon mag 5 of niets zijn. ${TYPE_N} vragen.`, pool().filter(typeOK).length); }
+function typeStart(){
+  const p = pool().filter(typeOK); if(!p.length) return;
+  ex = {kind:"type", items: shuffle(p.slice()).slice(0,TYPE_N).map(d=>({d, ans:d})), i:0, ok:0, wrong:[], t0:Date.now()};
+  typeQ();
+}
+function typeQ(){
+  const d = ex.items[ex.i].d; ex.answered = false;
+  EXV.innerHTML = exHead() + `<div class="exbox"><div class="hz exhz${[...d.hz].length>4?" long":""}">${esc(d.hz)}</div><div class="hint">${esc(d.nl)}</div><form class="tform" id="tform" autocomplete="off"><input id="pyin" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="bv. ni3 hao3" aria-label="Pinyin met toonnummers"><button class="go" type="submit">Controleer</button></form><div class="fb" id="fb" aria-live="polite"></div>${nextBtn}<div class="saymsg"></div></div><p class="hint">1 = ā · 2 = á · 3 = ǎ · 4 = à · 5 of niets = neutraal · v = ü</p>`;
+  $("pyin").focus({preventScroll:true});
+}
+document.addEventListener("submit", e=>{
+  if(e.target.id!=="tform") return;
+  e.preventDefault();
+  if(!ex || ex.kind!=="type" || ex.answered) return;
+  const inp = $("pyin"), v = inp.value.trim(); if(!v){ inp.focus(); return; }
+  const q = ex.items[ex.i], r = checkPy(v, q.d.py);
+  inp.disabled = true; e.target.querySelector("button").disabled = true;
+  const want = esc(numbered(pyVariants(q.d.py)[0]));
+  q.msg = r==="ok" ? want : (r==="tone" ? (/\d/.test(v) ? "De letters kloppen, de tonen niet. " : "De letters kloppen, maar vergeet de toonnummers niet. ") : "Jij typte: "+esc(v)+". ") + `Juist: <b>${want}</b>`;
+  q.opts = [q.ans]; q.gotText = () => v;
+  answer(r==="ok" ? 0 : -2);
+});
+
+// ---- 6. Zinnen: korte dialogen ----
+// Zelf samengesteld met woorden uit de lijst (niet uit de cursus). Audio: audio/s<dialoog>-<zin>.mp3
+const ZIN = [
+  {t:"Kennismaken", l:[
+    ["A","你好！","nǐ hǎo!","Hallo!"],
+    ["B","你好！","nǐ hǎo!","Hallo!"],
+    ["A","你叫什么名字？","nǐ jiào shénme míngzi?","Hoe heet je?"],
+    ["B","我叫小美。你呢？","wǒ jiào Xiǎoměi. nǐ ne?","Ik heet Xiaomei. En jij?"],
+    ["A","我叫小明。认识你很高兴！","wǒ jiào Xiǎomíng. rènshi nǐ hěn gāoxìng!","Ik heet Xiaoming. Leuk je te leren kennen!"],
+    ["B","我也很高兴！","wǒ yě hěn gāoxìng!","Ik ook! (letterlijk: ik ben ook blij)"]]},
+  {t:"Beleefd voorstellen", l:[
+    ["A","请问，您贵姓？","qǐngwèn, nín guìxìng?","Mag ik vragen, wat is uw familienaam?"],
+    ["B","我姓马。你呢？","wǒ xìng Mǎ. nǐ ne?","Mijn familienaam is Ma. En u?"],
+    ["A","我姓高。","wǒ xìng Gāo.","Mijn familienaam is Gao."],
+    ["B","请进！请坐！","qǐng jìn! qǐng zuò!","Kom binnen! Ga zitten!"],
+    ["A","谢谢！","xièxie!","Dank u!"],
+    ["B","不客气！","bú kèqi!","Graag gedaan!"]]},
+  {t:"Hoe gaat het?", l:[
+    ["A","你最近怎么样？","nǐ zuìjìn zěnmeyàng?","Hoe gaat het de laatste tijd?"],
+    ["B","很忙。你呢？","hěn máng. nǐ ne?","Erg druk. En met jou?"],
+    ["A","我不太忙。","wǒ bú tài máng.","Ik heb het niet zo druk."],
+    ["B","你累吗？","nǐ lèi ma?","Ben je moe?"],
+    ["A","还行！","hái xíng!","Gaat wel!"]]},
+  {t:"Waar kom je vandaan?", l:[
+    ["A","你是哪国人？","nǐ shì nǎ guó rén?","Wat is je nationaliteit?"],
+    ["B","我是比利时人。你呢？","wǒ shì Bǐlìshírén. nǐ ne?","Ik ben Belg. En jij?"],
+    ["A","我是中国人，我是北京人。","wǒ shì Zhōngguórén, wǒ shì Běijīngrén.","Ik ben Chinees, ik kom uit Peking."],
+    ["B","你说荷兰语吗？","nǐ shuō Hélányǔ ma?","Spreek je Nederlands?"],
+    ["A","不说。我说汉语。","bù shuō. wǒ shuō Hànyǔ.","Nee. Ik spreek Chinees."]]},
+  {t:"Familie", l:[
+    ["A","这是谁？","zhè shì shéi?","Wie is dit?"],
+    ["B","这是我妈妈。","zhè shì wǒ māma.","Dit is mijn mama."],
+    ["A","那是你哥哥吗？","nà shì nǐ gēge ma?","Is dat je oudere broer?"],
+    ["B","不是，那是我弟弟。","bú shì, nà shì wǒ dìdi.","Nee, dat is mijn jongere broer."],
+    ["A","他很帅！","tā hěn shuài!","Hij is knap!"]]},
+  {t:"Eten en drinken", l:[
+    ["A","你要喝什么？","nǐ yào hē shénme?","Wat wil je drinken?"],
+    ["B","我要一杯茶。你呢？","wǒ yào yì bēi chá. nǐ ne?","Ik wil een kop thee. En jij?"],
+    ["A","我要咖啡。","wǒ yào kāfēi.","Ik wil koffie."],
+    ["B","你饿吗？","nǐ è ma?","Heb je honger?"],
+    ["A","很饿！我要吃饺子。","hěn è! wǒ yào chī jiǎozi.","Erg! Ik wil dumplings eten."],
+    ["B","饺子很好吃！","jiǎozi hěn hǎochī!","Dumplings zijn lekker!"]]},
+  {t:"Afspreken", l:[
+    ["A","你明天有时间吗？","nǐ míngtiān yǒu shíjiān ma?","Heb je morgen tijd?"],
+    ["B","恐怕不行，我明天很忙。","kǒngpà bù xíng, wǒ míngtiān hěn máng.","Ik vrees van niet, ik heb het morgen erg druk."],
+    ["A","你什么时候有时间？","nǐ shénme shíhou yǒu shíjiān?","Wanneer heb je tijd?"],
+    ["B","星期六。","xīngqīliù.","Zaterdag."],
+    ["A","好，星期六见！","hǎo, xīngqīliù jiàn!","Goed, tot zaterdag!"],
+    ["B","再见！","zàijiàn!","Tot ziens!"]]},
+  {t:"Dagen en verjaardagen", l:[
+    ["A","今天星期几？","jīntiān xīngqī jǐ?","Welke dag is het vandaag?"],
+    ["B","今天星期三。","jīntiān xīngqīsān.","Vandaag is het woensdag."],
+    ["A","你的生日是几月几号？","nǐ de shēngrì shì jǐ yuè jǐ hào?","Wanneer is je verjaardag?"],
+    ["B","我的生日是五月八号。你呢？","wǒ de shēngrì shì wǔ yuè bā hào. nǐ ne?","Mijn verjaardag is op 8 mei. En die van jou?"],
+    ["A","我的生日是十月三号。","wǒ de shēngrì shì shí yuè sān hào.","Mijn verjaardag is op 3 oktober."]]}
+];
+ZIN.forEach((g,i)=>{ g.items = g.l.map((l,j)=>({sid:`s${i+1}-${j+1}`, who:l[0], hz:l[1], py:l[2], nl:l[3]})); });
+const ZINL = ZIN.flatMap(g=>g.items);
+function zinView(){
+  EXV.innerHTML = `<div class="exhead"><span class="bar"><span class="lbl">Toon</span><button class="chip" type="button" data-zt="zpy" aria-pressed="${st.zpy}">Pinyin</button><button class="chip" type="button" data-zt="znl" aria-pressed="${st.znl}">Vertaling</button></span></div>`
+    + `<p class="hint">Korte dialogen met woorden uit je lijst. Ze zijn zelf samengesteld, niet uit de cursus. Verberg pinyin en vertaling om jezelf te testen, en speel A of B hardop mee.</p>`
+    + `<div class="zins${st.zpy?"":" nopy"}${st.znl?"":" nonl"}">${ZIN.map((g,i)=>`<div class="dlg"><h3>${esc(g.t)}<button class="mini" type="button" data-dlg="${i}">${SPK}Hele dialoog</button></h3>`
+    + g.items.map(x=>`<div class="zl" id="zl-${x.sid}"><span class="who${x.who==="B"?" b":""}">${x.who}</span><div><div class="zh hz">${esc(x.hz)}</div><div class="zpy">${pinC(x.py)}</div><div class="znl">${esc(x.nl)}</div></div><button class="say" type="button" data-say="1" data-ref="${ref(x)}" aria-label="Zin afspelen">${SPK}</button></div>`).join("")
+    + `<div class="saymsg" aria-live="polite"></div></div>`).join("")}</div>`;
+}
+function playDlg(i){
+  const tok = ++dlgTok, L = ZIN[i].items; let j = 0;
+  const mark = x => { EXV.querySelectorAll(".zl.on").forEach(e=>e.classList.remove("on")); if(x) $("zl-"+x.sid)?.classList.add("on"); };
+  const step = () => { if(tok!==dlgTok){ mark(null); return; } if(j>=L.length){ mark(null); return; } const x = L[j++]; mark(x); say(1, $("zl-"+x.sid), x, ()=>setTimeout(step, 500)); };
+  step();
+}
+
+// ---- 7. Afdrukbaar oefenblad ----
+function gsvg(ch, cls, upto=-1){
+  const g = S[ch]; if(!g) return `<span class="gl ${cls} hz">${esc(ch)}</span>`;
+  const cp = ch.codePointAt(0).toString(16), last = upto<0 ? g.strokes.length-1 : upto;
+  let u = ""; for(let i=0;i<=last;i++) u += `<use href="#g${cp}-${i}"${upto>=0&&i===upto?' class="cur"':""}/>`;
+  return `<svg class="gl ${cls}" viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(0,900) scale(1,-1)">${u}</g></svg>`;
+}
+function srow(r, f){
+  const n = S[r.ch] ? S[r.ch].strokes.length : 0, box = c => `<span class="bx">${grid}${c}</span>`;
+  const boxes = box(gsvg(r.ch,"solid")) + box(gsvg(r.ch,"faint")).repeat(f) + box("").repeat(9-f);
+  const ord = st.porder && n ? `<div class="sord">${Array.from({length:n},(_,i)=>`<span class="ob">${gsvg(r.ch,"",i)}</span>`).join("")}</div>` : "";
+  return `<div class="srow"><div class="slab"><span class="hz">${esc(r.ch)}</span><b>${esc(r.py)}</b><span>${esc(r.info)}</span>${n?`<span>· ${n} ${n===1?"trek":"trekken"}</span>`:""}</div>${ord}<div class="bxs">${boxes}</div></div>`;
+}
+function sheetView(){
+  const rows = [], seen = new Set();
+  for(const d of pool()){
+    const cs = cjk(d), ss = syls(d.py.split("/")[0]);
+    cs.forEach((ch,i)=>{ if(seen.has(ch)) return; seen.add(ch);
+      rows.push({ch, py: cs.length===ss.length ? ss[i] : d.py, info: (!isW(d) || cs.length===1) ? d.nl : `uit ${d.hz} ${d.py}: ${d.nl}`}); });
+  }
+  const f = [2,4,6].includes(st.pfaint) ? st.pfaint : 4, pages = Math.max(1, Math.ceil(rows.length/(st.porder?6:8)));
+  const defs = rows.filter(r=>S[r.ch]).map(r=>{ const cp=r.ch.codePointAt(0).toString(16); return S[r.ch].strokes.map((p,i)=>`<path id="g${cp}-${i}" d="${p}"/>`).join(""); }).join("");
+  EXV.innerHTML = `<div class="exbox noprint"><h2>Oefenblad</h2><p>${rows.length} tekens uit je selectie (${esc(selName())}), ongeveer ${pages} ${pages===1?"pagina":"pagina's"} A4. Per teken: 1 voorbeeld, ${f} om over te trekken en ${9-f} lege vakjes.</p>`
+    + `<div class="bar"><span class="lbl">Over te trekken</span>${[2,4,6].map(n=>`<button class="chip" type="button" data-pfaint="${n}" aria-pressed="${f===n}">${n}</button>`).join("")}</div>`
+    + `<div class="bar"><span class="lbl">Trekvolgorde</span>${[["1","Tonen"],["0","Verbergen"]].map(([k,n])=>`<button class="chip" type="button" data-porder="${k}" aria-pressed="${st.porder===(k==="1")}">${n}</button>`).join("")}</div>`
+    + `<button class="go" type="button" id="doprint"${rows.length?"":" disabled"}>Afdrukken</button><p class="hint">Tip: kies in het afdrukvenster <i>Opslaan als PDF</i> om het blad te bewaren of door te sturen.${Object.keys(S).length?"":" De trekvolgorde laadt nog…"}</p></div>`
+    + `<div class="sheet"><svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>${defs}</defs></svg><div class="shead"><b><span class="hz">汉字</span> oefenblad</b><span>${esc(selName())}</span><span>Naam: ________________</span><span>Datum: __________</span></div>${rows.map(r=>srow(r,f)).join("")}</div>`;
+}
+
+// ---- 10. Installeren als app en offline ----
+let installEvt = null;
+const canSW = "serviceWorker" in navigator && /^https?:$/.test(location.protocol);
+if(canSW){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+  $("app").hidden = false;
+  if(!window.caches) $("offline").hidden = true;
+  if(matchMedia("(display-mode: standalone)").matches || navigator.standalone){ $("app").querySelector("h2").textContent = "Offline"; $("app").querySelector("p").hidden = true; }
+}
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEvt = e; $("install").hidden = false; $("installalt").hidden = true; });
+window.addEventListener("appinstalled", ()=>{ installEvt = null; $("install").hidden = true; $("installalt").hidden = false; $("appmsg").textContent = "Geïnstalleerd!"; });
+async function installApp(){
+  if(!installEvt) return;
+  installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){}
+  installEvt = null; $("install").hidden = true; $("installalt").hidden = false;
+}
+async function saveOffline(){
+  if(!window.caches) return;
+  const b = $("offline"), m = $("appmsg"); b.disabled = true;
+  const ids = [...DK.c.map(d=>"c"+d.id), ...DK.w.map(d=>d.id), ...ZINL.map(x=>x.sid)];
+  const urls = ids.flatMap(i=>[`audio/${i}.mp3`, `audio/${i}-slow.mp3`]);
+  let k = 0, done = 0, bad = 0;
+  try{
+    const c = await caches.open("hanzi-audio");
+    const worker = async()=>{ while(k<urls.length){ const u = urls[k++];
+      try{ if(!(await c.match(u))){ const r = await fetch(u); if(r.ok) await c.put(u, r); else bad++; } }catch(e){ bad++; }
+      done++; if(done%25===0 || done===urls.length) m.textContent = `${done} / ${urls.length}…`; } };
+    await Promise.all(Array.from({length:6}, worker));
+    m.textContent = bad ? `Klaar. ${bad} bestanden ontbreken; daarvoor gebruikt de app de stem van je toestel.` : "Klaar! Alle audio staat nu op dit toestel.";
+  }catch(e){ m.textContent = "Bewaren lukte niet. Is er genoeg opslagruimte?"; }
+  b.disabled = false;
+}
+chips(); show();
+fetch("strokes.json").then(r=>r.ok?r.json():{}).then(j=>{ S=j||{}; if(cur && st.view==="cards"){ render(); } if(st.view==="print") sheetView(); }).catch(()=>{});
 }
 </script>
 </body>
