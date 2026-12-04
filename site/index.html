@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Hanzi">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -33,6 +34,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans
 /* één kolom voor alles: titel, tabs en inhoud beginnen op dezelfde lijn */
 :root{--pad:max(clamp(16px,4vw,24px),env(safe-area-inset-left),env(safe-area-inset-right));--edge:max(var(--pad),calc((100% - 880px)/2 + var(--pad)))}
 .top{background:var(--red);color:#fff;padding:calc(20px + env(safe-area-inset-top)) var(--edge) 18px}
+/* iPhone-app: de rode kop loopt door achter de klok en de batterij; dit strookje blijft daar staan als je scrolt
+   (anders schuift de pagina onder de witte klok). Zonder inkeping/statusbalk is het 0 hoog. */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--red);z-index:40;pointer-events:none}
 .top h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:800;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 .top h1 .hz{font-weight:700}
 .top p{margin:6px 0 0;opacity:.9}
@@ -87,7 +91,30 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .mini{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--red);background:var(--card);color:var(--red);font-weight:700;font-size:14px}
 .mini[aria-pressed=true]{background:var(--red);color:#fff}
 .swmsg{font-size:13px;color:var(--mut);min-height:1.3em;text-align:center;max-width:220px}
-.scr{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.scr{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+/* Tekens/Woorden en de vraagrichting op een rij */
+.selrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin-top:10px}
+.selrow>.bar{margin-top:0}
+/* knop "Les: Familie" en het paneel met alle lessen (dicht tot je op de knop tikt) */
+.lesbtn{min-height:48px;padding:0 14px 0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.lesbtn>span{color:var(--mut);font-weight:600}
+.lesbtn::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);margin-left:6px;transition:transform .2s}
+.lesbtn[aria-expanded=true]::after{transform:translateY(2px) rotate(-135deg)}
+.lesbtn:hover{border-color:var(--red)}
+.lesbtn.hardc,.lesbtn.duec{background:var(--card)!important}
+.lesdot{width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:2px}
+#lessons{flex-wrap:wrap;gap:2px;margin-top:8px;padding:6px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+#lessons .chip{border-color:transparent!important;background:transparent;color:var(--mut);font-weight:600;padding:0 12px}
+#lessons .chip:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+#lessons .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#lessons .duec{color:var(--gold)} #lessons .hardc{color:var(--red)}
+@media(min-width:601px){
+  #selbar .lbl,#modes .lbl{display:none}
+  #selbar .chip,#modes .chip{min-height:38px;font-size:15px;padding:0 14px}
+  .deck,.lesbtn{min-height:42px}
+  .prog{margin-top:12px}
+}
 .scr .chip,.scr .lbl{flex:none}
 .deck{min-height:48px;padding:0 18px;border-radius:12px;border:2px solid var(--red);background:var(--card);color:var(--red);font-weight:800}
 .deck[aria-pressed=true]{background:var(--red);color:#fff}
@@ -391,7 +418,9 @@ body.kb .tabs{display:none} body.kb{padding-bottom:0}
 #selbar .lbl,#modes .lbl,.dlbar .lbl{display:none}
 .dlbar{justify-content:center}
 #selbar .chip,#modes .chip{min-height:38px;font-size:15px}
-.deck{min-height:42px}
+.deck,.lesbtn{min-height:42px} .lesbtn>span{display:none}
+/* gsm: de lijst lessen opent net onder de knop, boven NL → Chinees */
+#selbar{display:flex;flex-direction:column} .selrow{display:contents} #decks{order:1;margin-top:8px} #lessons{order:2} #modes{order:3;margin-top:8px}
 .bar+.bar{margin-top:8px}
 }
 @media(min-width:601px){.tabs .ti{display:none}}
@@ -501,11 +530,10 @@ body.kb .tabs{display:none} body.kb{padding-bottom:0}
 <main class="wrap">
   <div id="subnav"></div>
   <div id="selbar">
-  <div class="bar" id="decks"></div>
-  <div class="bar scr" id="lessons"></div>
+  <div class="selrow"><div class="bar" id="decks"></div><div class="bar" id="modes"><span class="lbl">Vraag</span></div></div>
+  <div class="bar" id="lessons" hidden></div>
   </div>
   <div id="v-cards">
-  <div class="bar" id="modes"><span class="lbl">Vraag</span></div>
   <div class="prog"><div class="track" id="track"></div><b id="count"></b></div>
   <div class="stage" id="stage">
     <div class="card" id="card" role="button" tabindex="0" aria-label="Kaart omdraaien">
@@ -607,11 +635,16 @@ const grid = `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="var(--gri
 const inSel = d => st.les==="all" || (st.les==="hard" ? hard.has(d.id) : st.les==="due" ? isDue(d) : d.les===st.les);
 const nHard = () => D.filter(d=>hard.has(d.id)).length;
 const nDue = () => D.filter(isDue).length;
+// de lessen staan achter een knop ("Les: Familie"); tik erop om de lijst te openen
+let lesOpen = false;
+function lesShow(o){ lesOpen = o; $("lessons").hidden = !o; $("lesbtn")?.setAttribute("aria-expanded", o); }
 function chips(){
   if(st.les==="hard" && !nHard()) st.les="all";
   $("decks").innerHTML = [["c","Tekens",DK.c.length],["w","Woorden",DK.w.length]].map(([k,n,c])=>`<button class="deck" type="button" data-deck="${k}" aria-pressed="${st.deck===k}">${n}<small>${c}</small></button>`).join("");
-  const LES = st.deck==="c"?LESC:LESW, nh = nHard(), nd = nDue(), sl = $("lessons").scrollLeft;
-  setTimeout(()=>{ $("lessons").scrollLeft = sl; });
+  const LES = st.deck==="c"?LESC:LESW, nh = nHard(), nd = nDue();
+  const curLes = st.les==="due" ? "Vandaag" : st.les==="hard" ? "Moeilijk" : st.les==="all" ? (st.deck==="c" ? "alle lessen" : "alle thema's") : (LES.find(x=>x[0]===st.les)||[0,st.les])[1];
+  $("decks").insertAdjacentHTML("beforeend", `<button class="lesbtn${st.les==="hard"?" hardc":st.les==="due"?" duec":""}" type="button" id="lesbtn" data-lesbtn="1" aria-controls="lessons" aria-expanded="${lesOpen}"><span>${st.deck==="c"?"Les":"Thema"}:</span> ${esc(curLes)}${nh && st.les!=="hard" ? `<i class="lesdot" title="${nh} moeilijk"></i>` : ""}</button>`);
+  $("lessons").hidden = !lesOpen;
   const chip = ([k,n]) => `<button class="chip" type="button" data-les="${esc(k)}" aria-pressed="${st.les===k}">${esc(n)}</button>`;
   // Vandaag en Moeilijk vooraan, zodat je ze op een gsm meteen ziet
   $("lessons").innerHTML = `<span class="lbl">${st.deck==="c"?"Les":"Thema"}</span>` + chip(LES[0])
@@ -919,9 +952,10 @@ document.addEventListener("click",e=>{
   if(t.dataset.tab){ const g = TABS.find(x=>x[0]===t.dataset.tab); if(g){ st.view = g[2].length>1 ? (g[2].includes(st.lastOef) ? st.lastOef : g[2][0]) : g[2][0]; savePref(); show(); window.scrollTo({top:0}); } return; }
   if(t.dataset.view){ st.view=t.dataset.view; savePref(); show(); if(!t.closest(".subnav")) window.scrollTo({top:0}); return; }
   if(exClick(t)) return;
-  if(t.dataset.deck){st.deck=t.dataset.deck; D=DK[st.deck]; st.les="all"; savePref(); chips(); refresh();}
+  if(t.dataset.deck){st.deck=t.dataset.deck; D=DK[st.deck]; st.les="all"; lesOpen=false; savePref(); chips(); refresh();}
   else if(t.dataset.ci){ci=+t.dataset.ci; render(); if(flipped&&W) W.animateCharacter();}
-  else if(t.dataset.les){st.les=t.dataset.les; savePref(); chips(); refresh();}
+  else if(t.dataset.lesbtn){ lesShow(!lesOpen); }
+  else if(t.dataset.les){st.les=t.dataset.les; lesOpen=false; savePref(); chips(); refresh();}
   else if(t.dataset.mode){st.mode=t.dataset.mode; store.set("hz-pref",st); chips(); if(cur){flipped=false;$("card").classList.remove("flip");render();rateState();}}
   else if(t.dataset.id) openCard(t.dataset.id);
   else if(t.id==="theme") cycleTheme();
@@ -1054,7 +1088,7 @@ function show(){
   if(sn){ sn.scrollLeft = ssx; inView(sn); sn.addEventListener("scroll", tabsEnd, {passive:true}); }
   tabsEnd();
   $("selbar").hidden = !usesSel();
-  $("v-cards").hidden = st.view!=="cards";
+  $("v-cards").hidden = $("modes").hidden = st.view!=="cards";
   EXV.hidden = st.view==="cards";
   if(st.view==="cards") build(); else startView();
 }
@@ -1062,6 +1096,9 @@ function show(){
 function inView(bar){ const b = bar.querySelector("[aria-pressed=true]"); if(!b) return;
   const r = b.getBoundingClientRect(), br = bar.getBoundingClientRect();
   if(r.left < br.left || r.right > br.right) bar.scrollLeft += r.left - br.left - 12; }
+// lessenlijst open: tik ernaast of druk Esc om hem te sluiten
+document.addEventListener("click", e=>{ if(lesOpen && !e.target.closest("#lessons,#lesbtn")) lesShow(false); });
+document.addEventListener("keydown", e=>{ if(lesOpen && e.key==="Escape"){ lesShow(false); $("lesbtn")?.focus(); } });
 function tabsEnd(){ for(const b of [$("tabs"), document.querySelector("#subnav .subnav")]) if(b) b.classList.toggle("end", b.scrollLeft + b.clientWidth >= b.scrollWidth - 4); }
 $("tabs").addEventListener("scroll", tabsEnd, {passive:true}); addEventListener("resize", tabsEnd);
 function refresh(){ if(st.view==="cards") build(); else { stopEx(); startView(); } }
@@ -1102,15 +1139,17 @@ function answer(k){
   if(ex.kind==="type" || (ex.kind==="test" && !good) || q.sayFb || (ex.kind==="mix" && !good && !q.nocard)) say(1, null, d);
   const nx = $("exnext"); nx.hidden = false;
   if(ex.kind==="geo") geoAfterOpt();
+  if(!good) showNext();
   if(good) ex.auto = setTimeout(nextQ, ex.kind==="test" ? 800 : ex.kind==="type" ? 1600 : 1300);
   else nx.focus({preventScroll:true});
 }
 function nextQ(){
   if(!ex || !ex.answered) return;
   clearTimeout(ex.auto);
-  if(ex.kind==="tones"){ tonesQ(); return; }
+  if(ex.kind==="tones"){ tonesQ(); exTop(); return; }
   ex.i++;
   if(ex.i>=ex.items.length) results(); else ({test:testQ, listen:listenQ, type:typeQ, puz:puzQ, mix:mixQ, num:numQ, gram:gramQ, geo:geoQ})[ex.kind]();
+  exTop();
 }
 function results(){
   const n = ex.items.length, p = Math.round(ex.ok/n*100), s = Math.round((Date.now()-ex.t0)/1000), w = ex.wrong, toHard = !["puz","num","gram"].includes(ex.kind);
@@ -2429,7 +2468,7 @@ function puzDone(shown){
   if(first) ex.ok++; else ex.wrong.push({d:q.d, got: q.first || "oplossing bekeken"});
   zMark(q.d, first); practiced();
   q.fb = `<span class="${first?"yes":"nope"}">${first ? "Juist!" : shown ? "Dit is de oplossing." : "Juist, maar niet in één keer."}</span><span>${pinC(q.d.py)}</span>`;
-  puzRender(); say(1, null, q.d);
+  puzRender(); say(1, null, q.d); showNext();
   $("exnext")?.focus({preventScroll:true});
 }
 
@@ -2738,8 +2777,8 @@ function geoLoad(){
     .catch(e=>{ G.loading = null; throw e; });
   return G.loading;
 }
-const GEO_COL = {light:{sea:"#dbe7ed",land:"#ece4d8",les:"#f3c3c8",line:"#ffffff",grat:"rgba(40,80,110,.10)",rim:"rgba(40,60,80,.28)",ink:"#1c1917",halo:"rgba(250,248,245,.92)",sel:"#c8102e",ok:"#1d9b4a",other:"#b9aea6"},
-  dark:{sea:"#14232b",land:"#3a312c",les:"#6b2a34",line:"#1d1614",grat:"rgba(255,255,255,.06)",rim:"rgba(255,255,255,.16)",ink:"#f4ece6",halo:"rgba(23,17,15,.88)",sel:"#ff5a6a",ok:"#3ccf74",other:"#6d625c"}};
+const GEO_COL = {light:{sea:"#dbe7ed",land:"#ece4d8",les:"#f3c3c8",line:"#ffffff",grat:"rgba(40,80,110,.10)",rim:"rgba(40,60,80,.28)",ink:"#1c1917",halo:"rgba(250,248,245,.92)",haloW:4,sel:"#c8102e",ok:"#1d9b4a",other:"#b9aea6"},
+  dark:{sea:"#14232b",land:"#3a312c",les:"#6b2a34",line:"#1d1614",grat:"rgba(255,255,255,.06)",rim:"rgba(255,255,255,.16)",ink:"#ffffff",halo:"rgba(18,13,11,.95)",haloW:2.5,sel:"#ff5a6a",ok:"#3ccf74",other:"#6d625c"}};
 function geoCol(){ const m = getComputedStyle(document.body).color.match(/\d+/g)||[0,0,0]; return GEO_COL[(+m[0]+ +m[1]+ +m[2])/3 > 128 ? "dark" : "light"]; }
 function geoProj(){ G.proj.rotate([-G.rot[0], -G.rot[1]]).scale(G.R*G.k).translate([G.w/2, G.h/2]); }
 const geoReq = () => { if(!G.raf) G.raf = requestAnimationFrame(geoDraw); };
@@ -2754,7 +2793,7 @@ function geoSize(){
   // bij het oefenen: de bol kleiner maken zodat de vraag, de bol en de antwoorden samen op het scherm passen
   // (geoQuizTop scrolt de pagina zo dat de vraag bovenaan staat, net onder de tabs)
   if(ex && ex.kind==="geo"){
-    const g = geoQuizGap(), head = document.querySelector("#v-ex .exhead") || el;
+    const g = exGap(), head = document.querySelector("#v-ex .exhead") || el;
     let below = 70*z;   // plaats voor "Juist!" en de knop Volgende
     for(let n = el.nextElementSibling; n; n = n.nextElementSibling) if(n.classList.contains("opts")) below += n.getBoundingClientRect().height + 10*z;
     const room = (innerHeight - g.top - g.bottom - (br.top - head.getBoundingClientRect().top) - below - 12*z) / z;
@@ -2765,15 +2804,22 @@ function geoSize(){
   G.cv.width = Math.round(w*r); G.cv.height = Math.round(h*r); G.cv.style.width = w+"px"; G.cv.style.height = h+"px";
   geoProj();
 }
-// wat de tabbalk bedekt: bovenaan (vastgeplakt, computer) of onderaan (gsm)
-function geoQuizGap(){
-  const tb = $("tabs"), pos = tb ? getComputedStyle(tb).position : "", hb = tb ? tb.getBoundingClientRect().height : 0;
-  return {top: pos==="sticky" ? hb + 8 : 8, bottom: pos==="fixed" ? hb : 0};
+// wat bedekt is: de tabbalk bovenaan (vastgeplakt, computer) of onderaan (gsm), en op een iPhone de klok bovenaan
+function exGap(){
+  const tb = $("tabs"), pos = tb ? getComputedStyle(tb).position : "", hb = tb ? tb.getBoundingClientRect().height : 0,
+    sb = parseFloat(getComputedStyle(document.body, "::before").height) || 0;
+  return {top: sb + (pos==="sticky" ? hb + 8 : 8), bottom: pos==="fixed" ? hb : 0};
+}
+// nieuwe vraag: staat de vraag boven het scherm (je was naar Volgende gescrold), schuif dan terug tot net boven het vak
+function exTop(){
+  if(EXV.querySelector("#geo")) return;   // de Wereld-quiz regelt dat zelf (geoQuizTop)
+  const b = EXV.querySelector(".exhead") || EXV.querySelector(".exbox"); if(!b) return;
+  const d = b.getBoundingClientRect().top - exGap().top; if(d < 0) scrollBy({top: d, behavior: "instant"});
 }
 // bij het oefenen: de vraag bovenaan zetten als de antwoorden anders onder het scherm vallen
 function geoQuizTop(){
   const head = document.querySelector("#v-ex .exhead"); if(!head) return;
-  const g = geoQuizGap(), last = [...document.querySelectorAll("#v-ex .opt, #v-ex .geo")].pop();
+  const g = exGap(), last = [...document.querySelectorAll("#v-ex .opt, #v-ex .geo")].pop();
   if(head.getBoundingClientRect().top >= g.top - 1 && last && last.getBoundingClientRect().bottom <= innerHeight - g.bottom) return;
   scrollTo({top: Math.max(0, scrollY + head.getBoundingClientRect().top - g.top), behavior: "instant"});
 }
@@ -2798,7 +2844,7 @@ function geoDraw(){
   }
   if(!G.labels) return;
   c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
-  const lab = st.glab || "hz", fHz = p => `${p.city?600:700} ${p.city?14:16}px "Noto Serif SC","Songti SC","SimSun",serif`,
+  const lab = st.glab || "hz", fHz = p => `${p.city?500:600} ${p.city?14:16}px "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif`,
     fPy = p => `${p.city?600:700} ${lab==="py" ? (p.city?13:14) : 12}px system-ui,-apple-system,"Segoe UI",sans-serif`;
   for(const p of geoPlaces()){ if(!geoVis(p.ll)) continue;
     // regels van het label: tekens, pinyin of allebei (pinyin onder de tekens)
@@ -2808,7 +2854,7 @@ function geoDraw(){
     const w = Math.max(...ls.map(([s,f])=>{ c.font = f; return c.measureText(s).width; }));
     if(!fits(x-w/2, y-h/2, w, h)) continue; boxes.push([x-w/2, y-h/2, w, h]);
     ls.forEach(([s,f],i)=>{ const ly = y - h/2 + lh/2 + i*lh; c.font = f;
-      c.lineWidth = 4; c.strokeStyle = C.halo; c.strokeText(s, x, ly); c.fillStyle = C.ink; c.fillText(s, x, ly); });
+      c.lineWidth = C.haloW; c.strokeStyle = C.halo; c.strokeText(s, x, ly); c.fillStyle = C.ink; c.fillText(s, x, ly); });
   }
 }
 // draaien: wat onder je vinger ligt, gaat mee met je vinger
@@ -2985,16 +3031,17 @@ function geoAnswer(hit){
   if(!good) geoFly(q.p.ll, Math.max(G.k, geoZoomOf(q.p)));
   $("fb").innerHTML = `<span class="${good?"yes":"nope"}">${good?"Juist!":"Niet juist. Hier ligt het (groen)."}</span><span><span class="hz">${esc(d.hz)}</span> ${pinC(d.py)}</span><span>${esc(d.nl)}</span>`;
   if(!good) say(1, null, d);
-  const nx = $("exnext"); nx.hidden = false; geoShowNext();
+  const nx = $("exnext"); nx.hidden = false; showNext();
   if(good) ex.auto = setTimeout(nextQ, 1300); else nx.focus({preventScroll:true});
 }
 // "Welk land is dit?": na het kiezen kleurt het land groen of blijft het rood
-function geoAfterOpt(){ const q = ex.items[ex.i]; if(q.t==="welk" && q.chosen===q.ans){ G.mark.set(q.p.city ? q.p.hz : q.p.iso, "ok"); geoReq(); } geoShowNext(); }
-// na het antwoorden: zakt de knop Volgende onder het scherm, dan schuift de pagina net genoeg mee
-function geoShowNext(){
+function geoAfterOpt(){ const q = ex.items[ex.i]; if(q.t==="welk" && q.chosen===q.ans){ G.mark.set(q.p.city ? q.p.hz : q.p.iso, "ok"); geoReq(); } }
+// na een fout antwoord (alle oefeningen): zakt de knop Volgende onder het scherm, dan schuift de pagina net genoeg mee
+// (de rijen boven het vak, zoals Stap en lettergrepen, schuiven dan uit beeld)
+function showNext(){
   const nx = $("exnext"); if(!nx || nx.hidden) return;
-  const lim = innerHeight - geoQuizGap().bottom - 12, b = nx.getBoundingClientRect().bottom;
-  if(b > lim) scrollBy({top: b - lim, behavior: geoCalm() ? "instant" : "smooth"});
+  const lim = innerHeight - exGap().bottom - 12, b = nx.getBoundingClientRect().bottom;
+  if(b > lim) scrollBy({top: b - lim, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
 }
 // alleen in de testmodus (5x op de titel van Opzoeken tikken): testpagina's mogen de app bekijken
 try{ if(localStorage.getItem("hz-test")==="1") window.__hz = s => eval(s); }catch(_){}
