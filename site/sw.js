@@ -10,9 +10,22 @@ const CORE = ["./", "strokes.json", "manifest.webmanifest", "icons/icon-192.png"
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CORE_CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
+// Opnames die veranderd (of weggevallen) zijn: bij het activeren van deze versie uit de cache
+// halen, zodat de nieuwe opname meteen gebruikt wordt. De rest van de offline audio blijft staan.
+// Bij een volgende wijziging: deze lijst vervangen door de bestanden die dan veranderen.
+const AUDIO_STALE = ["fu2", "zi3", "jiang1", "gang4", "rang2", "tun2", "huang4", "geng4", "xiong4",
+  "hai4", "he1", "ge3", "luo3", "nao2", "pei1", "zeng4", "zang1"].map(s => `/audio/py-${s}.mp3`);
+async function dropStaleAudio() {
+  if (!(await caches.has(AUDIO))) return;
+  const c = await caches.open(AUDIO);
+  for (const req of await c.keys())
+    if (AUDIO_STALE.some(p => new URL(req.url).pathname.endsWith(p))) await c.delete(req);
+}
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
     .then(ks => Promise.all(ks.filter(k => k.startsWith("hanzi-core") && k !== CORE_CACHE).map(k => caches.delete(k))))
+    .then(dropStaleAudio)
+    .catch(() => {})
     .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
@@ -62,7 +75,7 @@ async function audio(req, evt) {
   if (res) evt.waitUntil(refreshAudio(c, key));
   else {
     let r;
-    try { r = await fetch(key); } catch (e) { return Response.error(); }
+    try { r = await fetch(key, { cache: "no-cache" }); } catch (e) { return Response.error(); }
     if (!r.ok) return r;
     await c.put(key, r.clone());
     res = r;

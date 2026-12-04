@@ -258,7 +258,55 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
 .cell.big{width:min(340px,84vw)}
 .card.drawing .facts{display:none}
 @media(max-width:600px){.card{min-height:640px}.backgrid{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:12px}.facts dl{text-align:left}.keys{display:none}}
-@media(prefers-reduced-motion:reduce){.card{transition:none}}
+/* jezelf opnemen */
+.say.rec.on{background:var(--red);color:#fff;animation:recp 1.2s ease-in-out infinite}
+@keyframes recp{50%{box-shadow:0 0 0 6px var(--redsoft)}}
+.zb{display:flex;flex-direction:column;gap:4px;align-items:center}
+.zb .say{padding:0 12px}
+/* toonverandering */
+.sandhi{margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:var(--goldsoft);font-size:14px;line-height:1.45;text-align:left}
+.sandhi b{color:var(--gold);margin-right:8px}
+.sandhi .sp{font-weight:800;font-size:16px}
+.sandhi p{margin:2px 0 0}
+.zsp{font-weight:500;color:var(--mut)}
+/* memory */
+.mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+@media(min-width:620px){.mem{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mc{min-height:100px;border-radius:14px;border:2px solid var(--red);background:var(--red);color:#fff;padding:8px 6px;display:grid;place-items:center;text-align:center;line-height:1.25;transition:background .15s,border-color .15s}
+.mc .mcf{display:none}
+.mc.open{background:var(--card);color:var(--ink)}
+.mc.open .mcf{display:block}
+.mc.open .mcb{display:none}
+.mcb{font-family:"Noto Serif SC","Songti SC","SimSun",serif;font-size:34px;opacity:.4}
+.mc.done{border-color:#1d9b4a;background:light-dark(#e3f5e9,#16341f);cursor:default}
+.mhz{font-size:clamp(30px,8vw,44px);line-height:1.1}
+.mhz.long{font-size:clamp(18px,4.6vw,26px)}
+.mnl{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.mpy{font-weight:800;font-size:18px}
+.mau svg{width:34px;height:34px;fill:var(--red)}
+.wl .say{margin-left:auto;min-height:36px;min-width:36px;padding:0 8px}
+/* zinpuzzel */
+.puz .prompt.pz{font-size:clamp(22px,4.5vw,30px);max-width:28ch}
+.pans{min-height:76px;width:100%;max-width:640px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:10px;border:2px dashed var(--line);border-radius:14px}
+.pans.good{border-style:solid;border-color:#1d9b4a;background:light-dark(#e3f5e9,#16341f)}
+.ppool{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:640px}
+.tok{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;min-width:48px;padding:4px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);line-height:1.2}
+.tok:hover{border-color:var(--red)}
+.tok .hz{font-size:24px}
+.tok small{font-size:12px;font-weight:600}
+.pans .tok{border-color:var(--ink);background:var(--card)}
+.pans .tok.wrong{border-color:var(--red);background:var(--redsoft)}
+.pend{font-size:24px}
+/* rollenspel */
+.rpturn{margin-top:12px}
+.rpturn .zh{font-size:clamp(26px,6vw,34px);line-height:1.3}
+.rpheard{min-height:1.4em;color:var(--mut);font-size:15px}
+.rpheard .hz{color:var(--ink);font-size:20px}
+.rph{color:#1d9b4a}.rpm{color:var(--red);text-decoration:underline wavy}
+.rpres{font-size:13px;font-weight:700}.rpres.yes{color:#1d9b4a}.rpres.nope{color:var(--red)}
+#rpgo svg{width:20px;height:20px;fill:currentColor;vertical-align:-4px;margin-right:6px}
+#rpgo.listen{animation:recp 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.say.rec.on,#rpgo.listen{animation:none}}
 </style>
 </head>
 <body>
@@ -290,7 +338,7 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
       <button class="mid2" id="r2" type="button">Bijna<small>later nog eens</small></button>
       <button class="yes" id="r3" type="button">Ken ik<small>klaar voor nu</small></button>
     </div>
-    <p class="keys">Spatie = omdraaien · L = luisteren · 1 / 2 / 3 = beoordelen</p>
+    <p class="keys">Spatie = omdraaien · L = luisteren · R = jezelf opnemen · 1 / 2 / 3 = beoordelen</p>
   </div>
   <div class="done" id="done">
     <h2>Ronde klaar <span class="hz">很好！</span></h2>
@@ -343,7 +391,8 @@ const isDue = d => !!due[d.id] && due[d.id].d<=dayNo();
 // Reeks: elke dag minstens GOAL kaarten of antwoorden
 const GOAL = 10;
 let days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0});
-let st = Object.assign({deck:"c",les:"all",mode:"nl",view:"cards",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",tmix:false}, store.get("hz-pref",{}));
+const ST_DEF = {deck:"c",les:"all",mode:"nl",view:"cards",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",tmix:false,gview:"mem",gpair:"nl",ppy:true,zview:"read",rpd:0,rpr:"B",rpl:"text"};
+let st = Object.assign({}, ST_DEF, store.get("hz-pref",{}));
 if(!DK[st.deck]) st.deck="c"; D = DK[st.deck];
 if(st.les!=="all" && !(st.les==="hard" ? D.some(d=>hard.has(d.id)) : st.les==="due" ? D.some(isDue) : D.some(d=>d.les===st.les))) st.les="all";
 let queue = [], cur = null, flipped = false, W = null;
@@ -427,6 +476,7 @@ function relHtml(d){
   return r.length ? `<dt>Woorden</dt><dd class="rel">${r.map(w=>`<span><span class="hz">${esc(w.hz)}</span> ${esc(w.py)}</span>`).join("")}</dd>` : "";
 }
 function render(){
+  recReset();
   $("card").classList.remove("drawing");
   const d=cur, w=isW(d), cs=cjk(d), one=cs.length<=1 && !w || (w && [...d.hz].length===1);
   if(ci>=cs.length) ci=0;
@@ -440,13 +490,13 @@ function render(){
   const ctrl = c ? `<div class="swb"><button class="mini" id="play" type="button">Trekvolgorde</button><button class="mini" id="quiz" type="button" aria-pressed="false">Zelf tekenen</button><button class="mini" id="blind" type="button" aria-pressed="${!!st.blind}" title="Tekenen zonder grijs voorbeeld">Zonder voorbeeld</button></div><div class="swmsg" id="swmsg">${!w&&c!==d.hz?"Trekvolgorde van "+esc(c):""}</div>` : "";
   const cell = c ? `<div class="cell" id="bcell">${grid}<div class="hz">${esc(c)}</div><div class="hw" id="hw"></div></div>` : "";
   const facts = w
-    ? `<div class="facts">${one?"":`<div class="hz hzw${long?" long":""}">${esc(d.hz)}</div>`}<div class="big">${pinC(d.py)}</div>${tonesHtml(d.py)}${sayBtns()}<div class="mean">${esc(d.nl)}</div>${d.ex?`<dl><dt>Let op</dt><dd class="hz">${esc(d.ex)}</dd></dl>`:""}${d.add?`<div class="addn">Pinyin en betekenis aangevuld, stonden niet op je lijst.</div>`:""}</div>`
-    : `<div class="facts"><div class="big">${pinC(d.py)}</div>${tonesHtml(d.py)}${sayBtns()}<div class="mean">${esc(d.nl)}</div><dl>${d.key?`<dt>Opbouw</dt><dd class="hz">${esc(d.key)}</dd>`:""}<dt>Trekjes</dt><dd>${d.n}</dd>${d.ex?`<dt>Voorbeeld</dt><dd class="hz">${esc(d.ex)}</dd>`:""}${relHtml(d)}</dl></div>`;
+    ? `<div class="facts">${one?"":`<div class="hz hzw${long?" long":""}">${esc(d.hz)}</div>`}<div class="big">${pinC(d.py)}</div>${tonesHtml(d.py)}${sandhiHtml(d)}${sayBtns()}<div class="mean">${esc(d.nl)}</div>${d.ex?`<dl><dt>Let op</dt><dd class="hz">${esc(d.ex)}</dd></dl>`:""}${d.add?`<div class="addn">Pinyin en betekenis aangevuld, stonden niet op je lijst.</div>`:""}</div>`
+    : `<div class="facts"><div class="big">${pinC(d.py)}</div>${tonesHtml(d.py)}${sandhiHtml(d)}${sayBtns()}<div class="mean">${esc(d.nl)}</div><dl>${d.key?`<dt>Opbouw</dt><dd class="hz">${esc(d.key)}</dd>`:""}<dt>Trekjes</dt><dd>${d.n}</dd>${d.ex?`<dt>Voorbeeld</dt><dd class="hz">${esc(d.ex)}</dd>`:""}${relHtml(d)}</dl></div>`;
   $("back").innerHTML = head+`<div class="backgrid"><div class="sw">${cell}${pick}${ctrl}</div>${facts}</div>`;
   mkWriter();
 }
 const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
-const sayBtns = () => `<div class="sayrow"><button class="say" type="button" data-say="1" aria-label="Uitspraak afspelen">${SPK}Luister</button><button class="say slow" type="button" data-say="0.6" aria-label="Uitspraak langzaam afspelen">Langzaam</button></div><div class="saymsg" aria-live="polite"></div>`;
+const sayBtns = () => `<div class="sayrow"><button class="say" type="button" data-say="1" aria-label="Uitspraak afspelen">${SPK}Luister</button><button class="say slow" type="button" data-say="0.6" aria-label="Uitspraak langzaam afspelen">Langzaam</button>${recBtns()}</div><div class="saymsg" aria-live="polite"></div>`;
 const speech = window.speechSynthesis;
 let zhVoice = null;
 function pickVoice(){ try{ const vs=speech.getVoices(); zhVoice = vs.find(v=>/^zh[-_]CN/i.test(v.lang)) || vs.find(v=>/^zh/i.test(v.lang)&&!/HK|yue/i.test(v.lang)) || vs.find(v=>/^cmn/i.test(v.lang)) || null; }catch(e){} }
@@ -615,6 +665,8 @@ function list(){
 }
 document.addEventListener("click",e=>{
   const t=e.target.closest("button"); if(!t) return;
+  if(t.dataset.rec){ e.stopPropagation(); recToggle(t, t.dataset.ref ? REF.get(t.dataset.ref) : cur); return; }
+  if(t.dataset.cmp){ e.stopPropagation(); compare(t.dataset.ref ? REF.get(t.dataset.ref) : cur, t); return; }
   if(t.dataset.say){ e.stopPropagation(); dlgTok++; say(+t.dataset.say, t, t.dataset.ref ? REF.get(t.dataset.ref) : cur); return; }
   if(t.dataset.view){ st.view=t.dataset.view; savePref(); show(); window.scrollTo({top:0}); return; }
   if(exClick(t)) return;
@@ -642,12 +694,15 @@ document.addEventListener("keydown",e=>{
   if(st.view!=="cards"){ exKey(e); return; }
   if(e.key===" "||e.key==="Enter"){e.preventDefault(); flip();}
   else if((e.key==="l"||e.key==="L") && cur && flipped){ const b=document.querySelector("#back [data-say='1']"); if(b) say(1,b); }
+  else if((e.key==="r"||e.key==="R") && cur && flipped){ const b=document.querySelector("#back [data-rec]"); if(b) b.click(); }
   else if(e.key==="1") rate(1); else if(e.key==="2") rate(2); else if(e.key==="3") rate(3);
 });
 // ================= oefenvormen =================
 const savePref = () => store.set("hz-pref", st);
-const VIEWS = [["cards","Kaarten"],["test","Toets"],["listen","Luisteren"],["tones","Tonen"],["type","Typen"],["zin","Zinnen"],["print","Oefenblad"]];
+const VIEWS = [["cards","Kaarten"],["test","Toets"],["listen","Luisteren"],["tones","Tonen"],["type","Typen"],["zin","Zinnen"],["spel","Spelen"],["print","Oefenblad"]];
 const USESEL = {cards:1, test:1, listen:1, type:1, print:1};
+// memory gebruikt de gekozen les, de zinpuzzel de zinnen uit Zinnen
+const usesSel = () => !!USESEL[st.view] || (st.view==="spel" && st.gview!=="puz");
 if(!VIEWS.some(v=>v[0]===st.view)) st.view = "cards";
 const EXV = $("v-ex");
 let ex = null, dlgTok = 0;
@@ -660,14 +715,14 @@ function selName(){
 function show(){
   stopEx();
   $("tabs").innerHTML = VIEWS.map(([k,n])=>`<button type="button" data-view="${k}" aria-pressed="${st.view===k}">${n}</button>`).join("");
-  $("selbar").hidden = !USESEL[st.view];
+  $("selbar").hidden = !usesSel();
   $("v-cards").hidden = st.view!=="cards";
   EXV.hidden = st.view==="cards";
   if(st.view==="cards") build(); else startView();
 }
 function refresh(){ if(st.view==="cards") build(); else { stopEx(); startView(); } }
-function startView(){ ({test:testIntro, listen:listenIntro, tones:()=>st.tview==="table"?klankView():tonesStart(), type:typeIntro, zin:zinView, print:sheetView})[st.view](); }
-function stopEx(){ if(ex){ clearInterval(ex.tick); clearTimeout(ex.auto); } ex = null; dlgTok++; stopSound(); }
+function startView(){ ({test:testIntro, listen:listenIntro, tones:()=>st.tview==="table"?klankView():tonesStart(), type:typeIntro, zin:zinView, spel:()=>st.gview==="puz"?puzIntro():memIntro(), print:sheetView})[st.view](); }
+function stopEx(){ if(ex){ clearInterval(ex.tick); clearTimeout(ex.auto); } ex = null; dlgTok++; recReset(); srStop(); stopSound(); }
 // 3 foute antwoorden: liefst uit dezelfde les en even lang, nooit hetzelfde teken
 function distract(d, n, key, skip){
   const len = x => cjk(x).length || [...x.hz].length, L = len(d);
@@ -707,21 +762,38 @@ function nextQ(){
   clearTimeout(ex.auto);
   if(ex.kind==="tones"){ tonesQ(); return; }
   ex.i++;
-  if(ex.i>=ex.items.length) results(); else ({test:testQ, listen:listenQ, type:typeQ})[ex.kind]();
+  if(ex.i>=ex.items.length) results(); else ({test:testQ, listen:listenQ, type:typeQ, puz:puzQ})[ex.kind]();
 }
 function results(){
-  const n = ex.items.length, p = Math.round(ex.ok/n*100), s = Math.round((Date.now()-ex.t0)/1000), w = ex.wrong;
+  const n = ex.items.length, p = Math.round(ex.ok/n*100), s = Math.round((Date.now()-ex.t0)/1000), w = ex.wrong, toHard = ex.kind!=="puz";
   const tm = ex.kind==="test" ? ` in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}` : "";
   const msg = p>=90 ? "Klaar voor de toets!" : p>=70 ? "Goed bezig. Herhaal je fouten nog eens." : "Oefen nog wat met de kaarten en probeer opnieuw.";
-  EXV.innerHTML = `<div class="exbox res"><h2>${ex.ok} / ${n}</h2><p><b>${p}% juist${tm}.</b> ${msg}</p>`
-    + (w.length ? `<h3>Fouten (${w.length})</h3><ul class="wl">${w.map(x=>`<li><span class="hz">${esc(x.d.hz)}</span><b>${pinC(x.d.py)}</b><span>${esc(x.d.nl)}</span><small>jij: ${esc(x.got)}</small></li>`).join("")}</ul><p class="hint">Je fouten staan nu ook bij <b>Moeilijk</b>.</p>` : "<p>Geen enkele fout. Knap!</p>")
-    + `<div class="exnav"><button class="go" type="button" id="exstart">Nog een keer</button>${w.length?`<button class="chip" type="button" id="exhard">Fouten oefenen als kaarten</button>`:""}</div></div>`;
+  EXV.innerHTML = (toHard ? "" : gnav()) + `<div class="exbox res"><h2>${ex.ok} / ${n}</h2><p><b>${p}% juist${tm}.</b> ${msg}</p>`
+    + (w.length ? `<h3>Fouten (${w.length})</h3><ul class="wl">${w.map(x=>`<li><span class="hz">${esc(x.d.hz)}</span><b>${pinC(x.d.py)}</b><span>${esc(x.d.nl)}</span><small>jij: ${esc(x.got)}</small></li>`).join("")}</ul>${toHard?`<p class="hint">Je fouten staan nu ook bij <b>Moeilijk</b>.</p>`:""}` : "<p>Geen enkele fout. Knap!</p>")
+    + `<div class="exnav"><button class="go" type="button" id="exstart">Nog een keer</button>${w.length&&toHard?`<button class="chip" type="button" id="exhard">Fouten oefenen als kaarten</button>`:""}</div></div>`;
   ex = null; chips();
 }
 function exClick(t){
   const id = t.id;
   if(t.dataset.opt!=null && t.closest("#v-ex")){ answer(+t.dataset.opt); return true; }
-  if(id==="exstart"){ const f={test:testStart, listen:listenStart, type:typeStart}[st.view]; if(f) f(); return true; }
+  if(id==="exstart"){ const f={test:testStart, listen:listenStart, type:typeStart, spel:st.gview==="puz"?puzStart:memStart, zin:rpStart}[st.view]; if(f) f(); return true; }
+  if(t.dataset.zview){ st.zview = t.dataset.zview; savePref(); stopEx(); zinView(); return true; }
+  if(t.dataset.rpd!=null){ st.rpd = +t.dataset.rpd; savePref(); rpIntro(); return true; }
+  if(t.dataset.rpr){ st.rpr = t.dataset.rpr; savePref(); rpIntro(); return true; }
+  if(t.dataset.rpl){ st.rpl = t.dataset.rpl; savePref(); rpIntro(); return true; }
+  if(t.dataset.rpswap!=null){ st.rpr = st.rpr==="A" ? "B" : "A"; savePref(); rpStart(); return true; }
+  if(id==="rpgo"){ rpGo(); return true; }
+  if(id==="rpskip"){ rpNext(false); return true; }
+  if(id==="rphint"){ if(ex && ex.kind==="rp"){ ex.hint = true; rpRender(); } return true; }
+  if(t.dataset.rpself!=null){ rpSelf(t.dataset.rpself==="1"); return true; }
+  if(t.dataset.gview){ st.gview = t.dataset.gview; savePref(); stopEx(); $("selbar").hidden = !usesSel(); startView(); return true; }
+  if(t.dataset.gpair){ st.gpair = t.dataset.gpair; savePref(); memIntro(); return true; }
+  if(t.dataset.ppy){ st.ppy = t.dataset.ppy==="1"; savePref(); if(ex && ex.kind==="puz") puzRender(); else puzIntro(); return true; }
+  if(t.dataset.mc!=null){ memFlip(+t.dataset.mc); return true; }
+  if(t.dataset.tok!=null){ puzPlace(+t.dataset.tok); return true; }
+  if(t.dataset.tback!=null){ puzBack(+t.dataset.tback); return true; }
+  if(id==="puzclear"){ puzClear(); return true; }
+  if(id==="puzshow"){ puzDone(true); return true; }
   if(id==="exnext"){ nextQ(); return true; }
   if(id==="exstop"){ stopEx(); startView(); return true; }
   if(id==="exhard"){ st.view="cards"; st.les="hard"; savePref(); chips(); show(); window.scrollTo({top:0}); return true; }
@@ -742,6 +814,7 @@ function exClick(t){
 }
 function exKey(e){
   if(!ex) return;
+  if(ex.kind==="rp"){ if(e.key===" " || e.key==="Enter"){ const b = $("rpgo"); if(b){ e.preventDefault(); b.click(); } } return; }
   if(/^[1-4]$/.test(e.key) && !ex.answered){
     // toonoefening met 1 lettergreep: de toets is het toonnummer (bij "2 of 3" kies je 3 met de 3)
     const q=ex.items[ex.i], k = ex.kind==="tones" && q && q.ans.length===1 ? q.opts.indexOf(e.key) : +e.key-1;
@@ -828,7 +901,8 @@ const TTIPS = `<details class="ttips"><summary>Hoe hoor je het verschil?</summar
   <li><b class="t3">3e toon</b>: zakt laag en komt (alleen of aan het einde) weer wat omhoog. Klinkt laag, soms een beetje krakerig.</li>
   <li><b class="t4">4e toon</b>: valt kort en hard naar beneden, zoals een bevel: <i>Nee!</i> of <i>Stop!</i></li>
   <li><b>2 of 3?</b> Die lijken het meest op elkaar. De 2e gaat meteen omhoog. De 3e duikt eerst naar beneden en is vooral <i>laag</i>.</li>
-  <li><b>Tip:</b> zeg het hardop na en beweeg je hand mee met de toon. Gebruik <i>Langzaam</i> en de voorbeelden hierboven.</li></ul></details>`;
+  <li><b>Toonverandering:</b> twee 3e tonen na elkaar? Dan klinkt de eerste als een 2e (nǐ hǎo zeg je als ní hǎo). Ook 不 en 一 veranderen van toon. Daarom komt 3 + 3 hier niet voor; op de kaarten staat erbij hoe je het zegt.</li>
+  <li><b>Tip:</b> zeg het hardop na en beweeg je hand mee met de toon. Neem jezelf op bij de kaarten (<i>Opnemen</i>) en vergelijk. Gebruik <i>Langzaam</i> en de voorbeelden hierboven.</li></ul></details>`;
 function tonesStart(){
   if(!TSTEPS.some(s=>s[0]===st.tmode)) st.tmode = 14;
   ex = {kind:"tones", items:[], i:0, ok:0, n:0, streak:0, best:(store.get("hz-tbest",{})[st.tmode]||0), per:{}, wrong:[], last:null};
@@ -881,7 +955,7 @@ function toneStatsHtml(){
 // (bijna) alleen zo uitgesproken wordt, zodat de stem niet de verkeerde toon kiest. Met de hand nagekeken.
 // Lege vakjes daarna aangevuld met tekens uit de officiële standaardlijst (kTGHZ2013) met precies één uitspraak.
 // "-" = geen gewoon teken met alleen die uitspraak (meestal bestaat de combinatie niet). v = ü. Audio: audio/py-<klank><toon>.mp3
-const KLANK = "a:阿---|ai:哎癌矮爱|an:安-俺按|ang:肮昂-盎|ao:凹熬袄傲|ba:八拔把霸|bai:掰白百败|ban:般-板办|bang:帮-膀棒|bao:包雹保报|bei:悲-北被|ben:奔-本笨|beng:崩甭琫蹦|bi:逼鼻比必|bian:编-扁变|biao:标-表俵|bie:憋别瘪-|bin:滨--摈|bing:兵-丙并|bo:玻博簸檗|bu:晡醭补不|ca:擦---|cai:猜才采菜|can:参残惨灿|cang:舱藏--|cao:操槽草-|ce:---策|cen:-岑--|ceng:-层-蹭|cha:插查蹅诧|chai:拆柴茝虿|chan:搀蝉产颤|chang:伥常厂唱|chao:超潮吵耖|che:车-扯彻|chen:嗔沉碜趁|cheng:称成逞秤|chi:吃持尺翅|chong:冲虫宠铳|chou:抽仇瞅臭|chu:出除础触|chuai:揣--踹|chuan:穿船喘串|chuang:窗床闯创|chui:吹垂--|chun:春纯蠢-|chuo:戳--惙|ci:疵磁此次|cong:匆从--|cou:---凑|cu:粗徂-促|cuan:撺--窜|cui:摧-璀脆|cun:村存忖寸|cuo:搓嵯脞错|da:搭达打大|dai:呆-傣代|dan:单-胆但|dang:当-党荡|dao:刀捯导到|de:-德--|den:---扽|deng:灯-等凳|di:低敌底第|dian:颠-点电|diao:雕--掉|die:爹叠--|ding:盯-顶定|diu:丢---|dong:东-懂动|dou:兜-抖斗|du:督读堵渡|duan:端-短断|dui:堆--对|dun:吨-盹盾|duo:多夺躲跺|e:婀额-饿|en:恩--摁|er:-而耳二|fa:发乏法珐|fan:翻凡反饭|fang:方房仿放|fei:飞肥匪费|fen:纷坟粉奋|feng:风逢讽奉|fou:--否-|fu:肤佛府复|ga:旮噶尕尬|gai:该-改概|gan:肝-感赣|gang:刚-港筻|gao:高-搞告|ge:歌革哿各|gei:--给-|gen:跟哏-亘|geng:耕-梗暅|gong:工-巩共|gou:沟-狗够|gu:姑-古故|gua:瓜-寡挂|guai:乖-拐怪|guan:关-管惯|guang:光-广逛|gui:规-鬼贵|gun:--滚棍|guo:锅国果过|ha:哈蛤--|hai:嗨孩海嗐|han:憨含喊汉|hang:-航-沆|hao:嚆毫好号|he:嗬和-贺|hei:黑---|hen:-痕很恨|heng:哼横--|hong:轰红-讧|hou:齁猴吼后|hu:忽湖虎护|hua:花华-话|huai:-怀-坏|huan:欢环缓换|huang:慌黄恍滉|hui:挥回毁会|hun:昏浑-混|huo:豁活火或|ji:机级己计|jia:家颊假价|jian:间-简建|jiang:将-讲酱|jiao:交-脚叫|jie:阶结解界|jin:今-紧进|jing:精-景静|jiong:扃-炯-|jiu:究-九就|ju:居局举据|juan:鹃-卷倦|jue:撅决--|jun:军--峻|ka:咖-卡-|kai:开-慨忾|kan:刊-砍看|kang:康扛-抗|kao:尻-考靠|ke:科壳可刻|ken:--肯裉|keng:坑---|kong:空-孔控|kou:抠-口扣|ku:哭-苦库|kua:夸-垮跨|kuai:--蒯快|kuan:宽-款-|kuang:筐狂夼况|kui:亏葵跬愧|kun:昆-捆困|kuo:---括|la:拉旯喇蜡|lai:-来-赖|lan:-蓝览烂|lang:啷狼朗浪|lao:捞劳老嫪|le:---乐|lei:勒雷垒类|leng:-塄冷愣|li:-离里力|lia:--俩-|lian:-连脸炼|liang:-粮两辆|liao:撩疗憭料|lie:---烈|lin:拎林凛吝|ling:-零领另|liu:溜流柳六|long:-龙拢哢|lou:-楼搂漏|lu:噜炉虏路|luan:-峦卵乱|lun:抡轮-论|luo:-锣倮落|lv:-驴旅律|lve:---略|ma:妈麻马骂|mai:-埋买卖|man:颟馒满慢|mang:牤忙漭-|mao:猫毛卯帽|mei:-没每昧|men:-门-焖|meng:-盟猛梦|mi:眯迷米密|mian:-棉免面|miao:喵苗秒妙|mie:咩--灭|min:-民敏-|ming:-明酩命|miu:---谬|mo:摸膜抹默|mou:哞谋某-|mu:-毪母目|na:-拿哪那|nai:--乃耐|nan:囡南腩-|nang:囔-攮齉|nao:孬峱脑闹|ne:---讷|nei:--馁内|nen:---嫩|neng:-能--|ni:妮泥你匿|nian:拈年碾念|niang:-娘-酿|niao:--鸟尿|nie:捏--啮|nin:-您--|ning:-凝-佞|niu:妞牛纽-|nong:-农-弄|nou:---耨|nu:-奴努怒|nuan:--暖-|nuo:-傩-懦|nv:--女恧|nve:---虐|o:噢---|ou:欧-偶怄|pa:啪爬-怕|pai:拍排-派|pan:攀盘-判|pang:乓旁耪胖|pao:抛袍跑炮|pei:呸培-配|pen:喷盆--|peng:怦朋捧碰|pi:批皮匹屁|pian:篇楩谝片|piao:飘瓢殍票|pie:瞥-苤-|pin:拼贫品牝|ping:乒平--|po:坡婆叵破|pou:剖抔--|pu:扑葡普瀑|qi:期其起器|qia:掐拤-恰|qian:千前浅歉|qiang:枪强抢炝|qiao:悄桥巧翘|qie:--且窃|qin:侵勤寝吣|qing:轻晴请庆|qiong:-穷--|qiu:秋求糗-|qu:区渠取去|quan:圈全犬劝|que:缺瘸-却|qun:囷群--|ran:-然染-|rang:-儴嚷让|rao:-饶扰绕|re:--惹热|ren:-人忍认|reng:扔仍--|ri:---日|rong:-容冗-|rou:-柔-肉|ru:-如乳入|ruan:-堧软-|rui:-蕤蕊锐|run:---润|ruo:---弱|sa:撒-洒萨|sai:腮--赛|san:三-伞散|sang:桑-嗓丧|sao:搔-嫂埽|se:---色|sen:森---|seng:僧---|sha:沙-傻厦|shai:筛--晒|shan:山-闪善|shang:商-赏上|shao:烧勺少绍|she:奢蛇-社|shen:身神审慎|sheng:声绳省胜|shi:师时使是|shou:收-手受|shu:书熟属树|shua:刷-耍-|shuai:摔-甩蟀|shuan:拴--涮|shuang:双-爽-|shui:--水睡|shun:--吮顺|shuo:说--烁|si:司-死四|song:松-耸送|sou:搜-叟嗽|su:苏俗-速|suan:酸--算|sui:虽随髓岁|sun:孙-损-|suo:缩-所-|ta:他-塔踏|tai:胎台-态|tan:摊谈坦叹|tang:汤堂躺趟|tao:掏逃讨套|te:---特|teng:熥疼--|ti:踢题体替|tian:天田舔掭|tiao:挑条窕跳|tie:贴-铁餮|ting:听停挺-|tong:通同统痛|tou:偷投-透|tu:突图土兔|tuan:湍团疃彖|tui:推颓腿退|tun:吞忳--|tuo:脱驮妥唾|wa:挖娃瓦袜|wai:歪--外|wan:弯完晚万|wang:汪王网望|wei:微围委位|wen:温文稳问|weng:嗡-蓊瓮|wo:窝-我握|wu:屋无五物|xi:吸习喜细|xia:瞎峡-下|xian:先闲显现|xiang:相详想象|xiao:消崤小笑|xie:些鞋写械|xin:心-伈信|xing:星行醒性|xiong:胸雄-夐|xiu:修-朽袖|xu:需徐许续|xuan:宣旋选绚|xue:靴学雪谑|xun:熏寻-迅|ya:压牙哑讶|yan:烟研眼验|yang:央阳养样|yao:腰摇咬要|ye:倻爷也业|yi:一移以义|yin:因银引印|ying:英营影映|yo:哟---|yong:拥颙永用|you:优由有又|yu:淤于与育|yuan:冤员远院|yue:约--月|yun:晕云允运|za:咂杂咋-|zai:灾-宰在|zan:簪咱攒赞|zang:牂-驵葬|zao:遭凿早造|ze:-则-仄|zei:-贼--|zen:--怎谮|zeng:增--甑|zha:渣闸眨炸|zhai:摘宅窄债|zhan:沾-展战|zhang:张-掌帐|zhao:招-找照|zhe:遮哲者这|zhen:真-枕阵|zheng:争-整正|zhi:知直指志|zhong:中-种众|zhou:周轴帚宙|zhu:珠逐主住|zhua:抓---|zhuan:专-转赚|zhuang:装--状|zhui:追--坠|zhun:窀-准-|zhuo:桌浊--|zi:资-仔自|zong:综-总纵|zou:诹-走奏|zu:租族组-|zuan:钻-纂攥|zui:--嘴最|zun:尊-撙-|zuo:-昨左作";
+const KLANK = "a:阿---|ai:哎癌矮爱|an:安-俺按|ang:肮昂-盎|ao:凹熬袄傲|ba:八拔把霸|bai:掰白百败|ban:般-板办|bang:帮-膀棒|bao:包雹保报|bei:悲-北被|ben:奔-本笨|beng:崩甭琫蹦|bi:逼鼻比必|bian:编-扁变|biao:标-表俵|bie:憋别瘪-|bin:滨--摈|bing:兵-丙并|bo:玻博簸檗|bu:晡醭补不|ca:擦---|cai:猜才采菜|can:参残惨灿|cang:舱藏--|cao:操槽草-|ce:---策|cen:-岑--|ceng:-层-蹭|cha:插查蹅诧|chai:拆柴茝虿|chan:搀蝉产颤|chang:伥常厂唱|chao:超潮吵耖|che:车-扯彻|chen:嗔沉碜趁|cheng:称成逞秤|chi:吃持尺翅|chong:冲虫宠铳|chou:抽仇瞅臭|chu:出除础触|chuai:揣-揣踹|chuan:穿船喘串|chuang:窗床闯创|chui:吹垂--|chun:春纯蠢-|chuo:戳--惙|ci:疵磁此次|cong:匆从--|cou:---凑|cu:粗徂-促|cuan:撺攒-窜|cui:摧-璀脆|cun:村存忖寸|cuo:搓嵯脞错|da:搭达打大|dai:呆-傣代|dan:单-胆但|dang:当-党荡|dao:刀捯导到|de:-德--|den:---扽|deng:灯-等凳|di:低敌底第|dian:颠-点电|diao:雕--掉|die:爹叠--|ding:盯-顶定|diu:丢---|dong:东-懂动|dou:兜-抖斗|du:督读堵渡|duan:端-短断|dui:堆--对|dun:吨-盹盾|duo:多夺躲跺|e:婀额-饿|en:恩--摁|er:-而耳二|fa:发乏法珐|fan:翻凡反饭|fang:方房仿放|fei:飞肥匪费|fen:纷坟粉奋|feng:风逢讽奉|fou:--否-|fu:肤福府复|ga:旮噶尕尬|gai:该-改概|gan:肝-感赣|gang:刚-港杠|gao:高-搞告|ge:歌革葛各|gei:--给-|gen:跟哏-亘|geng:耕-梗更|gong:工-巩共|gou:沟-狗够|gu:姑-古故|gua:瓜-寡挂|guai:乖-拐怪|guan:关-管惯|guang:光-广逛|gui:规-鬼贵|gun:--滚棍|guo:锅国果过|ha:哈蛤--|hai:嗨孩海害|han:憨含喊汉|hang:夯航-沆|hao:嚆毫好号|he:喝和-贺|hei:黑---|hen:-痕很恨|heng:哼横--|hong:轰红-讧|hou:齁猴吼后|hu:忽湖虎护|hua:花华-话|huai:-怀-坏|huan:欢环缓换|huang:慌黄恍晃|hui:挥回毁会|hun:昏浑-混|huo:豁活火或|ji:机级己计|jia:家颊假价|jian:间-简建|jiang:江-讲酱|jiao:交嚼脚叫|jie:阶结解界|jin:今-紧进|jing:精-景静|jiong:扃-炯-|jiu:究-九就|ju:居局举据|juan:鹃-卷倦|jue:撅决--|jun:军--峻|ka:咖-卡-|kai:开-慨忾|kan:刊-砍看|kang:康扛-抗|kao:尻-考靠|ke:科壳可刻|ken:--肯裉|keng:坑---|kong:空-孔控|kou:抠-口扣|ku:哭-苦库|kua:夸-垮跨|kuai:--蒯快|kuan:宽-款-|kuang:筐狂夼况|kui:亏葵跬愧|kun:昆-捆困|kuo:---括|la:拉旯喇蜡|lai:-来-赖|lan:-蓝览烂|lang:啷狼朗浪|lao:捞劳老嫪|le:---乐|lei:勒雷垒类|leng:-塄冷愣|li:-离里力|lia:--俩-|lian:-连脸炼|liang:-粮两辆|liao:撩疗憭料|lie:--咧烈|lin:拎林凛吝|ling:-零领另|liu:溜流柳六|long:-龙拢哢|lou:-楼搂漏|lu:噜炉虏路|luan:-峦卵乱|lun:抡轮-论|luo:啰锣裸落|lv:-驴旅律|lve:---略|ma:妈麻马骂|mai:-埋买卖|man:颟馒满慢|mang:牤忙漭-|mao:猫毛卯帽|mei:-没每昧|men:-门-焖|meng:-盟猛梦|mi:眯迷米密|mian:-棉免面|miao:喵苗秒妙|mie:咩--灭|min:-民敏-|ming:-明酩命|miu:---谬|mo:摸膜抹默|mou:哞谋某-|mu:-毪母目|na:-拿哪那|nai:--乃耐|nan:囡南腩-|nang:囔囊攮齉|nao:孬挠脑闹|ne:---讷|nei:--馁内|nen:---嫩|neng:-能--|ni:妮泥你匿|nian:拈年碾念|niang:-娘-酿|niao:--鸟尿|nie:捏--啮|nin:-您--|ning:-凝拧佞|niu:妞牛纽-|nong:-农-弄|nou:---耨|nu:-奴努怒|nuan:--暖-|nuo:-傩-懦|nv:--女恧|nve:---虐|o:噢---|ou:欧-偶怄|pa:啪爬-怕|pai:拍排-派|pan:攀盘-判|pang:乓旁耪胖|pao:抛袍跑炮|pei:胚培-配|pen:喷盆--|peng:怦朋捧碰|pi:批皮匹屁|pian:篇楩谝片|piao:飘瓢殍票|pie:瞥-苤-|pin:拼贫品牝|ping:乒平--|po:坡婆叵破|pou:剖抔--|pu:扑葡普瀑|qi:期其起器|qia:掐拤-恰|qian:千前浅歉|qiang:枪强抢炝|qiao:悄桥巧翘|qie:-茄且窃|qin:侵勤寝吣|qing:轻晴请庆|qiong:-穷--|qiu:秋求糗-|qu:区渠取去|quan:圈全犬劝|que:缺瘸-却|qun:囷群--|ran:-然染-|rang:-瓤嚷让|rao:-饶扰绕|re:--惹热|ren:-人忍认|reng:扔仍--|ri:---日|rong:-容冗-|rou:-柔-肉|ru:-如乳入|ruan:-堧软-|rui:-蕤蕊锐|run:---润|ruo:---弱|sa:撒-洒萨|sai:腮--赛|san:三-伞散|sang:桑-嗓丧|sao:搔-嫂埽|se:---色|sen:森---|seng:僧---|sha:沙啥傻厦|shai:筛--晒|shan:山-闪善|shang:商-赏上|shao:烧勺少绍|she:奢蛇-社|shen:身神审慎|sheng:声绳省胜|shi:师时使是|shou:收-手受|shu:书熟属树|shua:刷-耍-|shuai:摔-甩蟀|shuan:拴--涮|shuang:双-爽-|shui:--水睡|shun:--吮顺|shuo:说--烁|si:司-死四|song:松-耸送|sou:搜-叟嗽|su:苏俗-速|suan:酸--算|sui:虽随髓岁|sun:孙-损-|suo:缩-所-|ta:他-塔踏|tai:胎台-态|tan:摊谈坦叹|tang:汤堂躺趟|tao:掏逃讨套|te:---特|teng:熥疼--|ti:踢题体替|tian:天田舔掭|tiao:挑条窕跳|tie:贴-铁餮|ting:听停挺-|tong:通同统痛|tou:偷投-透|tu:突图土兔|tuan:湍团疃彖|tui:推颓腿退|tun:吞臀--|tuo:脱驮妥唾|wa:挖娃瓦袜|wai:歪-崴外|wan:弯完晚万|wang:汪王网望|wei:微围委位|wen:温文稳问|weng:嗡-蓊瓮|wo:窝-我握|wu:屋无五物|xi:吸习喜细|xia:瞎峡-下|xian:先闲显现|xiang:相详想象|xiao:消崤小笑|xie:些鞋写械|xin:心-伈信|xing:星行醒性|xiong:胸雄--|xiu:修-朽袖|xu:需徐许续|xuan:宣旋选绚|xue:靴学雪谑|xun:熏寻-迅|ya:压牙哑讶|yan:烟研眼验|yang:央阳养样|yao:腰摇咬要|ye:倻爷也业|yi:一移以义|yin:因银引印|ying:英营影映|yo:哟---|yong:拥颙永用|you:优由有又|yu:淤于与育|yuan:冤员远院|yue:约--月|yun:晕云允运|za:咂杂咋-|zai:灾-宰在|zan:簪咱攒赞|zang:脏-驵葬|zao:遭凿早造|ze:-则-仄|zei:-贼--|zen:--怎谮|zeng:增--赠|zha:渣闸眨炸|zhai:摘宅窄债|zhan:沾-展战|zhang:张-掌帐|zhao:招-找照|zhe:遮哲者这|zhen:真-枕阵|zheng:争-整正|zhi:知直指志|zhong:中-种众|zhou:周轴帚宙|zhu:珠逐主住|zhua:抓---|zhuan:专-转赚|zhuang:装--状|zhui:追--坠|zhun:窀-准-|zhuo:桌浊--|zi:资-子自|zong:综-总纵|zou:诹-走奏|zu:租族组-|zuan:钻-纂攥|zui:--嘴最|zun:尊-撙-|zuo:-昨左作";
 const MARKS = {a:"āáǎà", e:"ēéěè", i:"īíǐì", o:"ōóǒò", u:"ūúǔù", "ü":"ǖǘǚǜ"};
 function markTone(s, t){
   s = s.replace(/v/g,"ü");
@@ -1027,10 +1101,12 @@ const ZIN = [
 ZIN.forEach((g,i)=>{ g.items = g.l.map((l,j)=>({sid:`s${i+1}-${j+1}`, who:l[0], hz:l[1], py:l[2], nl:l[3]})); });
 const ZINL = ZIN.flatMap(g=>g.items);
 function zinView(){
-  EXV.innerHTML = `<div class="exhead"><span class="bar"><span class="lbl">Toon</span><button class="chip" type="button" data-zt="zpy" aria-pressed="${st.zpy}">Pinyin</button><button class="chip" type="button" data-zt="znl" aria-pressed="${st.znl}">Vertaling</button></span></div>`
-    + `<p class="hint">Korte dialogen met woorden uit je lijst. Ze zijn zelf samengesteld, niet uit de cursus. Verberg pinyin en vertaling om jezelf te testen, en speel A of B hardop mee.</p>`
+  if(st.zview==="role"){ rpIntro(); return; }
+  EXV.innerHTML = znav() + `<div class="exhead"><span class="bar"><span class="lbl">Toon</span><button class="chip" type="button" data-zt="zpy" aria-pressed="${st.zpy}">Pinyin</button><button class="chip" type="button" data-zt="znl" aria-pressed="${st.znl}">Vertaling</button></span></div>`
+    + `<p class="hint">Korte dialogen met woorden uit je lijst. Ze zijn zelf samengesteld, niet uit de cursus. Verberg pinyin en vertaling om jezelf te testen, en speel A of B hardop mee.${canRec?" Met de microfoonknop neem je jezelf op; daarna hoor je het voorbeeld en jezelf na elkaar.":""} <i>Klinkt als</i>: zo verandert de toon als je de zin uitspreekt.</p>`
     + `<div class="zins${st.zpy?"":" nopy"}${st.znl?"":" nonl"}">${ZIN.map((g,i)=>`<div class="dlg"><h3>${esc(g.t)}<button class="mini" type="button" data-dlg="${i}">${SPK}Hele dialoog</button></h3>`
-    + g.items.map(x=>`<div class="zl" id="zl-${x.sid}"><span class="who${x.who==="B"?" b":""}">${x.who}</span><div><div class="zh hz">${esc(x.hz)}</div><div class="zpy">${pinC(x.py)}</div><div class="znl">${esc(x.nl)}</div></div><button class="say" type="button" data-say="1" data-ref="${ref(x)}" aria-label="Zin afspelen">${SPK}</button></div>`).join("")
+    + g.items.map(x=>{ const r = ref(x), s = sandhi(x.py, x.hz);
+      return `<div class="zl" id="zl-${x.sid}"><span class="who${x.who==="B"?" b":""}">${x.who}</span><div><div class="zh hz">${esc(x.hz)}</div><div class="zpy">${pinC(x.py)}</div>${s&&s.spoken?`<div class="zpy zsp" title="${esc(s.notes.join(" "))}">klinkt als ${pinC(s.spoken)}</div>`:""}<div class="znl">${esc(x.nl)}</div></div><div class="zb"><button class="say" type="button" data-say="1" data-ref="${r}" aria-label="Zin afspelen">${SPK}</button>${recBtns(r, true)}</div></div>`; }).join("")
     + `<div class="saymsg" aria-live="polite"></div></div>`).join("")}</div>`;
 }
 function playDlg(i){
@@ -1038,6 +1114,452 @@ function playDlg(i){
   const mark = x => { EXV.querySelectorAll(".zl.on").forEach(e=>e.classList.remove("on")); if(x) $("zl-"+x.sid)?.classList.add("on"); };
   const step = () => { if(tok!==dlgTok){ mark(null); return; } if(j>=L.length){ mark(null); return; } const x = L[j++]; mark(x); say(1, $("zl-"+x.sid), x, ()=>setTimeout(step, 500)); };
   step();
+}
+
+// ---- Rollenspel: de app speelt A of B, jij zegt de zinnen van de andere ----
+// Spraakherkenning van de browser (Chrome, Edge, Safari). Zonder herkenning zeg je de zin hardop en kijk je zelf.
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let srObj = null;
+function srStop(){ if(srObj){ const r = srObj; srObj = null; try{ r.onresult = r.onerror = r.onend = null; r.abort(); }catch(e){} } }
+const znav = () => `<div class="seg" role="group" aria-label="Zinnen">${[["read","Lezen"],["role","Rollenspel"]].map(([k,n])=>`<button type="button" data-zview="${k}" aria-pressed="${(st.zview==="role"?"role":"read")===k}">${n}</button>`).join("")}</div>`;
+// tekens met dezelfde klank (他/她) tellen als goed: je zegt het, je schrijft het niet
+let PYMAP = null;
+function pyMap(){
+  if(PYMAP) return PYMAP;
+  PYMAP = new Map();
+  for(const d of [...DK.c, ...DK.w, ...ZINL]){
+    const cs = [...d.hz].filter(isHan), ss = syls(d.py.split("/")[0]); if(cs.length!==ss.length) continue;
+    cs.forEach((c,i)=>{ const b = (sylInfo(ss[i])[0] || [""])[0]; if(!PYMAP.has(c)) PYMAP.set(c, new Set()); PYMAP.get(c).add(b); });
+  }
+  return PYMAP;
+}
+const sameHz = (a, b) => { if(a===b) return true; const M = pyMap(), x = M.get(a), y = M.get(b); return !!(x && y && [...x].some(s=>y.has(s))); };
+// de herkenning schrijft getallen soms als cijfers: 5月8号 -> 五月八号
+function numHan(s){
+  const D = "零一二三四五六七八九";
+  return s.replace(/\d+/g, m=>{ const n = +m;
+    if(m.length>2) return [...m].map(c=>D[c]).join("");
+    if(n<10) return D[n]; if(n<20) return "十" + (n%10 ? D[n%10] : "");
+    return D[Math.floor(n/10)] + "十" + (n%10 ? D[n%10] : ""); });
+}
+const rpNorm = s => [...numHan(s)].filter(isHan);
+// langste gemeenschappelijke reeks: welke tekens van de zin zijn gehoord (in de juiste volgorde)
+function rpScore(want, got){
+  const n = want.length, m = got.length, L = Array.from({length:n+1}, ()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) L[i][j] = sameHz(want[i],got[j]) ? L[i+1][j+1]+1 : Math.max(L[i+1][j], L[i][j+1]);
+  const hit = new Array(n).fill(false); let i = 0, j = 0;
+  while(i<n && j<m){ if(sameHz(want[i],got[j]) && L[i][j]===L[i+1][j+1]+1){ hit[i] = true; i++; j++; } else if(L[i+1][j]>=L[i][j+1]) i++; else j++; }
+  return {hit, score: n ? L[0][0]/n : 0};
+}
+const RP_PASS = 0.8;
+const useSR = () => !!SR && !(ex && ex.noSR);
+function rpIntro(){
+  const d = Math.min(Math.max(st.rpd|0, 0), ZIN.length-1), role = st.rpr==="A" ? "A" : "B", lvl = st.rpl==="nl" ? "nl" : "text";
+  const chip = (attr, v, on, label) => `<button class="chip" type="button" data-${attr}="${v}" aria-pressed="${on}">${label}</button>`;
+  EXV.innerHTML = znav() + `<div class="exbox"><h2>Rollenspel</h2><p>De app speelt de ene persoon, jij de andere. Is het jouw beurt, tik dan op <b>Spreek</b> en zeg je zin in het Chinees. `
+    + (SR ? "De app luistert mee en kijkt of je de juiste woorden zegt." : "Je browser kan geen Chinees herkennen (dat lukt wel in Chrome, Edge en Safari). Je zegt je zin hardop en kijkt daarna zelf of het goed was.") + `</p>`
+    + `<div class="bar"><span class="lbl">Dialoog</span>${ZIN.map((g,i)=>chip("rpd", i, i===d, esc(g.t))).join("")}</div>`
+    + `<div class="bar"><span class="lbl">Jij bent</span>${chip("rpr","A",role==="A","A")}${chip("rpr","B",role==="B","B")}</div>`
+    + `<div class="bar"><span class="lbl">Je ziet</span>${chip("rpl","text",lvl==="text","De Chinese zin")}${chip("rpl","nl",lvl==="nl","Alleen Nederlands")}</div>`
+    + `<button class="go" type="button" id="exstart">Start</button>`
+    + `<p class="hint">Begin met <i>De Chinese zin</i>. Lukt dat, kies dan <i>Alleen Nederlands</i>: dan vertaal je zelf.${SR ? " Klanken die hetzelfde klinken (他 en 她) tellen als goed; tonen kan de herkenning niet goed beoordelen, daarvoor is <i>Opnemen</i> beter. Je stem wordt door je browser naar Google (Chrome) of Apple (Safari) gestuurd om ze te herkennen." : ""}</p></div>`;
+}
+function rpStart(){
+  const g = ZIN[Math.min(Math.max(st.rpd|0, 0), ZIN.length-1)], role = st.rpr==="A" ? "A" : "B";
+  stopEx();
+  ex = {kind:"rp", g, role, items:g.items, i:0, ok:0, mine:g.items.filter(x=>x.who===role).length, shown:[], state:"", tries:0, hint:false, heard:"", res:null, noSR:false};
+  rpStep();
+}
+function rpStep(){
+  if(!ex || ex.kind!=="rp") return;
+  clearTimeout(ex.auto);
+  if(ex.i>=ex.items.length){ rpDone(); return; }
+  const x = ex.items[ex.i];
+  ex.tries = 0; ex.hint = false; ex.heard = ""; ex.res = null;
+  if(x.who===ex.role){ ex.state = "turn"; rpRender(); return; }
+  // de andere persoon spreekt; daarna (of na een veilige wachttijd) is het jouw beurt
+  ex.state = "them"; ex.shown.push({x}); rpRender();
+  const tok = ++dlgTok, e0 = ex;
+  const go = () => { if(tok!==dlgTok || ex!==e0 || ex.items[ex.i]!==x) return; dlgTok++; ex.i++; rpStep(); };
+  say(1, null, x, ()=>setTimeout(go, 450));
+  ex.auto = setTimeout(go, 2500 + [...x.hz].length*450);
+}
+const rpBubble = s => `<div class="zl${s.on?" on":""}"><span class="who${s.x.who==="B"?" b":""}">${s.x.who}</span><div><div class="zh hz">${esc(s.x.hz)}</div><div class="zpy">${pinC(s.x.py)}</div><div class="znl">${esc(s.x.nl)}</div>${s.me?`<div class="rpres ${s.ok?"yes":"nope"}">${s.ok?"✓ goed gezegd":"✗ nog niet goed"}</div>`:""}</div><button class="say" type="button" data-say="1" data-ref="${ref(s.x)}" aria-label="Zin afspelen">${SPK}</button></div>`;
+function rpRender(){
+  const x = ex.items[ex.i], cur = ex.state==="them" ? x : null;
+  const chat = ex.shown.map(s=>rpBubble({...s, on: s.x===cur})).join("");
+  EXV.innerHTML = znav() + `<div class="exhead"><span>${esc(ex.g.t)} · jij bent ${ex.role}</span><button class="link" type="button" id="exstop">Stoppen</button></div>`
+    + `<div class="zins"><div class="dlg">${chat || `<p class="hint">Jij begint.</p>`}</div></div>` + rpPanel();
+  if(ex.shown.length) $("rppanel")?.scrollIntoView({block:"nearest"});
+}
+function rpPanel(){
+  const x = ex.items[ex.i]; if(!x) return "";
+  if(ex.state==="them") return `<div class="exbox rpturn" id="rppanel"><p class="hint">${x.who} spreekt…</p><button class="chip" type="button" id="rpgo">Verder</button><div class="saymsg" aria-live="polite"></div></div>`;
+  const s = ex.state, r = ref(x), sr = useSR();
+  const showHz = st.rpl!=="nl" || ex.hint || s==="good" || s==="retry" || s==="self";
+  let k = 0; const hit = s==="retry" && ex.res ? ex.res.hit : null;
+  const hz = hit ? [...x.hz].map(c=> isHan(c) ? `<span class="${hit[k++]?"rph":"rpm"}">${esc(c)}</span>` : esc(c)).join("") : esc(x.hz);
+  const prompt = showHz
+    ? `<div class="zh hz">${hz}</div><div class="zpy">${pinC(x.py)}</div><div class="znl">${esc(x.nl)}</div>`
+    : `<div class="prompt pz">${esc(x.nl)}</div><button class="link" type="button" id="rphint">Toon de Chinese zin</button>`;
+  const main = s==="listening" ? `${STOPI}Stop` : s==="good" ? "Verder" : s==="retry" ? `${MIC}Opnieuw` : sr ? `${MIC}Spreek` : "Ik heb het gezegd";
+  const fb = s==="good" ? `<span class="yes">Goed gezegd!</span>`
+    : s==="retry" ? `<span class="nope">Nog niet helemaal.</span><span>De rode tekens hoorde ik niet. Luister naar het voorbeeld en probeer opnieuw.</span>`
+    : s==="self" ? `<span>Ging het goed? Luister naar het voorbeeld om te vergelijken.</span>` : "";
+  const btns = s==="self"
+    ? `<div class="exnav"><button class="go" type="button" data-rpself="1">Ging goed</button><button class="chip" type="button" data-rpself="0">Nog niet</button></div>`
+    : `<button class="go${s==="listening"?" listen":""}" type="button" id="rpgo">${main}</button>`;
+  return `<div class="exbox rpturn" id="rppanel"><div class="hint">Jouw beurt (${x.who}). ${showHz ? "Zeg:" : "Zeg in het Chinees:"}</div>${prompt}${btns}`
+    + `<div class="rpheard" id="rpheard">${ex.heard ? `${s==="listening"?"Ik hoor":"Ik hoorde"}: <span class="hz">${esc(ex.heard)}</span>` : ""}</div><div class="fb" id="fb" aria-live="polite">${fb}</div>`
+    + `<div class="sayrow"><button class="say slow" type="button" data-say="1" data-ref="${r}">${SPK}Voorbeeld</button>${s==="self" ? recBtns(r) : ""}${s!=="good" && s!=="self" ? `<button class="say slow" type="button" id="rpskip">Overslaan</button>` : ""}</div><div class="saymsg" aria-live="polite"></div></div>`;
+}
+function rpMsg(t){ const m = $("rppanel")?.querySelector(".saymsg"); if(m) m.textContent = t; }
+function rpGo(){
+  if(!ex || ex.kind!=="rp") return;
+  const s = ex.state;
+  if(s==="them"){ dlgTok++; stopSound(); clearTimeout(ex.auto); ex.i++; rpStep(); }
+  else if(s==="listening"){ if(srObj) srObj.stop(); }
+  else if(s==="good") rpNext(true);
+  else if(s==="turn" || s==="retry"){ if(useSR()) rpListen(); else { ex.state = "self"; rpRender(); } }
+}
+function rpNext(ok){
+  if(!ex || ex.kind!=="rp") return;
+  const x = ex.items[ex.i]; if(!x || x.who!==ex.role) return;
+  clearTimeout(ex.auto); srStop(); recReset();
+  ex.shown.push({x, me:true, ok}); ex.i++; rpStep();
+}
+function rpSelf(ok){
+  if(!ex || ex.kind!=="rp" || ex.state!=="self") return;
+  if(ok){ if(!ex.tries) ex.ok++; practiced(); }
+  rpNext(ok);
+}
+const RP_ERR = {"no-speech":"Ik hoorde niets. Tik op Spreek en praat iets luider.", "aborted":"",
+  "not-allowed":"Geen toegang tot de microfoon. Je kunt verder door je zin hardop te zeggen en zelf te kijken.",
+  "service-not-allowed":"Spraakherkenning is niet beschikbaar. Je kunt verder door je zin hardop te zeggen en zelf te kijken.",
+  "audio-capture":"Geen microfoon gevonden. Je kunt verder door je zin hardop te zeggen en zelf te kijken.",
+  "network":"Spraakherkenning heeft internet nodig. Zonder internet zeg je je zin hardop en kijk je zelf.",
+  "language-not-supported":"Je browser herkent geen Chinees. Je zegt je zin hardop en kijkt zelf."};
+function rpListen(){
+  if(!SR || !ex) return;
+  stopSound(); dlgTok++; srStop(); recReset();
+  let r; try{ r = new SR(); }catch(e){ ex.noSR = true; ex.state = "self"; rpRender(); return; }
+  srObj = r; r.lang = "zh-CN"; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+  const e0 = ex; let alts = null, err = "";
+  r.onresult = e => {
+    const res = [...e.results]; ex.heard = res.map(x=>x[0].transcript).join("");
+    if(res.length && res.every(x=>x.isFinal)) alts = res.length===1 ? [...res[0]].map(a=>a.transcript) : [ex.heard];
+    const h = $("rpheard"); if(h) h.innerHTML = `Ik hoor: <span class="hz">${esc(ex.heard)}</span>`;
+  };
+  r.onerror = e => { err = e.error || "x"; };
+  r.onend = () => {
+    if(srObj!==r) return; srObj = null;
+    if(ex!==e0) return;
+    if(alts && alts.length){ rpJudge(alts); return; }
+    const msg = err in RP_ERR ? RP_ERR[err] : "Ik heb je niet verstaan. Probeer opnieuw.";
+    if(err && err!=="no-speech" && err!=="aborted") ex.noSR = true;   // verder zonder herkenning
+    ex.state = ex.noSR ? "self" : ex.res ? "retry" : "turn";
+    rpRender(); rpMsg(msg);
+  };
+  ex.state = "listening"; ex.heard = "";
+  try{ r.start(); }catch(e){ srObj = null; ex.state = ex.res ? "retry" : "turn"; rpRender(); rpMsg("Spraakherkenning starten lukte niet. Probeer opnieuw."); return; }
+  rpRender(); rpMsg("Ik luister… zeg je zin.");
+}
+function rpJudge(alts){
+  const x = ex.items[ex.i], want = rpNorm(x.hz);
+  let best = null, heard = alts[0] || "";
+  for(const a of alts){ const s = rpScore(want, rpNorm(a)); if(!best || s.score>best.score){ best = s; heard = a; } }
+  ex.tries++; ex.heard = heard; ex.res = best;
+  if(best.score>=RP_PASS){
+    if(ex.tries===1) ex.ok++;
+    practiced(); ex.state = "good"; rpRender();
+    const e0 = ex; ex.auto = setTimeout(()=>{ if(ex===e0 && ex.state==="good") rpNext(true); }, 1600);
+  } else { ex.state = "retry"; rpRender(); }
+}
+function rpDone(){
+  const other = ex.role==="A" ? "B" : "A";
+  EXV.innerHTML = znav() + `<div class="exbox res"><h2>${ex.ok} / ${ex.mine}</h2><p><b>${esc(ex.g.t)}</b>: ${ex.ok} van je ${ex.mine} zinnen in één keer goed. ${ex.ok===ex.mine ? "Knap! Probeer nu de andere rol, of kies <i>Alleen Nederlands</i>." : "Speel de dialoog nog eens, of oefen de zinnen eerst bij Lezen."}</p>`
+    + `<div class="zins" style="width:100%"><div class="dlg">${ex.shown.map(rpBubble).join("")}</div></div><div class="saymsg" aria-live="polite"></div>`
+    + `<div class="exnav"><button class="go" type="button" id="exstart">Nog eens</button><button class="chip" type="button" data-rpswap="1">Speel ${other}</button><button class="chip" type="button" data-zview="role">Andere dialoog</button></div></div>`;
+  ex = null;
+}
+
+// ---- Jezelf opnemen: eerst het voorbeeld, dan je eigen stem ----
+// De opname blijft alleen in het geheugen van je toestel en verdwijnt bij de volgende kaart.
+const canRec = !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>';
+const STOPI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg>';
+function recBtns(r, compact){
+  if(!canRec) return "";
+  const a = r ? ` data-ref="${r}"` : "";
+  return `<button class="say slow rec" type="button" data-rec="1"${a}${compact?' data-compact="1"':""} aria-pressed="false" aria-label="Jezelf opnemen en vergelijken">${MIC}${compact?"":"Opnemen"}</button>`
+    + `<button class="say slow" type="button" data-cmp="1"${a} hidden aria-label="Voorbeeld en je opname na elkaar afspelen">${compact?"⇄":"Vergelijk"}</button>`;
+}
+let RC = null, recUrl = null, recD = null, recPend = null;
+const recMsg = b => b?.closest(".face,.exbox,.dlg")?.querySelector(".saymsg") || null;
+function setRecBtn(b, s){
+  if(!b) return;
+  b.classList.toggle("on", s==="on"); b.setAttribute("aria-pressed", String(s==="on"));
+  b.innerHTML = (s==="on" ? STOPI : MIC) + (b.dataset.compact ? "" : s==="on" ? "Stop" : s==="done" ? "Opnieuw" : "Opnemen");
+}
+function recReset(){
+  recPend = null;   // een microfoon die nog aan het starten is, wordt meteen weer uitgezet
+  if(RC){ const rc = RC; RC = null; clearTimeout(rc.timer); try{ if(rc.mr.state!=="inactive") rc.mr.stop(); }catch(e){} rc.stream.getTracks().forEach(t=>t.stop()); }
+  if(recUrl){ URL.revokeObjectURL(recUrl); recUrl = null; } recD = null;
+  document.querySelectorAll("[data-rec]").forEach(b=>setRecBtn(b,"idle"));
+  document.querySelectorAll("[data-cmp]").forEach(b=>b.hidden=true);
+}
+async function recToggle(btn, d){
+  if(!d) return;
+  if(recPend && recPend.btn===btn){ recReset(); const m = recMsg(btn); if(m) m.textContent = ""; return; }   // nog eens tikken tijdens het starten = annuleren
+  if(RC && RC.btn===btn){ if(RC.mr.state==="recording") RC.mr.stop(); return; }
+  recReset(); dlgTok++; stopSound();
+  const m = recMsg(btn), pend = recPend = {btn};
+  setRecBtn(btn, "on"); if(m) m.textContent = "Microfoon starten…";
+  let stream, mr;
+  try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}}); }
+  catch(e){ if(recPend!==pend) return; recPend = null; setRecBtn(btn, "idle"); if(m) m.textContent = "Geen toegang tot de microfoon. Sta de microfoon toe voor deze site (slotje of instellingen van je browser)."; return; }
+  if(recPend!==pend){ stream.getTracks().forEach(t=>t.stop()); return; }   // intussen geannuleerd
+  recPend = null;
+  try{ mr = new MediaRecorder(stream); }
+  catch(e){ stream.getTracks().forEach(t=>t.stop()); setRecBtn(btn, "idle"); if(m) m.textContent = "Opnemen lukt niet in deze browser."; return; }
+  const rc = RC = {mr, stream, btn, chunks:[]};
+  mr.ondataavailable = e => { if(e.data && e.data.size) rc.chunks.push(e.data); };
+  mr.onstop = () => {
+    stream.getTracks().forEach(t=>t.stop()); clearTimeout(rc.timer);
+    if(RC!==rc) return;   // geannuleerd
+    RC = null; setRecBtn(btn, "done");
+    if(!rc.chunks.length){ if(m) m.textContent = "Er is niets opgenomen. Probeer opnieuw."; return; }
+    recUrl = URL.createObjectURL(new Blob(rc.chunks, {type: mr.mimeType || "audio/webm"})); recD = d;
+    const cb = btn.parentElement.querySelector("[data-cmp]"); if(cb) cb.hidden = false;
+    compare(d, btn);
+  };
+  mr.start();
+  if(m) m.textContent = "Zeg het nu hardop… tik op Stop als je klaar bent.";
+  // vanzelf stoppen: een zin mag wat langer duren dan een woord
+  rc.timer = setTimeout(()=>{ if(RC===rc && mr.state==="recording") mr.stop(); }, d.who ? 9000 : 5000);
+}
+function compare(d, btn){
+  if(!recUrl || recD!==d) return;
+  const url = recUrl, tok = ++dlgTok, m = recMsg(btn);
+  say(1, btn, d, ()=>setTimeout(()=>{ if(tok===dlgTok && recUrl===url) playRec(url, m); }, 350));
+  if(m) m.textContent = "Eerst het voorbeeld…";
+}
+function playRec(url, m){
+  stopSound();
+  AU.onerror = ()=>{ if(m) m.textContent = "Je opname afspelen lukte niet."; };
+  AU.onended = ()=>{ if(m) m.textContent = "Klonk het hetzelfde? Let vooral op de tonen. Tik op ⇄ / Vergelijk om het nog eens te horen."; };
+  try{ AU.src = url; AU.defaultPlaybackRate = 1; AU.playbackRate = 1; const p = AU.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){}
+  if(m) m.textContent = "…en nu jij.";
+}
+
+// ---- Toonverandering (toonsandhi): hoe je het echt zegt ----
+const SN = {
+  t33: "Twee 3e tonen na elkaar: de eerste klinkt als een 2e toon (你好 nǐ hǎo zeg je als ní hǎo).",
+  t333: "Bij drie of meer 3e tonen na elkaar worden meestal alle behalve de laatste een 2e toon.",
+  bu: "不 is normaal bù, maar voor een 4e toon wordt het bú (不是 bú shì, 不客气 bú kèqi).",
+  yi2: "一 is normaal yī, maar voor een 4e toon wordt het yí (一样 yíyàng).",
+  yi4: "一 is normaal yī, maar voor een 1e, 2e of 3e toon wordt het yì (一杯茶 yì bēi chá).",
+  yiAll: "Alleen, bij tellen en in data zeg je yī (一月 yīyuè). Voor een 4e toon wordt het yí (一样 yíyàng), voor een andere toon yì (一杯茶 yì bēi chá)."
+};
+function retone(x, t){
+  let r = markTone((sylInfo(x)[0] || [x])[0], t);
+  if(x[0]!==x[0].toLowerCase()) r = r[0].toUpperCase() + r.slice(1);
+  return r;
+}
+// geeft {spoken, notes} terug, of null als er niets verandert
+function sandhi(py0, hz){
+  const py = py0.split("/")[0], sp = spans(py); if(!sp.length) return null;
+  const sy = sp.map(([a,b])=>py.slice(a,b)), t = sy.map(x=>tone(x.toLowerCase())), nt = t.slice();
+  const cs = [...(hz||"")].filter(c=>/\p{Script=Han}/u.test(c)), same = cs.length===sy.length;
+  const brk = i => /[,.!?;:，。！？；：…\d]/.test(py.slice(sp[i-1][1], sp[i][0]));   // leesteken of getal tussen i-1 en i
+  const base = i => (sylInfo(sy[i])[0] || [""])[0], notes = new Set();
+  for(let i=0;i<sy.length;i++){
+    if(same && cs[i]==="不" && base(i)==="bu"){
+      if(t[i]===4 && i+1<sy.length && !brk(i+1) && t[i+1]===4) nt[i] = 2;
+      if(nt[i]===2) notes.add(SN.bu);
+    }
+    if(same && cs[i]==="一" && base(i)==="yi"){ if(t[i]===2) notes.add(SN.yi2); else if(t[i]===4) notes.add(SN.yi4); }
+  }
+  let n33 = false;
+  for(let i=0;i<sy.length-1;i++) if(t[i]===3 && t[i+1]===3 && !brk(i+1)){
+    nt[i] = 2; n33 = true;
+    if(i+2<sy.length && t[i+2]===3 && !brk(i+2)) notes.add(SN.t333);
+  }
+  const out = [...notes]; if(n33) out.unshift(SN.t33);
+  if(!out.length) return null;
+  let spoken = null;
+  if(nt.some((x,i)=>x!==t[i])){
+    spoken = ""; let k = 0;
+    sp.forEach(([a,b],i)=>{ spoken += py.slice(k,a) + (nt[i]!==t[i] ? retone(sy[i], nt[i]) : sy[i]); k = b; });
+    spoken += py.slice(k);
+  }
+  return {spoken, notes: out};
+}
+function sandhiHtml(d){
+  const r = d.hz==="不" ? {notes:[SN.bu]} : d.hz==="一" ? {notes:[SN.yiAll]} : sandhi(d.py, d.hz);
+  if(!r) return "";
+  return `<div class="sandhi"><b>Toonverandering</b> ${r.spoken?`je zegt <span class="sp">${pinC(r.spoken)}</span>`:""}<p>${r.notes.map(esc).join(" ")}</p></div>`;
+}
+
+// ---- 8. Spelen: memory en zinpuzzel ----
+const gnav = () => `<div class="seg" role="group" aria-label="Spel">${[["mem","Memory"],["puz","Zinpuzzel"]].map(([k,n])=>`<button type="button" data-gview="${k}" aria-pressed="${(st.gview==="puz"?"puz":"mem")===k}">${n}</button>`).join("")}</div>`;
+const MEM_N = 6, MEMP = [["nl","Betekenis"],["py","Pinyin"],["au","Klank"]];
+let gbest = store.get("hz-gbest",{});
+const memKey = () => MEMP.some(p=>p[0]===st.gpair) ? st.gpair : "nl";
+// 6 paren uit de selectie; nooit 2 kaarten met dezelfde betekenis of dezelfde klank
+function memPick(){
+  const key = memKey();
+  let p = pool().filter(d=>[...d.hz].length<=6 && d.nl.length<=40);
+  if(p.length<MEM_N) p = pool();
+  const sh = new Set(), sk = new Set(), out = [];
+  for(const d of shuffle(p.slice())){
+    if(out.length>=MEM_N) break;
+    const k = key==="nl" ? d.nl.toLowerCase() : pyKey(d);
+    if(sh.has(d.hz) || sk.has(k)) continue;
+    sh.add(d.hz); sk.add(k); out.push(d);
+  }
+  return out;
+}
+function memIntro(){
+  const key = memKey();
+  const extra = `<div class="bar"><span class="lbl">Teken met</span>${MEMP.map(([k,l])=>`<button class="chip" type="button" data-gpair="${k}" aria-pressed="${key===k}">${l}</button>`).join("")}</div>`;
+  intro("Memory", `Draai telkens 2 kaarten om en zoek de paren: een ${st.deck==="c"?"teken":"woord"} en ${{nl:"zijn betekenis", py:"zijn pinyin", au:"hoe het klinkt (die kaart speelt het geluid af)"}[key]}. ${MEM_N} paren. Hoe minder beurten, hoe beter.`, pool().length, extra);
+  EXV.insertAdjacentHTML("afterbegin", gnav());
+  if(memPick().length<2) $("exstart").disabled = true;
+}
+function memStart(){
+  const ps = memPick(); if(ps.length<2) return;
+  const key = memKey();
+  ex = {kind:"mem", items:[], i:0, n:ps.length, found:0, moves:0, first:null, lock:null, key, pairs:ps, t0:Date.now(),
+        cards: shuffle(ps.flatMap(d=>[{d, side:"hz"}, {d, side:key}]))};
+  memRender();
+}
+function memFace(c){
+  const d = c.d;
+  if(c.side==="hz") return `<span class="hz mhz${[...d.hz].length>3?" long":""}">${esc(d.hz)}</span>`;
+  if(c.side==="py") return `<span class="mpy">${pinC(d.py)}</span>`;
+  if(c.side==="au") return `<span class="mau">${SPK}</span>`;
+  return `<span class="mnl">${esc(d.nl)}</span>`;
+}
+const memLabel = c => c.side==="hz" ? c.d.hz : c.side==="py" ? c.d.py : c.side==="au" ? "klank" : c.d.nl;
+function memRender(){
+  EXV.innerHTML = gnav() + `<div class="exhead"><span id="mstat"></span><button class="link" type="button" id="exstop">Stoppen</button></div>`
+    + `<div class="mem">${ex.cards.map((c,i)=>`<button type="button" class="mc" data-mc="${i}"><span class="mcb" aria-hidden="true">汉</span><span class="mcf">${memFace(c)}</span></button>`).join("")}</div>`
+    + `<div class="saymsg" aria-live="polite"></div><p class="hint">Tik op een kaart om hem om te draaien.${ex.key==="au"?" Een klank-kaart speelt het geluid af.":""} Bij een paar hoor je de uitspraak.</p>`;
+  ex.cards.forEach((c,i)=>memSet(i)); memStat();
+}
+function memSet(i){
+  const b = EXV.querySelector(`[data-mc="${i}"]`), c = ex.cards[i]; if(!b) return;
+  const up = !!(c.open || c.done);
+  b.classList.toggle("open", up); b.classList.toggle("done", !!c.done);
+  b.setAttribute("aria-label", up ? memLabel(c) + (c.done ? ", gevonden" : "") : `Kaart ${i+1}, omgedraaid`);
+}
+function memStat(){ const s = $("mstat"); if(s) s.textContent = `${ex.found} / ${ex.n} paren · ${ex.moves} ${ex.moves===1?"beurt":"beurten"}`; }
+function memFlip(i){
+  if(!ex || ex.kind!=="mem") return;
+  const c = ex.cards[i]; if(!c || c.open || c.done) return;
+  if(ex.lock) ex.lock();   // het vorige foute paar meteen terugdraaien
+  c.open = true; memSet(i);
+  if(c.side==="au") say(1, null, c.d);
+  if(ex.first===null){ ex.first = i; return; }
+  const j = ex.first, a = ex.cards[j]; ex.first = null; ex.moves++;
+  if(a.d===c.d){
+    a.done = c.done = true; ex.found++; memSet(i); memSet(j); practiced();
+    if(c.side!=="au" && a.side!=="au") say(1, null, c.d);
+    if(ex.found===ex.n){ const e0 = ex; ex.auto = setTimeout(()=>{ if(ex===e0) memDone(); }, 1500); }
+  } else {
+    const close = () => { clearTimeout(ex.auto); ex.lock = null; a.open = c.open = false; memSet(i); memSet(j); };
+    ex.lock = close; ex.auto = setTimeout(close, (a.side==="au" || c.side==="au") ? 1800 : 1100);
+  }
+  memStat();
+}
+function memDone(){
+  const s = Math.round((Date.now()-ex.t0)/1000), k = ex.key+ex.n, prev = gbest[k], rec = !prev || ex.moves<prev;
+  if(rec){ gbest[k] = ex.moves; store.set("hz-gbest", gbest); }
+  const note = prev ? (rec ? "Nieuw record!" : `Je record is ${prev} beurten.`) : "";
+  EXV.innerHTML = gnav() + `<div class="exbox res"><h2>Klaar!</h2><p><b>${ex.moves} beurten</b> in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}. ${note} Perfect is ${ex.n} beurten.</p>`
+    + `<ul class="wl">${ex.pairs.map(d=>`<li><span class="hz">${esc(d.hz)}</span><b>${pinC(d.py)}</b><span>${esc(d.nl)}</span><button class="say" type="button" data-say="1" data-ref="${ref(d)}" aria-label="Uitspraak van ${esc(d.hz)}">${SPK}</button></li>`).join("")}</ul><div class="saymsg" aria-live="polite"></div>`
+    + `<div class="exnav"><button class="go" type="button" id="exstart">Nog een keer</button></div></div>`;
+  ex = null;
+}
+
+// Zinpuzzel: de zin in woorden knippen volgens de pinyin (elk pinyinwoord = zoveel tekens als lettergrepen)
+const PUZ_N = 8;
+const isHan = c => /\p{Script=Han}/u.test(c);
+function zinTokens(x){
+  const ch = [...x.hz], toks = []; let i = 0;
+  for(const w of x.py.split(/\s+/)){
+    const n = syls(w).length; if(!n) continue;
+    let t = "", c = 0;
+    while(i<ch.length && !isHan(ch[i])) t += ch[i++];
+    while(i<ch.length && c<n){ if(isHan(ch[i])) c++; t += ch[i++]; }
+    if(c<n) return null;
+    while(i<ch.length && !isHan(ch[i])) t += ch[i++];
+    toks.push({hz:t, py:w.replace(/[^\p{L}\p{M}']/gu,"")});
+  }
+  if(i<ch.length || !toks.length) return null;
+  const last = toks[toks.length-1], end = (last.hz.match(/\P{Script=Han}+$/u) || [""])[0];
+  last.hz = last.hz.slice(0, last.hz.length-end.length);
+  return {toks, end};
+}
+let PZ = null;
+const puzLines = () => PZ || (PZ = ZINL.map(d=>({d, t:zinTokens(d)})).filter(p=>p.t && p.t.toks.length>=3));
+function puzIntro(){
+  const n = puzLines().length;
+  const extra = `<div class="bar"><span class="lbl">Pinyin bij de woorden</span>${[["1","Tonen"],["0","Verbergen"]].map(([k,l])=>`<button class="chip" type="button" data-ppy="${k}" aria-pressed="${(st.ppy!==false)===(k==="1")}">${l}</button>`).join("")}</div>`;
+  intro("Zinpuzzel", `Je ziet wat een zin betekent en zet de woorden in de juiste volgorde. De zinnen komen uit <b>Zinnen</b>. ${PUZ_N} zinnen per ronde. Lukt het niet? Tik op <i>Luister</i>.`, n, extra, `${n} zinnen om uit te kiezen.`);
+  EXV.insertAdjacentHTML("afterbegin", gnav());
+}
+function puzStart(){
+  const p = puzLines(); if(!p.length) return;
+  ex = {kind:"puz", items: shuffle(p.slice()).slice(0,PUZ_N).map(x=>({d:x.d, t:x.t})), i:0, ok:0, wrong:[], t0:Date.now()};
+  puzQ();
+}
+function puzQ(){
+  const q = ex.items[ex.i], T = q.t.toks, want = T.map(t=>t.hz).join("");
+  ex.answered = false; q.tries = 0; q.placed = []; q.bad = null; q.fb = ""; q.first = "";
+  let o = []; for(let k=0;k<10;k++){ o = shuffle([...T.keys()]); if(o.map(j=>T[j].hz).join("")!==want) break; }
+  q.order = o;
+  puzRender();
+}
+const tokHtml = (t, attr, cls="") => `<button type="button" class="tok${cls}" ${attr}><span class="hz">${esc(t.hz)}</span>${st.ppy!==false?`<small>${pinC(t.py)}</small>`:""}</button>`;
+function puzRender(){
+  const q = ex.items[ex.i], T = q.t.toks, used = new Set(q.placed);
+  EXV.innerHTML = exHead() + `<div class="exbox puz"><div class="hint">Zet de woorden in de juiste volgorde</div><div class="prompt pz">${esc(q.d.nl)}</div>${sayPair(q.d)}<div class="saymsg" aria-live="polite"></div>`
+    + `<div class="pans${ex.answered?" good":""}" id="pans" aria-label="Jouw zin">${q.placed.length ? q.placed.map((j,p)=>tokHtml(T[j], ex.answered?"disabled":`data-tback="${p}" aria-label="${esc(T[j].hz)} terugleggen"`, q.bad&&q.bad[p]?" wrong":"")).join("") + `<span class="pend hz">${esc(q.t.end)}</span>` : `<span class="hint">Tik hieronder op de woorden.</span>`}</div>`
+    + (ex.answered ? "" : `<div class="ppool">${q.order.filter(j=>!used.has(j)).map(j=>tokHtml(T[j], `data-tok="${j}"`)).join("")}</div>`)
+    + `<div class="fb" id="fb" aria-live="polite">${q.fb}</div>`
+    + `<div class="exnav">${ex.answered ? "" : `<button class="chip" type="button" id="puzclear"${q.placed.length?"":" disabled"}>Opnieuw</button><button class="chip" type="button" id="puzshow">Toon de oplossing</button>`}<button class="go" type="button" id="exnext"${ex.answered?"":" hidden"}>Volgende</button></div></div>`
+    + `<p class="hint">Tik op een woord in je zin om het terug te leggen. Toetsen: L = luisteren, Enter = volgende.</p>`;
+}
+function puzPlace(j){
+  const q = ex && ex.kind==="puz" && ex.items[ex.i]; if(!q || ex.answered || q.placed.includes(j)) return;
+  q.placed.push(j); q.bad = null; q.fb = "";
+  if(q.placed.length===q.t.toks.length) puzCheck(); else puzRender();
+}
+function puzBack(p){
+  const q = ex && ex.kind==="puz" && ex.items[ex.i]; if(!q || ex.answered) return;
+  q.placed.splice(p,1); q.bad = null; q.fb = ""; puzRender();
+}
+function puzClear(){ const q = ex && ex.kind==="puz" && ex.items[ex.i]; if(!q || ex.answered) return; q.placed = []; q.bad = null; q.fb = ""; puzRender(); }
+function puzCheck(){
+  const q = ex.items[ex.i], T = q.t.toks, got = q.placed.map(j=>T[j].hz), want = T.map(t=>t.hz);
+  if(got.join("")===want.join("")){ puzDone(false); return; }
+  if(!q.tries) q.first = got.join(" ") + q.t.end;
+  q.tries++;
+  q.bad = got.map((h,p)=>h!==want[p]);
+  q.fb = `<span class="nope">Niet helemaal.</span><span>De rode woorden staan nog niet goed. Tik erop om ze terug te leggen.</span>`;
+  puzRender();
+}
+function puzDone(shown){
+  if(!ex || ex.kind!=="puz" || ex.answered) return;
+  const q = ex.items[ex.i], first = !shown && !q.tries;
+  ex.answered = true; q.bad = null; q.placed = q.t.toks.map((_,j)=>j);
+  if(first) ex.ok++; else ex.wrong.push({d:q.d, got: q.first || "oplossing bekeken"});
+  practiced();
+  q.fb = `<span class="${first?"yes":"nope"}">${first ? "Juist!" : shown ? "Dit is de oplossing." : "Juist, maar niet in één keer."}</span><span>${pinC(q.d.py)}</span>`;
+  puzRender(); say(1, null, q.d);
+  $("exnext")?.focus({preventScroll:true});
 }
 
 // ---- 7. Afdrukbaar oefenblad ----
@@ -1070,7 +1592,7 @@ function sheetView(){
 }
 
 // ---- Back-up van de voortgang (alles staat in localStorage) ----
-const BK_KEYS = ["hz-box","hz-hard","hz-pref","hz-tbest","hz-thist","hz-due","hz-days"];
+const BK_KEYS = ["hz-box","hz-hard","hz-pref","hz-tbest","hz-thist","hz-due","hz-days","hz-gbest"];
 async function backupOut(){
   const m = $("bkmsg"), data = {app:"hanzi-flashcards", v:1, saved:new Date().toISOString(), data:{}};
   for(const k of BK_KEYS){ const v = store.get(k, null); if(v!==null) data.data[k] = v; }
@@ -1099,7 +1621,7 @@ $("bkfile").addEventListener("change", async e=>{
   for(const k of BK_KEYS){ if(k in j.data) store.set(k, j.data[k]); else try{ localStorage.removeItem(k); }catch(err){} }
   box = store.get("hz-box",{}); hard = new Set(store.get("hz-hard",[])); TH = store.get("hz-thist",{});
   due = store.get("hz-due",{}); days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0});
-  st = Object.assign({deck:"c",les:"all",mode:"nl",view:"cards",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",tmix:false}, store.get("hz-pref",{}));
+  st = Object.assign({}, ST_DEF, store.get("hz-pref",{})); gbest = store.get("hz-gbest",{});
   applyTheme(); showStreak();
   if(!DK[st.deck]) st.deck = "c"; D = DK[st.deck];
   if(st.les!=="all" && st.les!=="hard" && st.les!=="due" && !D.some(d=>d.les===st.les)) st.les = "all";

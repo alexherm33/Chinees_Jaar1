@@ -1,5 +1,7 @@
 """Maakt voor elke kaart twee mp3's in site/audio/: normaal (X.mp3) en langzaam (X-slow.mp3).
-Gebruikt edge-tts (pip install edge-tts). Bestaande bestanden worden overgeslagen.
+Gebruikt edge-tts (pip install edge-tts). Bestaande bestanden worden overgeslagen, tenzij
+de tekst, snelheid of stem veranderd is: dat staat in site/audio/made.json.
+Bestanden die niet meer in speak.json staan worden verwijderd.
 Andere stem proberen? Zet VOICE, bv. zh-CN-YunxiNeural (man) of zh-CN-XiaoxiaoNeural (vrouw)."""
 import asyncio, json, os, sys
 import edge_tts
@@ -25,24 +27,45 @@ async def one(text, rate, path):
 async def main():
     os.makedirs(OUT, exist_ok=True)
     items = json.load(open(os.path.join(ROOT, "tools", "speak.json"), encoding="utf-8"))
+    log_path = os.path.join(OUT, "made.json")
+    try:
+        with open(log_path, encoding="utf-8") as fh:
+            log = json.load(fh)
+    except (OSError, ValueError):
+        log = {}
     sem = asyncio.Semaphore(6)
     made = 0
     async def job(it, suffix, rate):
         nonlocal made
-        path = os.path.join(OUT, it["file"].replace(".mp3", suffix + ".mp3"))
-        if os.path.exists(path) and os.path.getsize(path) > 0:
-            return
+        name = it["file"].replace(".mp3", suffix + ".mp3")
+        path = os.path.join(OUT, name)
         # een punt erachter laat de stem de toon volledig uitspreken
         # "say" (optioneel) wordt uitgesproken i.p.v. "text": voor losse tekens die de stem
         # anders met de verkeerde toon leest, bv. 什 -> 神 (shén) en 兴 -> 幸 (xìng)
         text = it.get("say") or it["text"]
         text = text if text[-1] in END else text + "。"
+        sig = f"{VOICE}|{rate}|{text}"
+        if os.path.exists(path) and os.path.getsize(path) > 0 and log.get(name) == sig:
+            return
         async with sem:
             if await one(text, rate, path):
+                log[name] = sig
                 made += 1
+            else:
+                log.pop(name, None)
     # "slow": false = alleen normale snelheid (de klankentabel; de pagina vertraagt die zelf)
     jobs = [(it, sfx, r) for it in items for sfx, r in RATES.items() if sfx == "" or it.get("slow", True)]
     await asyncio.gather(*(job(*j) for j in jobs))
-    print(f"{made} nieuwe audiobestanden ({VOICE}), {len(jobs)} in totaal")
+    # opnames die niet meer gebruikt worden opruimen
+    keep = {it["file"].replace(".mp3", sfx + ".mp3") for it, sfx, _ in jobs}
+    gone = 0
+    for f in os.listdir(OUT):
+        if f.endswith(".mp3") and f not in keep:
+            os.remove(os.path.join(OUT, f))
+            gone += 1
+    log = {k: v for k, v in log.items() if k in keep}
+    with open(log_path, "w", encoding="utf-8") as fh:
+        json.dump(log, fh, ensure_ascii=False, indent=0, sort_keys=True)
+    print(f"{made} nieuwe audiobestanden ({VOICE}), {gone} verwijderd, {len(jobs)} in totaal")
 
 asyncio.run(main())

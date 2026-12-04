@@ -5,7 +5,10 @@
 Tabbladen bovenaan de pagina:
 
 - **Kaarten**: flashcards per les of thema. Kaarten die je op *Nog niet* zet of
-  fout hebt in een oefening komen in de stapel **Moeilijk**.
+  fout hebt in een oefening komen in de stapel **Moeilijk**. Met **Opnemen** neem je
+  jezelf op en hoor je daarna het voorbeeld en jezelf na elkaar (de opname blijft op je
+  toestel). Verandert een toon als je het uitspreekt (你好 nǐ hǎo klinkt als ní hǎo,
+  不 en 一), dan staat dat onder **Toonverandering**.
 - **Toets**: 20 vragen, 15 seconden per vraag, met score en een lijst van je fouten.
 - **Luisteren**: je hoort een teken of woord en kiest het juiste uit 4.
 - **Tonen**: je hoort een lettergreep (of twee) en kiest de toon. In stappen: eerst
@@ -17,6 +20,11 @@ Tabbladen bovenaan de pagina:
   de combinatie niet, soms alleen als uitroep of in een zeldzaam teken).
 - **Typen**: pinyin typen met toonnummers (`ni3 hao3`, `v` = ü).
 - **Zinnen**: korte dialogen met audio (zelf samengesteld, niet uit de cursus).
+  Ook hier kun je jezelf opnemen. Bij **Rollenspel** speelt de app de ene persoon en
+  zeg jij de zinnen van de andere; de spraakherkenning van je browser kijkt of je de
+  juiste woorden zegt (Chrome, Edge, Safari; anders kijk je zelf). Gratis, geen account nodig.
+- **Spelen**: **Memory** (zoek het teken bij de betekenis, de pinyin of de klank) en
+  **Zinpuzzel** (zet de woorden van een zin uit Zinnen in de juiste volgorde).
 - **Oefenblad**: afdrukbaar blad met vakjes om over te trekken en trekvolgorde.
 
 Voortgang staat alleen in de browser. Onderaan de pagina kun je een **back-up**
@@ -59,3 +67,6 @@ Dubbelklikken op `site/index.html` werkt niet helemaal (de browser blokkeert
 Een geïnstalleerde app haalt de nieuwe versie zelf op zodra er internet is.
 Zie je toch de oude versie, sluit de app dan helemaal af en open ze opnieuw.
 Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook `hanzi-core-v1` naar `v2`.
+Verander je een bestaande opname (ander teken in `tools/speak.json`), zet die dan in
+`AUDIO_STALE` in `site/sw.js`: zo gooit de app de oude opname meteen weg. GitHub maakt
+zelf alleen de veranderde opnames opnieuw (zie `site/audio/made.json`).

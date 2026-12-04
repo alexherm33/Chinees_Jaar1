@@ -26,7 +26,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: site/audio
-          key: audio-v2-${{ hashFiles('tools/speak.json', 'tools/make_audio.py') }}
+          # v3: vanaf hier houdt made.json bij waarmee elk bestand gemaakt is, zodat bij een
+          # wijziging alleen de veranderde opnames opnieuw gemaakt worden (vorige cache als basis)
+          key: audio-v3-${{ hashFiles('tools/speak.json', 'tools/make_audio.py') }}
+          restore-keys: audio-v3-
       - name: Uitspraak opnemen (mp3 per kaart)
         run: |
           pip install edge-tts==7.4.2
