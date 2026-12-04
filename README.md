@@ -12,7 +12,9 @@ Tabbladen bovenaan de pagina:
   1 of 4, dan 2 of 3, dan alle tonen. Met voorbeelden (mā má mǎ mà) om te vergelijken.
   Onder **Alle klanken** zoek je elke klank op (bv. `ma`, `zhong`, `lü`) en hoor je de 4 tonen.
   Die tabel is gemaakt uit de Unicode-gegevens (Unihan): per klank en toon een veelgebruikt
-  teken dat (bijna) alleen zo uitgesproken wordt.
+  teken dat (bijna) alleen zo uitgesproken wordt, aangevuld met tekens uit de officiële
+  standaardlijst. Een leeg vakje betekent: geen gewoon teken met die toon (meestal bestaat
+  de combinatie niet, soms alleen als uitroep of in een zeldzaam teken).
 - **Typen**: pinyin typen met toonnummers (`ni3 hao3`, `v` = ü).
 - **Zinnen**: korte dialogen met audio (zelf samengesteld, niet uit de cursus).
 - **Oefenblad**: afdrukbaar blad met vakjes om over te trekken en trekvolgorde.

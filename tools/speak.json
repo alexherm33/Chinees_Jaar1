@@ -1286,8 +1286,18 @@
 "slow": false
 },
 {
+"file": "py-ang1.mp3",
+"text": "肮",
+"slow": false
+},
+{
 "file": "py-ang2.mp3",
 "text": "昂",
+"slow": false
+},
+{
+"file": "py-ang4.mp3",
+"text": "盎",
 "slow": false
 },
 {
@@ -1441,6 +1451,11 @@
 "slow": false
 },
 {
+"file": "py-beng3.mp3",
+"text": "琫",
+"slow": false
+},
+{
 "file": "py-beng4.mp3",
 "text": "蹦",
 "slow": false
@@ -1491,6 +1506,11 @@
 "slow": false
 },
 {
+"file": "py-biao4.mp3",
+"text": "俵",
+"slow": false
+},
+{
 "file": "py-bie1.mp3",
 "text": "憋",
 "slow": false
@@ -1508,6 +1528,11 @@
 {
 "file": "py-bin1.mp3",
 "text": "滨",
+"slow": false
+},
+{
+"file": "py-bin4.mp3",
+"text": "摈",
 "slow": false
 },
 {
@@ -1538,6 +1563,21 @@
 {
 "file": "py-bo3.mp3",
 "text": "簸",
+"slow": false
+},
+{
+"file": "py-bo4.mp3",
+"text": "檗",
+"slow": false
+},
+{
+"file": "py-bu1.mp3",
+"text": "晡",
+"slow": false
+},
+{
+"file": "py-bu2.mp3",
+"text": "醭",
 "slow": false
 },
 {
@@ -1626,6 +1666,11 @@
 "slow": false
 },
 {
+"file": "py-cen2.mp3",
+"text": "岑",
+"slow": false
+},
+{
 "file": "py-ceng2.mp3",
 "text": "层",
 "slow": false
@@ -1646,6 +1691,11 @@
 "slow": false
 },
 {
+"file": "py-cha3.mp3",
+"text": "蹅",
+"slow": false
+},
+{
 "file": "py-cha4.mp3",
 "text": "诧",
 "slow": false
@@ -1658,6 +1708,16 @@
 {
 "file": "py-chai2.mp3",
 "text": "柴",
+"slow": false
+},
+{
+"file": "py-chai3.mp3",
+"text": "茝",
+"slow": false
+},
+{
+"file": "py-chai4.mp3",
+"text": "虿",
 "slow": false
 },
 {
@@ -1678,6 +1738,11 @@
 {
 "file": "py-chan4.mp3",
 "text": "颤",
+"slow": false
+},
+{
+"file": "py-chang1.mp3",
+"text": "伥",
 "slow": false
 },
 {
@@ -1711,6 +1776,11 @@
 "slow": false
 },
 {
+"file": "py-chao4.mp3",
+"text": "耖",
+"slow": false
+},
+{
 "file": "py-che1.mp3",
 "text": "车",
 "slow": false
@@ -1726,8 +1796,18 @@
 "slow": false
 },
 {
+"file": "py-chen1.mp3",
+"text": "嗔",
+"slow": false
+},
+{
 "file": "py-chen2.mp3",
 "text": "沉",
+"slow": false
+},
+{
+"file": "py-chen3.mp3",
+"text": "碜",
 "slow": false
 },
 {
@@ -1743,6 +1823,11 @@
 {
 "file": "py-cheng2.mp3",
 "text": "成",
+"slow": false
+},
+{
+"file": "py-cheng3.mp3",
+"text": "逞",
 "slow": false
 },
 {
@@ -1778,6 +1863,16 @@
 {
 "file": "py-chong2.mp3",
 "text": "虫",
+"slow": false
+},
+{
+"file": "py-chong3.mp3",
+"text": "宠",
+"slow": false
+},
+{
+"file": "py-chong4.mp3",
+"text": "铳",
 "slow": false
 },
 {
@@ -1823,6 +1918,11 @@
 {
 "file": "py-chuai1.mp3",
 "text": "揣",
+"slow": false
+},
+{
+"file": "py-chuai4.mp3",
+"text": "踹",
 "slow": false
 },
 {
@@ -1886,6 +1986,26 @@
 "slow": false
 },
 {
+"file": "py-chun3.mp3",
+"text": "蠢",
+"slow": false
+},
+{
+"file": "py-chuo1.mp3",
+"text": "戳",
+"slow": false
+},
+{
+"file": "py-chuo4.mp3",
+"text": "惙",
+"slow": false
+},
+{
+"file": "py-ci1.mp3",
+"text": "疵",
+"slow": false
+},
+{
 "file": "py-ci2.mp3",
 "text": "磁",
 "slow": false
@@ -1921,8 +2041,18 @@
 "slow": false
 },
 {
+"file": "py-cu2.mp3",
+"text": "徂",
+"slow": false
+},
+{
 "file": "py-cu4.mp3",
 "text": "促",
+"slow": false
+},
+{
+"file": "py-cuan1.mp3",
+"text": "撺",
 "slow": false
 },
 {
@@ -1933,6 +2063,11 @@
 {
 "file": "py-cui1.mp3",
 "text": "摧",
+"slow": false
+},
+{
+"file": "py-cui3.mp3",
+"text": "璀",
 "slow": false
 },
 {
@@ -1951,6 +2086,11 @@
 "slow": false
 },
 {
+"file": "py-cun3.mp3",
+"text": "忖",
+"slow": false
+},
+{
 "file": "py-cun4.mp3",
 "text": "寸",
 "slow": false
@@ -1958,6 +2098,16 @@
 {
 "file": "py-cuo1.mp3",
 "text": "搓",
+"slow": false
+},
+{
+"file": "py-cuo2.mp3",
+"text": "嵯",
+"slow": false
+},
+{
+"file": "py-cuo3.mp3",
+"text": "脞",
 "slow": false
 },
 {
@@ -1988,6 +2138,11 @@
 {
 "file": "py-dai1.mp3",
 "text": "呆",
+"slow": false
+},
+{
+"file": "py-dai3.mp3",
+"text": "傣",
 "slow": false
 },
 {
@@ -2031,6 +2186,11 @@
 "slow": false
 },
 {
+"file": "py-dao2.mp3",
+"text": "捯",
+"slow": false
+},
+{
 "file": "py-dao3.mp3",
 "text": "导",
 "slow": false
@@ -2043,6 +2203,11 @@
 {
 "file": "py-de2.mp3",
 "text": "德",
+"slow": false
+},
+{
+"file": "py-den4.mp3",
+"text": "扽",
 "slow": false
 },
 {
@@ -2216,6 +2381,11 @@
 "slow": false
 },
 {
+"file": "py-dun3.mp3",
+"text": "盹",
+"slow": false
+},
+{
 "file": "py-dun4.mp3",
 "text": "盾",
 "slow": false
@@ -2241,6 +2411,11 @@
 "slow": false
 },
 {
+"file": "py-e1.mp3",
+"text": "婀",
+"slow": false
+},
+{
 "file": "py-e2.mp3",
 "text": "额",
 "slow": false
@@ -2248,6 +2423,16 @@
 {
 "file": "py-e4.mp3",
 "text": "饿",
+"slow": false
+},
+{
+"file": "py-en1.mp3",
+"text": "恩",
+"slow": false
+},
+{
+"file": "py-en4.mp3",
+"text": "摁",
 "slow": false
 },
 {
@@ -2278,6 +2463,11 @@
 {
 "file": "py-fa3.mp3",
 "text": "法",
+"slow": false
+},
+{
+"file": "py-fa4.mp3",
+"text": "珐",
 "slow": false
 },
 {
@@ -2406,6 +2596,26 @@
 "slow": false
 },
 {
+"file": "py-ga1.mp3",
+"text": "旮",
+"slow": false
+},
+{
+"file": "py-ga2.mp3",
+"text": "噶",
+"slow": false
+},
+{
+"file": "py-ga3.mp3",
+"text": "尕",
+"slow": false
+},
+{
+"file": "py-ga4.mp3",
+"text": "尬",
+"slow": false
+},
+{
 "file": "py-gai1.mp3",
 "text": "该",
 "slow": false
@@ -2446,6 +2656,11 @@
 "slow": false
 },
 {
+"file": "py-gang4.mp3",
+"text": "筻",
+"slow": false
+},
+{
 "file": "py-gao1.mp3",
 "text": "高",
 "slow": false
@@ -2471,6 +2686,11 @@
 "slow": false
 },
 {
+"file": "py-ge3.mp3",
+"text": "哿",
+"slow": false
+},
+{
 "file": "py-ge4.mp3",
 "text": "各",
 "slow": false
@@ -2491,6 +2711,11 @@
 "slow": false
 },
 {
+"file": "py-gen4.mp3",
+"text": "亘",
+"slow": false
+},
+{
 "file": "py-geng1.mp3",
 "text": "耕",
 "slow": false
@@ -2498,6 +2723,11 @@
 {
 "file": "py-geng3.mp3",
 "text": "梗",
+"slow": false
+},
+{
+"file": "py-geng4.mp3",
+"text": "暅",
 "slow": false
 },
 {
@@ -2681,6 +2911,11 @@
 "slow": false
 },
 {
+"file": "py-han1.mp3",
+"text": "憨",
+"slow": false
+},
+{
 "file": "py-han2.mp3",
 "text": "含",
 "slow": false
@@ -2698,6 +2933,16 @@
 {
 "file": "py-hang2.mp3",
 "text": "航",
+"slow": false
+},
+{
+"file": "py-hang4.mp3",
+"text": "沆",
+"slow": false
+},
+{
+"file": "py-hao1.mp3",
+"text": "嚆",
 "slow": false
 },
 {
@@ -2771,6 +3016,16 @@
 "slow": false
 },
 {
+"file": "py-hong4.mp3",
+"text": "讧",
+"slow": false
+},
+{
+"file": "py-hou1.mp3",
+"text": "齁",
+"slow": false
+},
+{
 "file": "py-hou2.mp3",
 "text": "猴",
 "slow": false
@@ -2831,6 +3086,11 @@
 "slow": false
 },
 {
+"file": "py-huan1.mp3",
+"text": "欢",
+"slow": false
+},
+{
 "file": "py-huan2.mp3",
 "text": "环",
 "slow": false
@@ -2858,6 +3118,11 @@
 {
 "file": "py-huang3.mp3",
 "text": "恍",
+"slow": false
+},
+{
+"file": "py-huang4.mp3",
+"text": "滉",
 "slow": false
 },
 {
@@ -3051,6 +3316,11 @@
 "slow": false
 },
 {
+"file": "py-jiong1.mp3",
+"text": "扃",
+"slow": false
+},
+{
 "file": "py-jiong3.mp3",
 "text": "炯",
 "slow": false
@@ -3146,6 +3416,11 @@
 "slow": false
 },
 {
+"file": "py-kai4.mp3",
+"text": "忾",
+"slow": false
+},
+{
 "file": "py-kan1.mp3",
 "text": "刊",
 "slow": false
@@ -3173,6 +3448,11 @@
 {
 "file": "py-kang4.mp3",
 "text": "抗",
+"slow": false
+},
+{
+"file": "py-kao1.mp3",
+"text": "尻",
 "slow": false
 },
 {
@@ -3211,6 +3491,11 @@
 "slow": false
 },
 {
+"file": "py-ken4.mp3",
+"text": "裉",
+"slow": false
+},
+{
 "file": "py-keng1.mp3",
 "text": "坑",
 "slow": false
@@ -3228,6 +3513,11 @@
 {
 "file": "py-kong4.mp3",
 "text": "控",
+"slow": false
+},
+{
+"file": "py-kou1.mp3",
+"text": "抠",
 "slow": false
 },
 {
@@ -3271,6 +3561,11 @@
 "slow": false
 },
 {
+"file": "py-kuai3.mp3",
+"text": "蒯",
+"slow": false
+},
+{
 "file": "py-kuai4.mp3",
 "text": "快",
 "slow": false
@@ -3296,6 +3591,11 @@
 "slow": false
 },
 {
+"file": "py-kuang3.mp3",
+"text": "夼",
+"slow": false
+},
+{
 "file": "py-kuang4.mp3",
 "text": "况",
 "slow": false
@@ -3308,6 +3608,11 @@
 {
 "file": "py-kui2.mp3",
 "text": "葵",
+"slow": false
+},
+{
+"file": "py-kui3.mp3",
+"text": "跬",
 "slow": false
 },
 {
@@ -3338,6 +3643,11 @@
 {
 "file": "py-la1.mp3",
 "text": "拉",
+"slow": false
+},
+{
+"file": "py-la2.mp3",
+"text": "旯",
 "slow": false
 },
 {
@@ -3376,6 +3686,11 @@
 "slow": false
 },
 {
+"file": "py-lang1.mp3",
+"text": "啷",
+"slow": false
+},
+{
 "file": "py-lang2.mp3",
 "text": "狼",
 "slow": false
@@ -3406,6 +3721,11 @@
 "slow": false
 },
 {
+"file": "py-lao4.mp3",
+"text": "嫪",
+"slow": false
+},
+{
 "file": "py-le4.mp3",
 "text": "乐",
 "slow": false
@@ -3428,6 +3748,11 @@
 {
 "file": "py-lei4.mp3",
 "text": "类",
+"slow": false
+},
+{
+"file": "py-leng2.mp3",
+"text": "塄",
 "slow": false
 },
 {
@@ -3501,6 +3826,11 @@
 "slow": false
 },
 {
+"file": "py-liao3.mp3",
+"text": "憭",
+"slow": false
+},
+{
 "file": "py-liao4.mp3",
 "text": "料",
 "slow": false
@@ -3511,8 +3841,23 @@
 "slow": false
 },
 {
+"file": "py-lin1.mp3",
+"text": "拎",
+"slow": false
+},
+{
 "file": "py-lin2.mp3",
 "text": "林",
+"slow": false
+},
+{
+"file": "py-lin3.mp3",
+"text": "凛",
+"slow": false
+},
+{
+"file": "py-lin4.mp3",
+"text": "吝",
 "slow": false
 },
 {
@@ -3561,6 +3906,11 @@
 "slow": false
 },
 {
+"file": "py-long4.mp3",
+"text": "哢",
+"slow": false
+},
+{
 "file": "py-lou2.mp3",
 "text": "楼",
 "slow": false
@@ -3573,6 +3923,11 @@
 {
 "file": "py-lou4.mp3",
 "text": "漏",
+"slow": false
+},
+{
+"file": "py-lu1.mp3",
+"text": "噜",
 "slow": false
 },
 {
@@ -3623,6 +3978,11 @@
 {
 "file": "py-luo2.mp3",
 "text": "锣",
+"slow": false
+},
+{
+"file": "py-luo3.mp3",
+"text": "倮",
 "slow": false
 },
 {
@@ -3686,6 +4046,11 @@
 "slow": false
 },
 {
+"file": "py-man1.mp3",
+"text": "颟",
+"slow": false
+},
+{
 "file": "py-man2.mp3",
 "text": "馒",
 "slow": false
@@ -3701,8 +4066,18 @@
 "slow": false
 },
 {
+"file": "py-mang1.mp3",
+"text": "牤",
+"slow": false
+},
+{
 "file": "py-mang2.mp3",
 "text": "忙",
+"slow": false
+},
+{
+"file": "py-mang3.mp3",
+"text": "漭",
 "slow": false
 },
 {
@@ -3713,6 +4088,11 @@
 {
 "file": "py-mao2.mp3",
 "text": "毛",
+"slow": false
+},
+{
+"file": "py-mao3.mp3",
+"text": "卯",
 "slow": false
 },
 {
@@ -3796,6 +4176,11 @@
 "slow": false
 },
 {
+"file": "py-miao1.mp3",
+"text": "喵",
+"slow": false
+},
+{
 "file": "py-miao2.mp3",
 "text": "苗",
 "slow": false
@@ -3808,6 +4193,11 @@
 {
 "file": "py-miao4.mp3",
 "text": "妙",
+"slow": false
+},
+{
+"file": "py-mie1.mp3",
+"text": "咩",
 "slow": false
 },
 {
@@ -3828,6 +4218,11 @@
 {
 "file": "py-ming2.mp3",
 "text": "明",
+"slow": false
+},
+{
+"file": "py-ming3.mp3",
+"text": "酩",
 "slow": false
 },
 {
@@ -3861,6 +4256,11 @@
 "slow": false
 },
 {
+"file": "py-mou1.mp3",
+"text": "哞",
+"slow": false
+},
+{
 "file": "py-mou2.mp3",
 "text": "谋",
 "slow": false
@@ -3868,6 +4268,11 @@
 {
 "file": "py-mou3.mp3",
 "text": "某",
+"slow": false
+},
+{
+"file": "py-mu2.mp3",
+"text": "毪",
 "slow": false
 },
 {
@@ -3906,8 +4311,43 @@
 "slow": false
 },
 {
+"file": "py-nan1.mp3",
+"text": "囡",
+"slow": false
+},
+{
 "file": "py-nan2.mp3",
 "text": "南",
+"slow": false
+},
+{
+"file": "py-nan3.mp3",
+"text": "腩",
+"slow": false
+},
+{
+"file": "py-nang1.mp3",
+"text": "囔",
+"slow": false
+},
+{
+"file": "py-nang3.mp3",
+"text": "攮",
+"slow": false
+},
+{
+"file": "py-nang4.mp3",
+"text": "齉",
+"slow": false
+},
+{
+"file": "py-nao1.mp3",
+"text": "孬",
+"slow": false
+},
+{
+"file": "py-nao2.mp3",
+"text": "峱",
 "slow": false
 },
 {
@@ -3918,6 +4358,16 @@
 {
 "file": "py-nao4.mp3",
 "text": "闹",
+"slow": false
+},
+{
+"file": "py-ne4.mp3",
+"text": "讷",
+"slow": false
+},
+{
+"file": "py-nei3.mp3",
+"text": "馁",
 "slow": false
 },
 {
@@ -3936,6 +4386,11 @@
 "slow": false
 },
 {
+"file": "py-ni1.mp3",
+"text": "妮",
+"slow": false
+},
+{
 "file": "py-ni2.mp3",
 "text": "泥",
 "slow": false
@@ -3943,6 +4398,16 @@
 {
 "file": "py-ni3.mp3",
 "text": "你",
+"slow": false
+},
+{
+"file": "py-ni4.mp3",
+"text": "匿",
+"slow": false
+},
+{
+"file": "py-nian1.mp3",
+"text": "拈",
 "slow": false
 },
 {
@@ -3958,6 +4423,11 @@
 {
 "file": "py-nian4.mp3",
 "text": "念",
+"slow": false
+},
+{
+"file": "py-niang2.mp3",
+"text": "娘",
 "slow": false
 },
 {
@@ -3981,6 +4451,11 @@
 "slow": false
 },
 {
+"file": "py-nie4.mp3",
+"text": "啮",
+"slow": false
+},
+{
 "file": "py-nin2.mp3",
 "text": "您",
 "slow": false
@@ -3988,6 +4463,16 @@
 {
 "file": "py-ning2.mp3",
 "text": "凝",
+"slow": false
+},
+{
+"file": "py-ning4.mp3",
+"text": "佞",
+"slow": false
+},
+{
+"file": "py-niu1.mp3",
+"text": "妞",
 "slow": false
 },
 {
@@ -4011,6 +4496,11 @@
 "slow": false
 },
 {
+"file": "py-nou4.mp3",
+"text": "耨",
+"slow": false
+},
+{
 "file": "py-nu2.mp3",
 "text": "奴",
 "slow": false
@@ -4031,8 +4521,28 @@
 "slow": false
 },
 {
+"file": "py-nuo2.mp3",
+"text": "傩",
+"slow": false
+},
+{
+"file": "py-nuo4.mp3",
+"text": "懦",
+"slow": false
+},
+{
 "file": "py-nv3.mp3",
 "text": "女",
+"slow": false
+},
+{
+"file": "py-nv4.mp3",
+"text": "恧",
+"slow": false
+},
+{
+"file": "py-nve4.mp3",
+"text": "虐",
 "slow": false
 },
 {
@@ -4048,6 +4558,11 @@
 {
 "file": "py-ou3.mp3",
 "text": "偶",
+"slow": false
+},
+{
+"file": "py-ou4.mp3",
+"text": "怄",
 "slow": false
 },
 {
@@ -4103,6 +4618,11 @@
 {
 "file": "py-pang2.mp3",
 "text": "旁",
+"slow": false
+},
+{
+"file": "py-pang3.mp3",
+"text": "耪",
 "slow": false
 },
 {
@@ -4201,6 +4721,16 @@
 "slow": false
 },
 {
+"file": "py-pian2.mp3",
+"text": "楩",
+"slow": false
+},
+{
+"file": "py-pian3.mp3",
+"text": "谝",
+"slow": false
+},
+{
 "file": "py-pian4.mp3",
 "text": "片",
 "slow": false
@@ -4216,6 +4746,11 @@
 "slow": false
 },
 {
+"file": "py-piao3.mp3",
+"text": "殍",
+"slow": false
+},
+{
 "file": "py-piao4.mp3",
 "text": "票",
 "slow": false
@@ -4223,6 +4758,11 @@
 {
 "file": "py-pie1.mp3",
 "text": "瞥",
+"slow": false
+},
+{
+"file": "py-pie3.mp3",
+"text": "苤",
 "slow": false
 },
 {
@@ -4241,6 +4781,11 @@
 "slow": false
 },
 {
+"file": "py-pin4.mp3",
+"text": "牝",
+"slow": false
+},
+{
 "file": "py-ping1.mp3",
 "text": "乒",
 "slow": false
@@ -4256,6 +4801,16 @@
 "slow": false
 },
 {
+"file": "py-po2.mp3",
+"text": "婆",
+"slow": false
+},
+{
+"file": "py-po3.mp3",
+"text": "叵",
+"slow": false
+},
+{
 "file": "py-po4.mp3",
 "text": "破",
 "slow": false
@@ -4263,6 +4818,11 @@
 {
 "file": "py-pou1.mp3",
 "text": "剖",
+"slow": false
+},
+{
+"file": "py-pou2.mp3",
+"text": "抔",
 "slow": false
 },
 {
@@ -4311,6 +4871,11 @@
 "slow": false
 },
 {
+"file": "py-qia2.mp3",
+"text": "拤",
+"slow": false
+},
+{
 "file": "py-qia4.mp3",
 "text": "恰",
 "slow": false
@@ -4348,6 +4913,11 @@
 {
 "file": "py-qiang3.mp3",
 "text": "抢",
+"slow": false
+},
+{
+"file": "py-qiang4.mp3",
+"text": "炝",
 "slow": false
 },
 {
@@ -4391,6 +4961,16 @@
 "slow": false
 },
 {
+"file": "py-qin3.mp3",
+"text": "寝",
+"slow": false
+},
+{
+"file": "py-qin4.mp3",
+"text": "吣",
+"slow": false
+},
+{
 "file": "py-qing1.mp3",
 "text": "轻",
 "slow": false
@@ -4423,6 +5003,11 @@
 {
 "file": "py-qiu2.mp3",
 "text": "求",
+"slow": false
+},
+{
+"file": "py-qiu3.mp3",
+"text": "糗",
 "slow": false
 },
 {
@@ -4471,8 +5056,18 @@
 "slow": false
 },
 {
+"file": "py-que2.mp3",
+"text": "瘸",
+"slow": false
+},
+{
 "file": "py-que4.mp3",
 "text": "却",
+"slow": false
+},
+{
+"file": "py-qun1.mp3",
+"text": "囷",
 "slow": false
 },
 {
@@ -4488,6 +5083,11 @@
 {
 "file": "py-ran3.mp3",
 "text": "染",
+"slow": false
+},
+{
+"file": "py-rang2.mp3",
+"text": "儴",
 "slow": false
 },
 {
@@ -4561,6 +5161,11 @@
 "slow": false
 },
 {
+"file": "py-rong3.mp3",
+"text": "冗",
+"slow": false
+},
+{
 "file": "py-rou2.mp3",
 "text": "柔",
 "slow": false
@@ -4586,8 +5191,23 @@
 "slow": false
 },
 {
+"file": "py-ruan2.mp3",
+"text": "堧",
+"slow": false
+},
+{
 "file": "py-ruan3.mp3",
 "text": "软",
+"slow": false
+},
+{
+"file": "py-rui2.mp3",
+"text": "蕤",
+"slow": false
+},
+{
+"file": "py-rui3.mp3",
+"text": "蕊",
 "slow": false
 },
 {
@@ -4671,6 +5291,11 @@
 "slow": false
 },
 {
+"file": "py-sao4.mp3",
+"text": "埽",
+"slow": false
+},
+{
 "file": "py-se4.mp3",
 "text": "色",
 "slow": false
@@ -4678,6 +5303,11 @@
 {
 "file": "py-sen1.mp3",
 "text": "森",
+"slow": false
+},
+{
+"file": "py-seng1.mp3",
+"text": "僧",
 "slow": false
 },
 {
@@ -4741,6 +5371,11 @@
 "slow": false
 },
 {
+"file": "py-shao2.mp3",
+"text": "勺",
+"slow": false
+},
+{
 "file": "py-shao3.mp3",
 "text": "少",
 "slow": false
@@ -4748,6 +5383,11 @@
 {
 "file": "py-shao4.mp3",
 "text": "绍",
+"slow": false
+},
+{
+"file": "py-she1.mp3",
+"text": "奢",
 "slow": false
 },
 {
@@ -4886,6 +5526,11 @@
 "slow": false
 },
 {
+"file": "py-shuan4.mp3",
+"text": "涮",
+"slow": false
+},
+{
 "file": "py-shuang1.mp3",
 "text": "双",
 "slow": false
@@ -4903,6 +5548,11 @@
 {
 "file": "py-shui4.mp3",
 "text": "睡",
+"slow": false
+},
+{
+"file": "py-shun3.mp3",
+"text": "吮",
 "slow": false
 },
 {
@@ -4956,6 +5606,16 @@
 "slow": false
 },
 {
+"file": "py-sou3.mp3",
+"text": "叟",
+"slow": false
+},
+{
+"file": "py-sou4.mp3",
+"text": "嗽",
+"slow": false
+},
+{
 "file": "py-su1.mp3",
 "text": "苏",
 "slow": false
@@ -4988,6 +5648,11 @@
 {
 "file": "py-sui2.mp3",
 "text": "随",
+"slow": false
+},
+{
+"file": "py-sui3.mp3",
+"text": "髓",
 "slow": false
 },
 {
@@ -5111,6 +5776,11 @@
 "slow": false
 },
 {
+"file": "py-teng1.mp3",
+"text": "熥",
+"slow": false
+},
+{
 "file": "py-teng2.mp3",
 "text": "疼",
 "slow": false
@@ -5151,6 +5821,11 @@
 "slow": false
 },
 {
+"file": "py-tian4.mp3",
+"text": "掭",
+"slow": false
+},
+{
 "file": "py-tiao1.mp3",
 "text": "挑",
 "slow": false
@@ -5158,6 +5833,11 @@
 {
 "file": "py-tiao2.mp3",
 "text": "条",
+"slow": false
+},
+{
+"file": "py-tiao3.mp3",
+"text": "窕",
 "slow": false
 },
 {
@@ -5173,6 +5853,11 @@
 {
 "file": "py-tie3.mp3",
 "text": "铁",
+"slow": false
+},
+{
+"file": "py-tie4.mp3",
+"text": "餮",
 "slow": false
 },
 {
@@ -5246,13 +5931,33 @@
 "slow": false
 },
 {
+"file": "py-tuan1.mp3",
+"text": "湍",
+"slow": false
+},
+{
 "file": "py-tuan2.mp3",
 "text": "团",
 "slow": false
 },
 {
+"file": "py-tuan3.mp3",
+"text": "疃",
+"slow": false
+},
+{
+"file": "py-tuan4.mp3",
+"text": "彖",
+"slow": false
+},
+{
 "file": "py-tui1.mp3",
 "text": "推",
+"slow": false
+},
+{
+"file": "py-tui2.mp3",
+"text": "颓",
 "slow": false
 },
 {
@@ -5268,6 +5973,11 @@
 {
 "file": "py-tun1.mp3",
 "text": "吞",
+"slow": false
+},
+{
+"file": "py-tun2.mp3",
+"text": "忳",
 "slow": false
 },
 {
@@ -5293,6 +6003,11 @@
 {
 "file": "py-wa1.mp3",
 "text": "挖",
+"slow": false
+},
+{
+"file": "py-wa2.mp3",
+"text": "娃",
 "slow": false
 },
 {
@@ -5398,6 +6113,16 @@
 {
 "file": "py-weng1.mp3",
 "text": "嗡",
+"slow": false
+},
+{
+"file": "py-weng3.mp3",
+"text": "蓊",
+"slow": false
+},
+{
+"file": "py-weng4.mp3",
+"text": "瓮",
 "slow": false
 },
 {
@@ -5516,6 +6241,11 @@
 "slow": false
 },
 {
+"file": "py-xiao2.mp3",
+"text": "崤",
+"slow": false
+},
+{
 "file": "py-xiao3.mp3",
 "text": "小",
 "slow": false
@@ -5551,6 +6281,11 @@
 "slow": false
 },
 {
+"file": "py-xin3.mp3",
+"text": "伈",
+"slow": false
+},
+{
 "file": "py-xin4.mp3",
 "text": "信",
 "slow": false
@@ -5583,6 +6318,11 @@
 {
 "file": "py-xiong2.mp3",
 "text": "雄",
+"slow": false
+},
+{
+"file": "py-xiong4.mp3",
+"text": "夐",
 "slow": false
 },
 {
@@ -5756,6 +6496,16 @@
 "slow": false
 },
 {
+"file": "py-ye1.mp3",
+"text": "倻",
+"slow": false
+},
+{
+"file": "py-ye2.mp3",
+"text": "爷",
+"slow": false
+},
+{
 "file": "py-ye3.mp3",
 "text": "也",
 "slow": false
@@ -5836,6 +6586,11 @@
 "slow": false
 },
 {
+"file": "py-yong2.mp3",
+"text": "颙",
+"slow": false
+},
+{
 "file": "py-yong3.mp3",
 "text": "永",
 "slow": false
@@ -5863,6 +6618,11 @@
 {
 "file": "py-you4.mp3",
 "text": "又",
+"slow": false
+},
+{
+"file": "py-yu1.mp3",
+"text": "淤",
 "slow": false
 },
 {
@@ -5961,6 +6721,11 @@
 "slow": false
 },
 {
+"file": "py-zan1.mp3",
+"text": "簪",
+"slow": false
+},
+{
 "file": "py-zan2.mp3",
 "text": "咱",
 "slow": false
@@ -5973,6 +6738,16 @@
 {
 "file": "py-zan4.mp3",
 "text": "赞",
+"slow": false
+},
+{
+"file": "py-zang1.mp3",
+"text": "牂",
+"slow": false
+},
+{
+"file": "py-zang3.mp3",
+"text": "驵",
 "slow": false
 },
 {
@@ -6006,6 +6781,11 @@
 "slow": false
 },
 {
+"file": "py-ze4.mp3",
+"text": "仄",
+"slow": false
+},
+{
 "file": "py-zei2.mp3",
 "text": "贼",
 "slow": false
@@ -6016,8 +6796,18 @@
 "slow": false
 },
 {
+"file": "py-zen4.mp3",
+"text": "谮",
+"slow": false
+},
+{
 "file": "py-zeng1.mp3",
 "text": "增",
+"slow": false
+},
+{
+"file": "py-zeng4.mp3",
+"text": "甑",
 "slow": false
 },
 {
@@ -6201,6 +6991,11 @@
 "slow": false
 },
 {
+"file": "py-zhou3.mp3",
+"text": "帚",
+"slow": false
+},
+{
 "file": "py-zhou4.mp3",
 "text": "宙",
 "slow": false
@@ -6266,6 +7061,11 @@
 "slow": false
 },
 {
+"file": "py-zhun1.mp3",
+"text": "窀",
+"slow": false
+},
+{
 "file": "py-zhun3.mp3",
 "text": "准",
 "slow": false
@@ -6311,6 +7111,11 @@
 "slow": false
 },
 {
+"file": "py-zou1.mp3",
+"text": "诹",
+"slow": false
+},
+{
 "file": "py-zou3.mp3",
 "text": "走",
 "slow": false
@@ -6341,6 +7146,11 @@
 "slow": false
 },
 {
+"file": "py-zuan3.mp3",
+"text": "纂",
+"slow": false
+},
+{
 "file": "py-zuan4.mp3",
 "text": "攥",
 "slow": false
@@ -6358,6 +7168,11 @@
 {
 "file": "py-zun1.mp3",
 "text": "尊",
+"slow": false
+},
+{
+"file": "py-zun3.mp3",
+"text": "撙",
 "slow": false
 },
 {
