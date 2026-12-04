@@ -784,6 +784,7 @@ function exClick(t){
   if(t.dataset.rpswap!=null){ st.rpr = st.rpr==="A" ? "B" : "A"; savePref(); rpStart(); return true; }
   if(id==="rpgo"){ rpGo(); return true; }
   if(id==="rpskip"){ rpNext(false); return true; }
+  if(id==="rpsr"){ if(ex && ex.kind==="rp"){ ex.noSR = false; ex.state = ex.res ? "retry" : "turn"; rpListen(); } return true; }
   if(id==="rphint"){ if(ex && ex.kind==="rp"){ ex.hint = true; rpRender(); } return true; }
   if(t.dataset.rpself!=null){ rpSelf(t.dataset.rpself==="1"); return true; }
   if(t.dataset.gview){ st.gview = t.dataset.gview; savePref(); stopEx(); $("selbar").hidden = !usesSel(); startView(); return true; }
@@ -1122,14 +1123,15 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 let srObj = null;
 function srStop(){ if(srObj){ const r = srObj; srObj = null; try{ r.onresult = r.onerror = r.onend = null; r.abort(); }catch(e){} } }
 const znav = () => `<div class="seg" role="group" aria-label="Zinnen">${[["read","Lezen"],["role","Rollenspel"]].map(([k,n])=>`<button type="button" data-zview="${k}" aria-pressed="${(st.zview==="role"?"role":"read")===k}">${n}</button>`).join("")}</div>`;
-// tekens met dezelfde klank (他/她) tellen als goed: je zegt het, je schrijft het niet
+// tekens met precies dezelfde klank én toon (他/她, allebei tā) tellen als goed: je zegt het, je schrijft het niet.
+// 好 hǎo en 号 hào tellen dus niet als hetzelfde.
 let PYMAP = null;
 function pyMap(){
   if(PYMAP) return PYMAP;
   PYMAP = new Map();
   for(const d of [...DK.c, ...DK.w, ...ZINL]){
     const cs = [...d.hz].filter(isHan), ss = syls(d.py.split("/")[0]); if(cs.length!==ss.length) continue;
-    cs.forEach((c,i)=>{ const b = (sylInfo(ss[i])[0] || [""])[0]; if(!PYMAP.has(c)) PYMAP.set(c, new Set()); PYMAP.get(c).add(b); });
+    cs.forEach((c,i)=>{ const [b,t] = sylInfo(ss[i])[0] || ["",0]; if(!PYMAP.has(c)) PYMAP.set(c, new Set()); PYMAP.get(c).add(b+t); });
   }
   return PYMAP;
 }
@@ -1143,15 +1145,22 @@ function numHan(s){
     return D[Math.floor(n/10)] + "十" + (n%10 ? D[n%10] : ""); });
 }
 const rpNorm = s => [...numHan(s)].filter(isHan);
-// langste gemeenschappelijke reeks: welke tekens van de zin zijn gehoord (in de juiste volgorde)
-function rpScore(want, got){
+// Woorden die de betekenis omdraaien of een vraag maken: die moeten altijd juist zijn
+// (今天星期五 is geen 今天星期几, 你好吗 is geen 你好).
+const RP_KEY = new Set([..."不没几谁哪什么吗呢怎多少"]);
+const RP_FILL = new Set([..."嗯呃额唔"]);   // aarzelgeluiden tellen niet mee
+// Langste gemeenschappelijke reeks: welke tekens van de zin zijn gehoord (in de juiste volgorde) en wat is te veel.
+// Goed = geen enkele fout; alleen een lange zin (10+ tekens) mag 1 fout hebben, en nooit bij een sleutelwoord.
+function rpScore(want, got0){
+  const got = got0.filter(c=>!RP_FILL.has(c));
   const n = want.length, m = got.length, L = Array.from({length:n+1}, ()=>new Array(m+1).fill(0));
   for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) L[i][j] = sameHz(want[i],got[j]) ? L[i+1][j+1]+1 : Math.max(L[i+1][j], L[i][j+1]);
-  const hit = new Array(n).fill(false); let i = 0, j = 0;
-  while(i<n && j<m){ if(sameHz(want[i],got[j]) && L[i][j]===L[i+1][j+1]+1){ hit[i] = true; i++; j++; } else if(L[i+1][j]>=L[i][j+1]) i++; else j++; }
-  return {hit, score: n ? L[0][0]/n : 0};
+  const hit = new Array(n).fill(false), used = new Array(m).fill(false); let i = 0, j = 0;
+  while(i<n && j<m){ if(sameHz(want[i],got[j]) && L[i][j]===L[i+1][j+1]+1){ hit[i] = used[j] = true; i++; j++; } else if(L[i+1][j]>=L[i][j+1]) i++; else j++; }
+  const missed = want.filter((c,k)=>!hit[k]), extra = got.filter((c,k)=>!used[k]);
+  const errs = missed.length + extra.length, keyErr = [...missed, ...extra].some(c=>RP_KEY.has(c));
+  return {hit, extra, errs, score: n ? L[0][0]/n : 0, pass: n>0 && !keyErr && errs <= (n>=10 ? 1 : 0)};
 }
-const RP_PASS = 0.8;
 const useSR = () => !!SR && !(ex && ex.noSR);
 function rpIntro(){
   const d = Math.min(Math.max(st.rpd|0, 0), ZIN.length-1), role = st.rpr==="A" ? "A" : "B", lvl = st.rpl==="nl" ? "nl" : "text";
@@ -1162,7 +1171,7 @@ function rpIntro(){
     + `<div class="bar"><span class="lbl">Jij bent</span>${chip("rpr","A",role==="A","A")}${chip("rpr","B",role==="B","B")}</div>`
     + `<div class="bar"><span class="lbl">Je ziet</span>${chip("rpl","text",lvl==="text","De Chinese zin")}${chip("rpl","nl",lvl==="nl","Alleen Nederlands")}</div>`
     + `<button class="go" type="button" id="exstart">Start</button>`
-    + `<p class="hint">Begin met <i>De Chinese zin</i>. Lukt dat, kies dan <i>Alleen Nederlands</i>: dan vertaal je zelf.${SR ? " Klanken die hetzelfde klinken (他 en 她) tellen als goed; tonen kan de herkenning niet goed beoordelen, daarvoor is <i>Opnemen</i> beter. Je stem wordt door je browser naar Google (Chrome) of Apple (Safari) gestuurd om ze te herkennen." : ""}</p></div>`;
+    + `<p class="hint">Begin met <i>De Chinese zin</i>. Lukt dat, kies dan <i>Alleen Nederlands</i>: dan vertaal je zelf.${SR ? " Je zin moet helemaal kloppen: geen woorden te weinig of te veel (alleen in een lange zin mag 1 klein foutje). Tekens met dezelfde klank en toon (他 en 她) tellen als goed. Of je de tonen zelf goed zegt, kan de herkenning niet goed horen; daarvoor is <i>Opnemen</i> beter. Je stem wordt door je browser naar Google (Chrome) of Apple (Safari) gestuurd om ze te herkennen." : ""}</p></div>`;
 }
 function rpStart(){
   const g = ZIN[Math.min(Math.max(st.rpd|0, 0), ZIN.length-1)], role = st.rpr==="A" ? "A" : "B";
@@ -1204,14 +1213,16 @@ function rpPanel(){
     : `<div class="prompt pz">${esc(x.nl)}</div><button class="link" type="button" id="rphint">Toon de Chinese zin</button>`;
   const main = s==="listening" ? `${STOPI}Stop` : s==="good" ? "Verder" : s==="retry" ? `${MIC}Opnieuw` : sr ? `${MIC}Spreek` : "Ik heb het gezegd";
   const fb = s==="good" ? `<span class="yes">Goed gezegd!</span>`
-    : s==="retry" ? `<span class="nope">Nog niet helemaal.</span><span>De rode tekens hoorde ik niet. Luister naar het voorbeeld en probeer opnieuw.</span>`
+    : s==="retry" ? `<span class="nope">Nog niet helemaal.</span><span>${hit && hit.includes(false) ? "De rode tekens hoorde ik niet (of met een andere klank). " : ""}${ex.res && ex.res.extra.length ? `Te veel: <span class="hz rpm">${esc(ex.res.extra.join(""))}</span>. ` : ""}Luister naar het voorbeeld en probeer opnieuw.</span>`
     : s==="self" ? `<span>Ging het goed? Luister naar het voorbeeld om te vergelijken.</span>` : "";
   const btns = s==="self"
     ? `<div class="exnav"><button class="go" type="button" data-rpself="1">Ging goed</button><button class="chip" type="button" data-rpself="0">Nog niet</button></div>`
     : `<button class="go${s==="listening"?" listen":""}" type="button" id="rpgo">${main}</button>`;
   return `<div class="exbox rpturn" id="rppanel"><div class="hint">Jouw beurt (${x.who}). ${showHz ? "Zeg:" : "Zeg in het Chinees:"}</div>${prompt}${btns}`
     + `<div class="rpheard" id="rpheard">${ex.heard ? `${s==="listening"?"Ik hoor":"Ik hoorde"}: <span class="hz">${esc(ex.heard)}</span>` : ""}</div><div class="fb" id="fb" aria-live="polite">${fb}</div>`
-    + `<div class="sayrow"><button class="say slow" type="button" data-say="1" data-ref="${r}">${SPK}Voorbeeld</button>${s==="self" ? recBtns(r) : ""}${s!=="good" && s!=="self" ? `<button class="say slow" type="button" id="rpskip">Overslaan</button>` : ""}</div><div class="saymsg" aria-live="polite"></div></div>`;
+    + `<div class="sayrow"><button class="say slow" type="button" data-say="1" data-ref="${r}">${SPK}Voorbeeld</button>${s==="self" ? recBtns(r) : ""}${s!=="good" && s!=="self" ? `<button class="say slow" type="button" id="rpskip">Overslaan</button>` : ""}</div>`
+    + (SR && ex.noSR && s!=="good" ? `<button class="link" type="button" id="rpsr">Spraakherkenning opnieuw proberen</button>` : "")
+    + `<div class="saymsg" aria-live="polite"></div></div>`;
 }
 function rpMsg(t){ const m = $("rppanel")?.querySelector(".saymsg"); if(m) m.textContent = t; }
 function rpGo(){
@@ -1267,9 +1278,11 @@ function rpListen(){
 function rpJudge(alts){
   const x = ex.items[ex.i], want = rpNorm(x.hz);
   let best = null, heard = alts[0] || "";
-  for(const a of alts){ const s = rpScore(want, rpNorm(a)); if(!best || s.score>best.score){ best = s; heard = a; } }
+  // beste alternatief: eerst een geslaagde, dan het minste aantal fouten
+  const rank = s => (s.pass ? 1000 : 0) - s.errs;
+  for(const a of alts){ const s = rpScore(want, rpNorm(a)); if(!best || rank(s)>rank(best)){ best = s; heard = a; } }
   ex.tries++; ex.heard = heard; ex.res = best;
-  if(best.score>=RP_PASS){
+  if(best.pass){
     if(ex.tries===1) ex.ok++;
     practiced(); ex.state = "good"; rpRender();
     const e0 = ex; ex.auto = setTimeout(()=>{ if(ex===e0 && ex.state==="good") rpNext(true); }, 1600);
