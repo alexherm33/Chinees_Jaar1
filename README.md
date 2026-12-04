@@ -25,6 +25,9 @@ Tabbladen bovenaan de pagina:
   juiste woorden zegt (Chrome, Edge, Safari; anders kijk je zelf). Gratis, geen account nodig.
 - **Spelen**: **Memory** (zoek het teken bij de betekenis, de pinyin of de klank) en
   **Zinpuzzel** (zet de woorden van een zin uit Zinnen in de juiste volgorde).
+  Zinnen die in de Zinpuzzel of het Rollenspel niet in één keer lukken, krijgen bij
+  Zinnen een rode streep en komen terug bij **Moeilijke zinnen** (Zinpuzzel) en als
+  rood getal bij de dialoog (Rollenspel). Lukt de zin later wel, dan verdwijnt de markering.
 - **Oefenblad**: afdrukbaar blad met vakjes om over te trekken en trekvolgorde.
 
 Voortgang staat alleen in de browser. Onderaan de pagina kun je een **back-up**
@@ -66,6 +69,9 @@ Dubbelklikken op `site/index.html` werkt niet helemaal (de browser blokkeert
 
 Een geïnstalleerde app haalt de nieuwe versie zelf op zodra er internet is.
 Zie je toch de oude versie, sluit de app dan helemaal af en open ze opnieuw.
+Onderaan de pagina staat **Versie**: de datum en het uur van de laatste publicatie
+(GitHub vult dat zelf in). Zo zie je of je klasgenoten de nieuwste versie hebben.
+Lokaal geopend staat er *lokaal (nog niet gepubliceerd)*.
 Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook `hanzi-core-v1` naar `v2`.
 Verander je een bestaande opname (ander teken in `tools/speak.json`), zet die dan in
 `AUDIO_STALE` in `site/sw.js`: zo gooit de app de oude opname meteen weg. GitHub maakt

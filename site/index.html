@@ -223,6 +223,10 @@ span.ktone.none{display:grid;place-items:center;min-height:58px;border-radius:10
 .zins .dlg{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
 .dlg h3{margin:0 0 6px;font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .zl{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid var(--line);border-radius:8px}
+.zl.hard{box-shadow:inset 3px 0 0 var(--red)}
+.zhk{border-left:3px solid var(--red);padding-left:4px}
+.zcnt{display:inline-block;min-width:1.4em;padding:0 4px;margin-left:2px;border-radius:9px;background:var(--red);color:#fff;font-size:.8em;line-height:1.4em;text-align:center}
+.foot .ver{font-size:.8rem;opacity:.75}
 .zl.on{background:var(--goldsoft)}
 .who{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--redsoft);color:var(--red)}
 .who.b{background:var(--goldsoft);color:var(--gold)}
@@ -368,6 +372,7 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
       <b>iPhone (Safari):</b> tik op de deelknop (vierkantje met pijl omhoog) en dan <i>Zet op beginscherm</i>.</p>
       <p>De kaarten werken daarna ook zonder internet. Het geluid wordt bewaard zodra je het één keer hebt afgespeeld, of meteen allemaal: <button class="inl" id="offline" type="button">Alle audio offline bewaren</button> <span id="appmsg" aria-live="polite"></span></p>
     </div>
+    <p class="ver">Versie: <span id="ver">__VERSION__</span>. Vergelijk met je klasgenoten: heb jij een oudere datum, sluit de app dan helemaal af en open ze opnieuw (met internet).</p>
   </div>
 </main>
 <script>/**
@@ -388,6 +393,10 @@ const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(
 let box = store.get("hz-box",{});
 let hard = new Set(store.get("hz-hard",[]));
 const saveHard = () => store.set("hz-hard",[...hard]);
+// zinnen (uit Zinnen) die niet in één keer lukten in de Zinpuzzel of het Rollenspel, bv. "s1-3"
+let zhard = new Set(store.get("hz-zhard",[]));
+const saveZhard = () => store.set("hz-zhard",[...zhard]);
+function zMark(x, ok){ if(!x || !x.sid) return; if(ok) zhard.delete(x.sid); else zhard.add(x.sid); saveZhard(); }
 // Herhalen op tijd: per kaart de dag waarop hij terugkomt (d) en de tussenpoos in dagen (iv).
 // Ken ik: 1, 3, 7, 14, 30, 60 dagen. Bijna: morgen. Nog niet: vandaag nog.
 const dayNo = () => { const t=new Date(); return Math.floor((t.getTime()-t.getTimezoneOffset()*60000)/864e5); };
@@ -689,7 +698,7 @@ document.addEventListener("click",e=>{
   else if(t.id==="play") play(); else if(t.id==="quiz") quiz(); else if(t.id==="blind") toggleBlind(t);
   else if(t.id==="r1") rate(1); else if(t.id==="r2") rate(2); else if(t.id==="r3") rate(3);
   else if(t.id==="again") build();
-  else if(t.id==="reset"){ if(!confirm("Al je voortgang en je lijst met moeilijke kaarten wissen?")) return; box={}; store.set("hz-box",box); hard.clear(); saveHard(); TH={}; store.set("hz-thist",TH); due={}; store.set("hz-due",due); chips(); refresh();}
+  else if(t.id==="reset"){ if(!confirm("Al je voortgang en je lijst met moeilijke kaarten wissen?")) return; box={}; store.set("hz-box",box); hard.clear(); saveHard(); TH={}; store.set("hz-thist",TH); due={}; store.set("hz-due",due); zhard.clear(); saveZhard(); chips(); refresh();}
 });
 $("q").addEventListener("input", list);
 $("q").addEventListener("keydown", e=>{ if(e.key==="Escape"){ e.target.value=""; list(); } });
@@ -776,7 +785,7 @@ function results(){
   const tm = ex.kind==="test" ? ` in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}` : "";
   const msg = p>=90 ? "Klaar voor de toets!" : p>=70 ? "Goed bezig. Herhaal je fouten nog eens." : "Oefen nog wat met de kaarten en probeer opnieuw.";
   EXV.innerHTML = (toHard ? "" : gnav()) + `<div class="exbox res"><h2>${ex.ok} / ${n}</h2><p><b>${p}% juist${tm}.</b> ${msg}</p>`
-    + (w.length ? `<h3>Fouten (${w.length})</h3><ul class="wl">${w.map(x=>`<li><span class="hz">${esc(x.d.hz)}</span><b>${pinC(x.d.py)}</b><span>${esc(x.d.nl)}</span><small>jij: ${esc(x.got)}</small></li>`).join("")}</ul>${toHard?`<p class="hint">Je fouten staan nu ook bij <b>Moeilijk</b>.</p>`:""}` : "<p>Geen enkele fout. Knap!</p>")
+    + (w.length ? `<h3>Fouten (${w.length})</h3><ul class="wl">${w.map(x=>`<li><span class="hz">${esc(x.d.hz)}</span><b>${pinC(x.d.py)}</b><span>${esc(x.d.nl)}</span><small>jij: ${esc(x.got)}</small></li>`).join("")}</ul>${toHard?`<p class="hint">Je fouten staan nu ook bij <b>Moeilijk</b>.</p>`:`<p class="hint">Deze zinnen komen terug bij <b>Moeilijke zinnen</b>, en bij Zinnen staat er een rode streep naast.</p>`}` : "<p>Geen enkele fout. Knap!</p>")
     + `<div class="exnav"><button class="go" type="button" id="exstart">Nog een keer</button>${w.length&&toHard?`<button class="chip" type="button" id="exhard">Fouten oefenen als kaarten</button>`:""}</div></div>`;
   ex = null; chips();
 }
@@ -796,6 +805,7 @@ function exClick(t){
   if(t.dataset.rpself!=null){ rpSelf(t.dataset.rpself==="1"); return true; }
   if(t.dataset.gview){ st.gview = t.dataset.gview; savePref(); stopEx(); $("selbar").hidden = !usesSel(); startView(); return true; }
   if(t.dataset.gpair){ st.gpair = t.dataset.gpair; savePref(); memIntro(); return true; }
+  if(t.dataset.pz){ st.pz = t.dataset.pz; savePref(); puzIntro(); return true; }
   if(t.dataset.ppy){ st.ppy = t.dataset.ppy==="1"; savePref(); if(ex && ex.kind==="puz") puzRender(); else puzIntro(); return true; }
   if(t.dataset.mc!=null){ memFlip(+t.dataset.mc); return true; }
   if(t.dataset.tok!=null){ puzPlace(+t.dataset.tok); return true; }
@@ -1111,10 +1121,11 @@ const ZINL = ZIN.flatMap(g=>g.items);
 function zinView(){
   if(st.zview==="role"){ rpIntro(); return; }
   EXV.innerHTML = znav() + `<div class="exhead"><span class="bar"><span class="lbl">Toon</span><button class="chip" type="button" data-zt="zpy" aria-pressed="${st.zpy}">Pinyin</button><button class="chip" type="button" data-zt="znl" aria-pressed="${st.znl}">Vertaling</button></span></div>`
-    + `<p class="hint">Korte dialogen met woorden uit je lijst. Ze zijn zelf samengesteld, niet uit de cursus. Verberg pinyin en vertaling om jezelf te testen, en speel A of B hardop mee.${canRec?" Met de microfoonknop neem je jezelf op; daarna hoor je het voorbeeld en jezelf na elkaar.":""} <i>Klinkt als</i>: zo verandert de toon als je de zin uitspreekt.</p>`
+    + `<p class="hint">Korte dialogen met woorden uit je lijst. Ze zijn zelf samengesteld, niet uit de cursus. Verberg pinyin en vertaling om jezelf te testen, en speel A of B hardop mee.${canRec?" Met de microfoonknop neem je jezelf op; daarna hoor je het voorbeeld en jezelf na elkaar.":""} <i>Klinkt als</i>: zo verandert de toon als je de zin uitspreekt.${zhard.size?` Een <span class="zhk">rode streep</span>: die zin lukte nog niet in de Zinpuzzel of het Rollenspel (${zhard.size}).`:""}</p>`
     + `<div class="zins${st.zpy?"":" nopy"}${st.znl?"":" nonl"}">${ZIN.map((g,i)=>`<div class="dlg"><h3>${esc(g.t)}<button class="mini" type="button" data-dlg="${i}">${SPK}Hele dialoog</button></h3>`
     + g.items.map(x=>{ const r = ref(x), s = sandhi(x.py, x.hz);
-      return `<div class="zl" id="zl-${x.sid}"><span class="who${x.who==="B"?" b":""}">${x.who}</span><div><div class="zh hz">${esc(x.hz)}</div><div class="zpy">${pinC(x.py)}</div>${s&&s.spoken?`<div class="zpy zsp" title="${esc(s.notes.join(" "))}">klinkt als ${pinC(s.spoken)}</div>`:""}<div class="znl">${esc(x.nl)}</div></div><div class="zb"><button class="say" type="button" data-say="1" data-ref="${r}" aria-label="Zin afspelen">${SPK}</button>${recBtns(r, true)}</div></div>`; }).join("")
+      const hd = zhard.has(x.sid);
+      return `<div class="zl${hd?" hard":""}" id="zl-${x.sid}"${hd?` title="Nog oefenen: lukte niet in één keer"`:""}><span class="who${x.who==="B"?" b":""}">${x.who}</span><div><div class="zh hz">${esc(x.hz)}</div><div class="zpy">${pinC(x.py)}</div>${s&&s.spoken?`<div class="zpy zsp" title="${esc(s.notes.join(" "))}">klinkt als ${pinC(s.spoken)}</div>`:""}<div class="znl">${esc(x.nl)}</div></div><div class="zb"><button class="say" type="button" data-say="1" data-ref="${r}" aria-label="Zin afspelen">${SPK}</button>${recBtns(r, true)}</div></div>`; }).join("")
     + `<div class="saymsg" aria-live="polite"></div></div>`).join("")}</div>`;
 }
 function playDlg(i){
@@ -1188,11 +1199,11 @@ function rpIntro(){
   const chip = (attr, v, on, label) => `<button class="chip" type="button" data-${attr}="${v}" aria-pressed="${on}">${label}</button>`;
   EXV.innerHTML = znav() + `<div class="exbox"><h2>Rollenspel</h2><p>De app speelt de ene persoon, jij de andere. Is het jouw beurt, tik dan op <b>Spreek</b> en zeg je zin in het Chinees. `
     + (SR ? "De app luistert mee en kijkt of je de juiste woorden zegt." : "Je browser kan geen Chinees herkennen (dat lukt wel in Chrome, Edge en Safari). Je zegt je zin hardop en kijkt daarna zelf of het goed was.") + `</p>`
-    + `<div class="bar"><span class="lbl">Dialoog</span>${ZIN.map((g,i)=>chip("rpd", i, i===d, esc(g.t))).join("")}</div>`
+    + `<div class="bar"><span class="lbl">Dialoog</span>${ZIN.map((g,i)=>{ const nh = g.items.filter(x=>zhard.has(x.sid)).length; return chip("rpd", i, i===d, esc(g.t) + (nh ? ` <span class="zcnt" title="${nh} ${nh===1?"zin":"zinnen"} nog oefenen">${nh}</span>` : "")); }).join("")}</div>`
     + `<div class="bar"><span class="lbl">Jij bent</span>${chip("rpr","A",role==="A","A")}${chip("rpr","B",role==="B","B")}</div>`
     + `<div class="bar"><span class="lbl">Je ziet</span>${chip("rpl","text",lvl==="text","De Chinese zin")}${chip("rpl","nl",lvl==="nl","Alleen Nederlands")}</div>`
     + `<button class="go" type="button" id="exstart">Start</button>`
-    + `<p class="hint">Begin met <i>De Chinese zin</i>. Lukt dat, kies dan <i>Alleen Nederlands</i>: dan vertaal je zelf.${SR ? " Je zin moet helemaal kloppen: geen woorden te weinig of te veel (alleen in een lange zin mag 1 klein foutje). Tekens met dezelfde klank (他 en 她, 再 en 在) tellen als goed. Je tonen kan de herkenning niet goed horen; daarvoor is <i>Opnemen</i> beter. Je stem wordt door je browser naar Google (Chrome) of Apple (Safari) gestuurd om ze te herkennen." : ""}</p></div>`;
+    + `<p class="hint">${zhard.size ? "Het rode getal bij een dialoog: zoveel zinnen lukten nog niet in één keer. " : ""}Begin met <i>De Chinese zin</i>. Lukt dat, kies dan <i>Alleen Nederlands</i>: dan vertaal je zelf.${SR ? " Je zin moet helemaal kloppen: geen woorden te weinig of te veel (alleen in een lange zin mag 1 klein foutje). Tekens met dezelfde klank (他 en 她, 再 en 在) tellen als goed. Je tonen kan de herkenning niet goed horen; daarvoor is <i>Opnemen</i> beter. Je stem wordt door je browser naar Google (Chrome) of Apple (Safari) gestuurd om ze te herkennen." : ""}</p></div>`;
 }
 function rpStart(){
   const g = ZIN[Math.min(Math.max(st.rpd|0, 0), ZIN.length-1)], role = st.rpr==="A" ? "A" : "B";
@@ -1267,11 +1278,12 @@ function rpNext(ok){
   if(!ex || ex.kind!=="rp") return;
   const x = ex.items[ex.i]; if(!x || x.who!==ex.role) return;
   clearTimeout(ex.auto); srStop(); recReset();
+  if(!ok) zMark(x, false);
   ex.shown.push({x, me:true, ok}); ex.i++; rpStep();
 }
 function rpSelf(ok){
   if(!ex || ex.kind!=="rp" || ex.state!=="self") return;
-  if(ok){ if(!ex.tries) ex.ok++; practiced(); }
+  if(ok){ if(!ex.tries){ ex.ok++; zMark(ex.items[ex.i], true); } practiced(); }
   rpNext(ok);
 }
 const RP_ERR = {"no-speech":"Ik hoorde niets. Tik op Spreek en praat iets luider.", "aborted":"",
@@ -1315,14 +1327,14 @@ function rpJudge(alts){
   for(const a of alts){ const s = rpScore(want, rpNorm(a)); if(!best || rank(s)>rank(best)){ best = s; heard = a; } }
   ex.tries++; ex.heard = heard; ex.res = best;
   if(best.pass){
-    if(ex.tries===1) ex.ok++;
+    if(ex.tries===1){ ex.ok++; zMark(x, true); }
     practiced(); ex.state = "good"; rpRender();
     const e0 = ex; ex.auto = setTimeout(()=>{ if(ex===e0 && ex.state==="good") rpNext(true); }, 1600);
-  } else { ex.state = "retry"; rpRender(); }
+  } else { zMark(x, false); ex.state = "retry"; rpRender(); }
 }
 function rpDone(){
   const other = ex.role==="A" ? "B" : "A";
-  EXV.innerHTML = znav() + `<div class="exbox res"><h2>${ex.ok} / ${ex.mine}</h2><p><b>${esc(ex.g.t)}</b>: ${ex.ok} van je ${ex.mine} zinnen in één keer goed. ${ex.ok===ex.mine ? "Knap! Probeer nu de andere rol, of kies <i>Alleen Nederlands</i>." : "Speel de dialoog nog eens, of oefen de zinnen eerst bij Lezen."}</p>`
+  EXV.innerHTML = znav() + `<div class="exbox res"><h2>${ex.ok} / ${ex.mine}</h2><p><b>${esc(ex.g.t)}</b>: ${ex.ok} van je ${ex.mine} zinnen in één keer goed. ${ex.ok===ex.mine ? "Knap! Probeer nu de andere rol, of kies <i>Alleen Nederlands</i>." : "De zinnen die niet in één keer lukten, krijgen een rode streep bij Lezen en komen terug bij <i>Moeilijke zinnen</i> in de Zinpuzzel. Speel de dialoog later nog eens."}</p>`
     + `<div class="zins" style="width:100%"><div class="dlg">${ex.shown.map(rpBubble).join("")}</div></div><div class="saymsg" aria-live="polite"></div>`
     + `<div class="exnav"><button class="go" type="button" id="exstart">Nog eens</button><button class="chip" type="button" data-rpswap="1">Speel ${other}</button><button class="chip" type="button" data-zview="role">Andere dialoog</button></div></div>`;
   ex = null;
@@ -1549,14 +1561,16 @@ function zinTokens(x){
 }
 let PZ = null;
 const puzLines = () => PZ || (PZ = ZINL.map(d=>({d, t:zinTokens(d)})).filter(p=>p.t && p.t.toks.length>=3));
+const puzHard = () => puzLines().filter(p=>zhard.has(p.d.sid));
 function puzIntro(){
-  const n = puzLines().length;
-  const extra = `<div class="bar"><span class="lbl">Pinyin bij de woorden</span>${[["1","Tonen"],["0","Verbergen"]].map(([k,l])=>`<button class="chip" type="button" data-ppy="${k}" aria-pressed="${(st.ppy!==false)===(k==="1")}">${l}</button>`).join("")}</div>`;
-  intro("Zinpuzzel", `Je ziet wat een zin betekent en zet de woorden in de juiste volgorde. De zinnen komen uit <b>Zinnen</b>. ${PUZ_N} zinnen per ronde. Lukt het niet? Tik op <i>Luister</i>.`, n, extra, `${n} zinnen om uit te kiezen.`);
+  const nh = puzHard().length, hardOn = st.pz==="hard" && nh>0, n = hardOn ? nh : puzLines().length;
+  const extra = `<div class="bar"><span class="lbl">Zinnen</span><button class="chip" type="button" data-pz="all" aria-pressed="${!hardOn}">Alle zinnen</button>${nh?`<button class="chip hardc" type="button" data-pz="hard" aria-pressed="${hardOn}" title="Zinnen die niet in één keer lukten">Moeilijke zinnen ${nh}</button>`:""}</div>`
+    + `<div class="bar"><span class="lbl">Pinyin bij de woorden</span>${[["1","Tonen"],["0","Verbergen"]].map(([k,l])=>`<button class="chip" type="button" data-ppy="${k}" aria-pressed="${(st.ppy!==false)===(k==="1")}">${l}</button>`).join("")}</div>`;
+  intro("Zinpuzzel", `Je ziet wat een zin betekent en zet de woorden in de juiste volgorde. De zinnen komen uit <b>Zinnen</b>. ${PUZ_N} zinnen per ronde. Lukt het niet? Tik op <i>Luister</i>. Zinnen die niet in één keer lukken (hier of in het Rollenspel), komen terug bij <b>Moeilijke zinnen</b>.`, n, extra, hardOn ? `${n} moeilijke ${n===1?"zin":"zinnen"}. Lukt een zin in één keer, dan gaat hij van de lijst.` : `${n} zinnen om uit te kiezen.`);
   EXV.insertAdjacentHTML("afterbegin", gnav());
 }
 function puzStart(){
-  const p = puzLines(); if(!p.length) return;
+  const h = puzHard(), p = st.pz==="hard" && h.length ? h : puzLines(); if(!p.length) return;
   ex = {kind:"puz", items: shuffle(p.slice()).slice(0,PUZ_N).map(x=>({d:x.d, t:x.t})), i:0, ok:0, wrong:[], t0:Date.now()};
   puzQ();
 }
@@ -1601,7 +1615,7 @@ function puzDone(shown){
   const q = ex.items[ex.i], first = !shown && !q.tries;
   ex.answered = true; q.bad = null; q.placed = q.t.toks.map((_,j)=>j);
   if(first) ex.ok++; else ex.wrong.push({d:q.d, got: q.first || "oplossing bekeken"});
-  practiced();
+  zMark(q.d, first); practiced();
   q.fb = `<span class="${first?"yes":"nope"}">${first ? "Juist!" : shown ? "Dit is de oplossing." : "Juist, maar niet in één keer."}</span><span>${pinC(q.d.py)}</span>`;
   puzRender(); say(1, null, q.d);
   $("exnext")?.focus({preventScroll:true});
@@ -1637,7 +1651,7 @@ function sheetView(){
 }
 
 // ---- Back-up van de voortgang (alles staat in localStorage) ----
-const BK_KEYS = ["hz-box","hz-hard","hz-pref","hz-tbest","hz-thist","hz-due","hz-days","hz-gbest"];
+const BK_KEYS = ["hz-box","hz-hard","hz-pref","hz-tbest","hz-thist","hz-due","hz-days","hz-gbest","hz-zhard"];
 async function backupOut(){
   const m = $("bkmsg"), data = {app:"hanzi-flashcards", v:1, saved:new Date().toISOString(), data:{}};
   for(const k of BK_KEYS){ const v = store.get(k, null); if(v!==null) data.data[k] = v; }
@@ -1665,7 +1679,7 @@ $("bkfile").addEventListener("change", async e=>{
   if(!confirm(`Back-up van ${String(j.saved||"").slice(0,10)} terugzetten (${n} gekende kaarten)? Je huidige voortgang op dit toestel wordt vervangen.`)) return;
   for(const k of BK_KEYS){ if(k in j.data) store.set(k, j.data[k]); else try{ localStorage.removeItem(k); }catch(err){} }
   box = store.get("hz-box",{}); hard = new Set(store.get("hz-hard",[])); TH = store.get("hz-thist",{});
-  due = store.get("hz-due",{}); days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0});
+  due = store.get("hz-due",{}); days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0}); zhard = new Set(store.get("hz-zhard",[]));
   st = Object.assign({}, ST_DEF, store.get("hz-pref",{})); gbest = store.get("hz-gbest",{});
   applyTheme(); showStreak();
   if(!DK[st.deck]) st.deck = "c"; D = DK[st.deck];
@@ -1707,6 +1721,7 @@ async function saveOffline(){
   }catch(e){ m.textContent = "Bewaren lukte niet. Is er genoeg opslagruimte?"; }
   b.disabled = false;
 }
+{ const v = $("ver"); if(!/^\d/.test(v.textContent)) v.textContent = "lokaal (nog niet gepubliceerd)"; }
 applyTheme(); showStreak();
 chips(); show();
 fetch("strokes.json").then(r=>r.ok?r.json():{}).then(j=>{ S=j||{}; if(cur && st.view==="cards"){ render(); } if(st.view==="print") sheetView(); }).catch(()=>{});
