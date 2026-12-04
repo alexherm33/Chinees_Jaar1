@@ -1,6 +1,6 @@
 # Hanzi flashcards
 
-48 tekens en 215 woorden Chinees, met trekvolgorde en uitspraak.
+48 tekens en 338 woorden Chinees, met trekvolgorde en uitspraak.
 
 Bovenaan staan 5 tabbladen: **Vandaag**, **Oefenen**, **Zinnen**, **Spelen** en **Opzoeken**.
 Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen of Oefenblad.

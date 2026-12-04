@@ -7239,5 +7239,497 @@
 "file": "py-zuo4.mp3",
 "text": "作",
 "slow": false
+},
+{
+"file": "w216.mp3",
+"text": "老鼠"
+},
+{
+"file": "w217.mp3",
+"text": "牛"
+},
+{
+"file": "w218.mp3",
+"text": "虎"
+},
+{
+"file": "w219.mp3",
+"text": "兔"
+},
+{
+"file": "w220.mp3",
+"text": "兔子"
+},
+{
+"file": "w221.mp3",
+"text": "龙"
+},
+{
+"file": "w222.mp3",
+"text": "蛇"
+},
+{
+"file": "w223.mp3",
+"text": "马"
+},
+{
+"file": "w224.mp3",
+"text": "羊"
+},
+{
+"file": "w225.mp3",
+"text": "猴"
+},
+{
+"file": "w226.mp3",
+"text": "鸡"
+},
+{
+"file": "w227.mp3",
+"text": "狗"
+},
+{
+"file": "w228.mp3",
+"text": "猪"
+},
+{
+"file": "w229.mp3",
+"text": "鸭"
+},
+{
+"file": "w230.mp3",
+"text": "鸟"
+},
+{
+"file": "w231.mp3",
+"text": "你属什么？"
+},
+{
+"file": "w232.mp3",
+"text": "我属"
+},
+{
+"file": "w233.mp3",
+"text": "胖"
+},
+{
+"file": "w234.mp3",
+"text": "长"
+},
+{
+"file": "w235.mp3",
+"text": "可爱"
+},
+{
+"file": "w236.mp3",
+"text": "漂亮"
+},
+{
+"file": "w237.mp3",
+"text": "二十"
+},
+{
+"file": "w238.mp3",
+"text": "一百"
+},
+{
+"file": "w239.mp3",
+"text": "两"
+},
+{
+"file": "w240.mp3",
+"text": "个"
+},
+{
+"file": "w241.mp3",
+"text": "杯"
+},
+{
+"file": "w242.mp3",
+"text": "瓶"
+},
+{
+"file": "w243.mp3",
+"text": "本"
+},
+{
+"file": "w244.mp3",
+"text": "张"
+},
+{
+"file": "w245.mp3",
+"text": "条"
+},
+{
+"file": "w246.mp3",
+"text": "把"
+},
+{
+"file": "w247.mp3",
+"text": "支"
+},
+{
+"file": "w248.mp3",
+"text": "只"
+},
+{
+"file": "w249.mp3",
+"text": "天"
+},
+{
+"file": "w250.mp3",
+"text": "星期日"
+},
+{
+"file": "w251.mp3",
+"text": "年"
+},
+{
+"file": "w252.mp3",
+"text": "月"
+},
+{
+"file": "w253.mp3",
+"text": "号"
+},
+{
+"file": "w254.mp3",
+"text": "生日"
+},
+{
+"file": "w255.mp3",
+"text": "今年"
+},
+{
+"file": "w256.mp3",
+"text": "哪年？"
+},
+{
+"file": "w257.mp3",
+"text": "一个星期"
+},
+{
+"file": "w258.mp3",
+"text": "一个月"
+},
+{
+"file": "w259.mp3",
+"text": "岁"
+},
+{
+"file": "w260.mp3",
+"text": "你多大？"
+},
+{
+"file": "w261.mp3",
+"text": "你几岁？"
+},
+{
+"file": "w262.mp3",
+"text": "出生"
+},
+{
+"file": "w263.mp3",
+"text": "法语"
+},
+{
+"file": "w264.mp3",
+"text": "德语"
+},
+{
+"file": "w265.mp3",
+"text": "英语"
+},
+{
+"file": "w266.mp3",
+"text": "意大利语"
+},
+{
+"file": "w267.mp3",
+"text": "西班牙语"
+},
+{
+"file": "w268.mp3",
+"text": "韩语"
+},
+{
+"file": "w269.mp3",
+"text": "母语"
+},
+{
+"file": "w270.mp3",
+"text": "语言"
+},
+{
+"file": "w271.mp3",
+"text": "拼音"
+},
+{
+"file": "w272.mp3",
+"text": "汉字"
+},
+{
+"file": "w273.mp3",
+"text": "发音"
+},
+{
+"file": "w274.mp3",
+"text": "声调"
+},
+{
+"file": "w275.mp3",
+"text": "语法"
+},
+{
+"file": "w276.mp3",
+"text": "书"
+},
+{
+"file": "w277.mp3",
+"text": "读"
+},
+{
+"file": "w278.mp3",
+"text": "大学"
+},
+{
+"file": "w279.mp3",
+"text": "上课了！"
+},
+{
+"file": "w280.mp3",
+"text": "跟我读！"
+},
+{
+"file": "w281.mp3",
+"text": "看黑板！"
+},
+{
+"file": "w282.mp3",
+"text": "对不对？"
+},
+{
+"file": "w283.mp3",
+"text": "对了！"
+},
+{
+"file": "w284.mp3",
+"text": "不对！"
+},
+{
+"file": "w285.mp3",
+"text": "有问题吗？"
+},
+{
+"file": "w286.mp3",
+"text": "请再说一遍！"
+},
+{
+"file": "w287.mp3",
+"text": "我不懂"
+},
+{
+"file": "w288.mp3",
+"text": "什么意思？"
+},
+{
+"file": "w289.mp3",
+"text": "我们复习一下"
+},
+{
+"file": "w290.mp3",
+"text": "图书馆"
+},
+{
+"file": "w291.mp3",
+"text": "洗手间"
+},
+{
+"file": "w292.mp3",
+"text": "厕所"
+},
+{
+"file": "w293.mp3",
+"text": "宿舍楼"
+},
+{
+"file": "w294.mp3",
+"text": "教学楼"
+},
+{
+"file": "w295.mp3",
+"text": "餐厅"
+},
+{
+"file": "w296.mp3",
+"text": "哪里？"
+},
+{
+"file": "w297.mp3",
+"text": "进来"
+},
+{
+"file": "w298.mp3",
+"text": "请进！"
+},
+{
+"file": "w299.mp3",
+"text": "请坐！"
+},
+{
+"file": "w300.mp3",
+"text": "有"
+},
+{
+"file": "w301.mp3",
+"text": "没有"
+},
+{
+"file": "w302.mp3",
+"text": "会"
+},
+{
+"file": "w303.mp3",
+"text": "学"
+},
+{
+"file": "w304.mp3",
+"text": "懂"
+},
+{
+"file": "w305.mp3",
+"text": "想"
+},
+{
+"file": "w306.mp3",
+"text": "休息"
+},
+{
+"file": "w307.mp3",
+"text": "工作"
+},
+{
+"file": "w308.mp3",
+"text": "旅游"
+},
+{
+"file": "w309.mp3",
+"text": "跑步"
+},
+{
+"file": "w310.mp3",
+"text": "洗"
+},
+{
+"file": "w311.mp3",
+"text": "再"
+},
+{
+"file": "w312.mp3",
+"text": "一下"
+},
+{
+"file": "w313.mp3",
+"text": "欢迎！"
+},
+{
+"file": "w314.mp3",
+"text": "拜拜！"
+},
+{
+"file": "w315.mp3",
+"text": "我很高兴认识你！"
+},
+{
+"file": "w316.mp3",
+"text": "也很高兴认识你！"
+},
+{
+"file": "w317.mp3",
+"text": "菜"
+},
+{
+"file": "w318.mp3",
+"text": "中国菜"
+},
+{
+"file": "w319.mp3",
+"text": "服务员"
+},
+{
+"file": "w320.mp3",
+"text": "烤鸭"
+},
+{
+"file": "w321.mp3",
+"text": "北京烤鸭"
+},
+{
+"file": "w322.mp3",
+"text": "宫保鸡丁"
+},
+{
+"file": "w323.mp3",
+"text": "豆腐汤"
+},
+{
+"file": "w324.mp3",
+"text": "青菜"
+},
+{
+"file": "w325.mp3",
+"text": "清蒸鱼"
+},
+{
+"file": "w326.mp3",
+"text": "椒盐虾"
+},
+{
+"file": "w327.mp3",
+"text": "炒面"
+},
+{
+"file": "w328.mp3",
+"text": "绿茶"
+},
+{
+"file": "w329.mp3",
+"text": "爱人"
+},
+{
+"file": "w330.mp3",
+"text": "家庭"
+},
+{
+"file": "w331.mp3",
+"text": "手"
+},
+{
+"file": "w332.mp3",
+"text": "耳朵"
+},
+{
+"file": "w333.mp3",
+"text": "口"
+},
+{
+"file": "w334.mp3",
+"text": "心"
+},
+{
+"file": "w335.mp3",
+"text": "中秋节"
+},
+{
+"file": "w336.mp3",
+"text": "中秋节快乐！"
+},
+{
+"file": "w337.mp3",
+"text": "月饼"
+},
+{
+"file": "w338.mp3",
+"text": "国庆节"
 }
 ]
