@@ -32,11 +32,19 @@ Tabbladen bovenaan de pagina:
   rood getal bij de dialoog (Rollenspel). Lukt de zin later wel, dan verdwijnt de markering.
 - **Opzoeken**: kies de taal waarin je zoekt.
   - *Chinees*: zeg een woord of zinnetje (of typ/plak tekens) en je krijgt de tekens, de
-    pinyin en de betekenis (Engels), met een knop om het te horen.
+    pinyin en de betekenis (Engels), met een knop om het te horen. Je kunt ook pinyin typen,
+    met of zonder tonen (`mingzi`, `ming2 zi`, `míngzi`, `xi'an`; `v` of `ü`). Traditionele
+    tekens worden omgezet naar vereenvoudigde (漢字 → 汉字).
   - *Nederlands* of *Engels*: zeg of typ een woord en je krijgt de Chinese woorden met
     tekens en pinyin. Het Nederlands gaat via de Engelse betekenis (uit Wiktionary), dus kijk
-    of die klopt met wat je bedoelt. Woorden uit je lessen staan altijd bovenaan, met de
-    Nederlandse betekenis en een knop naar de kaart.
+    of die klopt met wat je bedoelt. Volgorde: woorden uit je lessen eerst (met de
+    Nederlandse betekenis en een knop naar de kaart), dan woorden waarvan de eerste Engelse
+    betekenis precies het zoekwoord is, dan kortere, gangbaardere woorden.
+  - Typ je in een andere taal of in de verkeerde modus (bv. `apple` bij Nederlands), dan zegt
+    de app dat en krijg je een knop naar de juiste modus.
+  - Vulgaire en slangbetekenissen zijn weggelaten: in CC-CEDICT alles met "(vulgar)" of
+    "(slang)" en betekenissen die alleen een Engels scheldwoord zijn; in Wiktionary de
+    betekenissen met de tags vulgar, slang, offensive of derogatory.
 
   Alles werkt zonder externe dienst: de woordenboeken staan als kleine bestanden in
   `site/dict` en de app haalt alleen op wat hij nodig heeft (± 50 kB per keer), en bewaart
@@ -48,8 +56,10 @@ Tabbladen bovenaan de pagina:
   Bijwerken (Windows PowerShell, in de hoofdmap):
   1. `cedict_1_0_ts_utf-8_mdbg.zip` van mdbg.net uitpakken, dan
      `powershell -File tools/make_dict.ps1 -Src cedict_ts.u8 -Out site/dict`
+     (maakt ook `t2s.json`, voor traditioneel → vereenvoudigd)
   2. `dict.txt` van jieba downloaden, `Unihan.zip` van unicode.org uitpakken, dan
-     `powershell -File tools/make_en.ps1 -Cedict cedict_ts.u8 -Unihan Unihan_Readings.txt -Words dict.txt -Out site/dict/en`
+     `powershell -File tools/make_en.ps1 -Cedict cedict_ts.u8 -Unihan Unihan_Readings.txt -Words dict.txt -Out site/dict/en -PyOut site/dict/py`
+     (Engelse index en pinyin-index)
   3. `kaikki.org-dictionary-Dutch.jsonl` van kaikki.org downloaden, dan
      `powershell -File tools/make_nl.ps1 -Src kaikki.org-dictionary-Dutch.jsonl -En site/dict/en -Out site/dict/nl`
      (duurt een paar minuten)
