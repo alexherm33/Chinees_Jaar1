@@ -1475,6 +1475,57 @@ const DICT_ERR = {"no-speech":"Ik hoorde niets. Tik nog eens en zeg het iets lui
 // iPhone (zeker als app op het beginscherm): elke keer een nieuwe herkenning maken, of starten terwijl de
 // vorige nog niet helemaal gestopt is, geeft de tweede keer niets. Daarom: één herkenning hergebruiken,
 // zacht stoppen (stop, geen abort) en pas opnieuw starten als de vorige echt klaar is.
+// iPhone/iPad (iOS 27, ook als app op het beginscherm): na de eerste keer hoort de spraakherkenning vaak niets
+// meer: geen resultaat, geen fout, geen einde (WebKit-fout 321436, ook in Chrome op iPhone). Wat volgens andere
+// ontwikkelaars werkt: de herkenning nooit afbreken (geen stop/abort: ze stopt zelf na een stilte), vóór elke
+// volgende keer een kort zinnetje laten uitspreken en daarna een nieuwe herkenning starten.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+let iosSR = null, iosN = 0;
+const IOS_CUE = {zh:"请说中文。", nl:"Zeg het maar.", en:"Go ahead, please."};
+function dictListenIOS(){
+  if(srObj && srObj.dict){ srObj.finish(); return; }   // nog eens tikken = klaar met praten
+  stopSound(); dlgTok++; srStop(); recReset(); clearTimeout(dDeb);
+  const L = dlang(), lsn = `Ik luister… zeg een ${{zh:"Chinees", nl:"Nederlands", en:"Engels"}[L]} woord.`;
+  const DEAF = "De iPhone hoorde niets (een fout in iOS). Tik nog eens. Lukt het dan nog niet: sluit de app helemaal af en open ze opnieuw, of typ het woord.";
+  let heard = "", err = "", done = false, wd = 0, tm = 0, r = null;
+  // h staat in srObj: srStop() (andere tab of taal) maakt deze keer los zonder de herkenning af te breken
+  const h = { dict:true, stop(){}, abort(){ done = true; clearTimeout(wd); clearTimeout(tm); },
+    finish(){ if(!live()) return; if(!r){ try{ speech.cancel(); }catch(e){} close(); dMsg(""); return; } end(); } };
+  const live = () => srObj===h && !done;
+  const close = () => { done = true; clearTimeout(wd); clearTimeout(tm); if(srObj===h) srObj = null; setDictBtn(false); };
+  const end = () => { if(!live()) return; close();
+    if(heard){ dMsg(""); st.dq = heard; savePref(); dictLookup(heard); return; }
+    dMsg(DICT_ERR[err] ? DICT_ERR[err] : err && err!=="aborted" ? "Spraakherkenning lukte niet. Typ of plak de tekens hieronder." : "Ik heb je niet verstaan. Probeer opnieuw."); };
+  const go = () => {
+    if(!live()) return;
+    try{ r = new SR(); }catch(e){ close(); dMsg("Spraakherkenning starten lukte niet."); return; }
+    const x = r; iosSR = x; x.ended = false;
+    x.lang = SRLANG[L]; x.interimResults = true; x.maxAlternatives = 1; x.continuous = false;
+    x.onresult = e => { if(!live() || r!==x) return;
+      heard = [...e.results].map(y=>y[0].transcript).join(""); const q = $("dq"); if(q) q.value = heard;
+      if(e.results.length && e.results[e.results.length-1].isFinal) end(); };
+    x.onerror = e => { if(r===x) err = e.error || "x"; };
+    x.onend = () => { x.ended = true; if(r===x) end(); };
+    try{ x.start(); iosN++; }catch(e){ x.ended = true; close(); dMsg("Spraakherkenning starten lukte niet. Probeer opnieuw."); return; }
+    dMsg(lsn);
+    // niets gehoord en geen einde: de herkenning is "doof"
+    wd = setTimeout(()=>{ if(!live()) return; if(heard) end(); else { close(); dMsg(DEAF); } }, 10000);
+  };
+  srObj = h; setDictBtn(true); dMsg("Even wachten…");
+  const cue = () => {
+    if(!live()) return;
+    if(!iosN || !speech){ go(); return; }   // de eerste keer werkt het zonder zinnetje
+    let fired = false;
+    const next = () => { if(fired) return; fired = true; clearTimeout(tm); tm = setTimeout(go, 400); };
+    try{ const u = new SpeechSynthesisUtterance(IOS_CUE[L]); u.lang = {zh:"zh-CN", nl:"nl-NL", en:"en-US"}[L];
+      if(L==="zh" && zhVoice) u.voice = zhVoice; u.onend = u.onerror = next; tm = setTimeout(next, 4000);
+      speech.cancel(); speech.speak(u); }catch(e){ next(); }
+  };
+  // de vorige herkenning eerst zelf laten eindigen (hoogstens 4 s)
+  const prev = iosSR, t1 = Date.now();
+  const wait = () => { if(!live()) return; if(!prev || prev.ended || Date.now()-t1 > 4000) cue(); else tm = setTimeout(wait, 100); };
+  wait();
+}
 let DSR = null, DSRbusy = false, DSRwait = null;
 function dictSR(){
   if(!DSR){ const x = DSR = new SR();
@@ -1484,6 +1535,7 @@ function dictSR(){
 }
 function dictListen(retry){
   if(!SR) return;
+  if(IOS){ dictListenIOS(); return; }
   if(srObj && srObj.dict){ srObj.finish(); return; }   // nog eens tikken = klaar met praten
   stopSound(); dlgTok++; srStop(); recReset(); clearTimeout(dDeb);
   let r; try{ r = dictSR(); }catch(e){ dMsg("Spraakherkenning starten lukte niet."); return; }
