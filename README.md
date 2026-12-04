@@ -1,8 +1,9 @@
 # Hanzi flashcards
 
-48 tekens en 338 woorden Chinees, met trekvolgorde en uitspraak.
+48 tekens en 360 woorden Chinees, met trekvolgorde en uitspraak.
 
-Bovenaan staan 5 tabbladen: **Vandaag**, **Oefenen**, **Zinnen**, **Spelen** en **Opzoeken**.
+Er zijn 5 tabbladen: **Vandaag**, **Oefenen**, **Zinnen**, **Spelen** en **Opzoeken**
+(op de computer bovenaan, op een gsm onderaan met icoontjes, zoals in een gewone app).
 Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen of Oefenblad.
 
 - **Vandaag**: één knop voor een gemengde oefening van 12 vragen: kaarten die je moet
@@ -46,6 +47,13 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen of Oefen
   Zinnen die in de Zinpuzzel of het Rollenspel niet in één keer lukken, krijgen bij
   Zinnen een rode streep en komen terug bij **Moeilijke zinnen** (Zinpuzzel) en als
   rood getal bij de dialoog (Rollenspel). Lukt de zin later wel, dan verdwijnt de markering.
+  **Wereld** is een wereldbol met de landen en steden uit je lessen. Draaien met je vinger of
+  de muis, zoomen door te knijpen of te scrollen (of met + en -). Tik op een land of stad voor
+  de tekens, de klank, de inwoner en de taal. Bij *Namen in* kies je of de namen op de bol
+  (en de antwoorden bij het oefenen) in tekens, in pinyin of allebei staan. Bij *Oefen 10 plaatsen* zoek je een plaats op de
+  bol of kies je welk land er gekleurd is. De bol gebruikt `site/geo.js` (d3-geo en
+  topojson-client, ISC) en `site/world.json` (world-atlas, Natural Earth, publiek domein); die
+  laadt de app pas als je het spel opent.
 - **Opzoeken**: kies de taal waarin je zoekt.
   - *Chinees*: zeg een woord of zinnetje (of typ/plak tekens) en je krijgt de tekens, de
     pinyin en de betekenis (Engels), met een knop om het te horen. Je kunt ook pinyin typen,
