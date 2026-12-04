@@ -1184,7 +1184,7 @@ const IOS_HELP = `<details class="hint" style="text-align:left;margin-top:.6em">
   + `<li>Ga naar Instellingen &gt; Algemeen &gt; Toetsenbord &gt; Toetsenborden.</li>`
   + `<li>Tik op Nieuw toetsenbord, kies Chinees (vereenvoudigd) en dan Pinyin - QWERTY.</li>`
   + `<li>Zet in Instellingen &gt; Algemeen &gt; Toetsenbord ook Dicteer aan (staat onderaan).</li></ol>`
-  + `<p>Daarna wissel je van toetsenbord met het wereldbolletje linksonder. Met het Chinese toetsenbord verstaat het microfoontje Chinees.</p></details>`;
+  + `<p>Daarna wissel je van toetsenbord met het wereldbolletje linksonder. Met het Chinese toetsenbord verstaat het microfoontje Chinees. De app kan dat toetsenbord niet zelf voor je aanzetten, dat laat Apple niet toe.</p><p>Geen zin om een toetsenbord toe te voegen? Typ dan gewoon de pinyin met je normale toetsenbord, bv. <i>nihao</i> of <i>mingzi</i>.</p></details>`;
 // testregel in Opzoeken (wat de spraakherkenning doet): 5 keer snel op de titel tikken = aan/uit
 let dtTap = [];
 document.addEventListener("click", e => { if(!e.target || e.target.id!=="dtitle") return;
@@ -1544,8 +1544,8 @@ function dictListenIOS(){
     srObj = null; done = true; setDictBtn(false);
     const q = $("dq"); if(q){ q.value = ""; q.focus(); }
     let seen = false; try{ seen = localStorage.getItem("hz-kbtip")==="1"; localStorage.setItem("hz-kbtip", "1"); }catch(e){}
-    dMsg(seen ? `Tik op het microfoontje van je toetsenbord en spreek${L==="zh" ? " (met het Chinese toetsenbord)" : ""}.`
-      : `Je iPhone laat de app maar één keer luisteren, daarna gaat het via je toetsenbord. Tik op het microfoontje van je toetsenbord en spreek${L==="zh" ? " (voor Chinees eerst het Chinese toetsenbord kiezen met het wereldbolletje, zie hieronder)" : ""}.`);
+    dMsg(seen ? `Tik op het microfoontje van je toetsenbord en spreek${L==="zh" ? " (met het Chinese toetsenbord), of typ de pinyin" : ""}.`
+      : `Je iPhone laat de app maar één keer luisteren, daarna gaat het via je toetsenbord. Tik op het microfoontje van je toetsenbord en spreek${L==="zh" ? " (voor Chinees eerst het Chinese toetsenbord kiezen met het wereldbolletje, zie hieronder). Of typ gewoon de pinyin, bv. nihao" : ""}.`);
     return;
   } else {
     const again = false;
