@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hanzi flashcards</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
@@ -31,8 +31,8 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 .hz{font-family:"Noto Serif SC","Songti SC","SimSun",serif}
 /* één kolom voor alles: titel, tabs en inhoud beginnen op dezelfde lijn */
-:root{--pad:clamp(16px,4vw,24px);--edge:max(var(--pad),calc((100% - 880px)/2 + var(--pad)))}
-.top{background:var(--red);color:#fff;padding:20px var(--edge) 18px}
+:root{--pad:max(clamp(16px,4vw,24px),env(safe-area-inset-left),env(safe-area-inset-right));--edge:max(var(--pad),calc((100% - 880px)/2 + var(--pad)))}
+.top{background:var(--red);color:#fff;padding:calc(20px + env(safe-area-inset-top)) var(--edge) 18px}
 .top h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:800;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 .top h1 .hz{font-weight:700}
 .top p{margin:6px 0 0;opacity:.9}
@@ -362,7 +362,7 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
 .card{min-height:0;align-items:start}
 .card:not(.flip) .back,.card.flip .front{position:absolute;inset:0;overflow:hidden}
 /* gsm: kleinere kop (de uitleg staat er al op elke tab), minder witruimte, zodat de oefening meteen in beeld is */
-.top{padding:10px 16px 10px}
+.top{padding:calc(10px + env(safe-area-inset-top)) var(--pad) 10px}
 .top h1{font-size:26px}
 .top p:not(.note){display:none}
 .top .note{margin:4px 0 0;font-size:11px}
@@ -379,14 +379,14 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
 .subnav.end{-webkit-mask-image:none;mask-image:none}
 /* gsm: rustiger. Kop op één regel, de 5 tabs onderaan zoals in een app, geen voetregel
    (Instellingen zit achter het tandwieltje), kleinere knoppen boven de kaart */
-.top{padding:8px 16px}
+.top{padding:calc(8px + env(safe-area-inset-top)) var(--pad) 8px}
 .top h1{font-size:22px}
 .top .note,.footwrap{display:none}
-.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0 0 env(safe-area-inset-bottom);border-bottom:0;border-top:1.5px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0 max(14px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));border-bottom:0;border-top:1.5px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.06)}
 .tabs button{min-height:58px;padding:7px 0 5px;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;letter-spacing:-.01em}
 .tabs button[aria-pressed=true]{color:var(--red);border:0}
 .tabs .ti{display:block;width:24px;height:24px;fill:currentColor}
-body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(62px + max(4px,env(safe-area-inset-bottom)))}
 body.kb .tabs{display:none} body.kb{padding-bottom:0}
 #selbar .lbl,#modes .lbl,.dlbar .lbl{display:none}
 .dlbar{justify-content:center}
