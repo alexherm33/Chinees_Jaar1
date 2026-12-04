@@ -7,7 +7,9 @@ Tabbladen bovenaan de pagina:
 - **Kaarten**: flashcards per les of thema. Kaarten die je op *Nog niet* zet of
   fout hebt in een oefening komen in de stapel **Moeilijk**. Met **Opnemen** neem je
   jezelf op en hoor je daarna het voorbeeld en jezelf na elkaar (de opname blijft op je
-  toestel). Verandert een toon als je het uitspreekt (你好 nǐ hǎo klinkt als ní hǎo,
+  toestel). Met **Controleer** zeg je het woord en luistert de spraakherkenning van je
+  browser mee: je ziet een groen vinkje als het juist is, of wat de app hoorde (tekens met
+  pinyin, de verkeerde in het rood). Tonen kan de herkenning niet goed controleren. Verandert een toon als je het uitspreekt (你好 nǐ hǎo klinkt als ní hǎo,
   不 en 一), dan staat dat onder **Toonverandering**.
 - **Toets**: 20 vragen, 15 seconden per vraag, met score en een lijst van je fouten.
 - **Luisteren**: je hoort een teken of woord en kiest het juiste uit 4.

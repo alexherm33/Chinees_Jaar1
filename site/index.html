@@ -263,7 +263,11 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
 .card.drawing .facts{display:none}
 @media(max-width:600px){.card{min-height:640px}.backgrid{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:12px}.facts dl{text-align:left}.keys{display:none}}
 /* jezelf opnemen */
-.say.rec.on{background:var(--red);color:#fff;animation:recp 1.2s ease-in-out infinite}
+.chkres{text-align:center;margin-top:4px}
+.chkres:empty{display:none}
+.chkok,.chkno{font-weight:800;font-size:16px}.chkok{color:#1d9b4a}.chkno{color:var(--red)}
+.chkmsg{color:var(--mut);font-size:13px;margin-top:4px}
+.say.rec.on,.say.chk.on{background:var(--red);color:#fff;animation:recp 1.2s ease-in-out infinite}
 @keyframes recp{50%{box-shadow:0 0 0 6px var(--redsoft)}}
 .zb{display:flex;flex-direction:column;gap:4px;align-items:center}
 .zb .say{padding:0 12px}
@@ -312,12 +316,13 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
 .rpc .hz{font-size:22px;color:var(--ink)}
 .rpc small{font-size:13px;font-weight:600}
 .rpc.bad{border-bottom:2px solid var(--red)}
+.rpc.same{border-bottom:2px dotted var(--mut)}
 .rpc.bad .hz,.rpc.bad small{color:var(--red)}
 .rph{color:#1d9b4a}.rpm{color:var(--red);text-decoration:underline wavy}
 .rpres{font-size:13px;font-weight:700}.rpres.yes{color:#1d9b4a}.rpres.nope{color:var(--red)}
 #rpgo svg{width:20px;height:20px;fill:currentColor;vertical-align:-4px;margin-right:6px}
 #rpgo.listen{animation:recp 1.2s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.card{transition:none}.say.rec.on,#rpgo.listen{animation:none}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.say.rec.on,.say.chk.on,#rpgo.listen{animation:none}}
 </style>
 </head>
 <body>
@@ -349,7 +354,7 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
       <button class="mid2" id="r2" type="button">Bijna<small>later nog eens</small></button>
       <button class="yes" id="r3" type="button">Ken ik<small>klaar voor nu</small></button>
     </div>
-    <p class="keys">Spatie = omdraaien · L = luisteren · R = jezelf opnemen · 1 / 2 / 3 = beoordelen</p>
+    <p class="keys">Spatie = omdraaien · L = luisteren · R = jezelf opnemen · C = controleren · 1 / 2 / 3 = beoordelen</p>
   </div>
   <div class="done" id="done">
     <h2>Ronde klaar <span class="hz">很好！</span></h2>
@@ -492,7 +497,7 @@ function relHtml(d){
   return r.length ? `<dt>Woorden</dt><dd class="rel">${r.map(w=>`<span><span class="hz">${esc(w.hz)}</span> ${esc(w.py)}</span>`).join("")}</dd>` : "";
 }
 function render(){
-  recReset();
+  recReset(); chkStop();
   $("card").classList.remove("drawing");
   const d=cur, w=isW(d), cs=cjk(d), one=cs.length<=1 && !w || (w && [...d.hz].length===1);
   if(ci>=cs.length) ci=0;
@@ -512,7 +517,7 @@ function render(){
   mkWriter();
 }
 const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
-const sayBtns = () => `<div class="sayrow"><button class="say" type="button" data-say="1" aria-label="Uitspraak afspelen">${SPK}Luister</button><button class="say slow" type="button" data-say="0.6" aria-label="Uitspraak langzaam afspelen">Langzaam</button>${recBtns()}</div><div class="saymsg" aria-live="polite"></div>`;
+const sayBtns = () => `<div class="sayrow"><button class="say" type="button" data-say="1" aria-label="Uitspraak afspelen">${SPK}Luister</button><button class="say slow" type="button" data-say="0.6" aria-label="Uitspraak langzaam afspelen">Langzaam</button>${recBtns()}${chkBtn()}</div><div class="saymsg" aria-live="polite"></div><div class="chkres" aria-live="polite"></div>`;
 const speech = window.speechSynthesis;
 let zhVoice = null;
 function pickVoice(){ try{ const vs=speech.getVoices(); zhVoice = vs.find(v=>/^zh[-_]CN/i.test(v.lang)) || vs.find(v=>/^zh/i.test(v.lang)&&!/HK|yue/i.test(v.lang)) || vs.find(v=>/^cmn/i.test(v.lang)) || null; }catch(e){} }
@@ -682,6 +687,7 @@ function list(){
 document.addEventListener("click",e=>{
   const t=e.target.closest("button"); if(!t) return;
   if(t.dataset.rec){ e.stopPropagation(); recToggle(t, t.dataset.ref ? REF.get(t.dataset.ref) : cur); return; }
+  if(t.dataset.chk){ e.stopPropagation(); chkListen(t, cur); return; }
   if(t.dataset.cmp){ e.stopPropagation(); compare(t.dataset.ref ? REF.get(t.dataset.ref) : cur, t); return; }
   if(t.dataset.say){ e.stopPropagation(); dlgTok++; say(+t.dataset.say, t, t.dataset.ref ? REF.get(t.dataset.ref) : cur); return; }
   if(t.dataset.view){ st.view=t.dataset.view; savePref(); show(); window.scrollTo({top:0}); return; }
@@ -711,6 +717,7 @@ document.addEventListener("keydown",e=>{
   if(e.key===" "||e.key==="Enter"){e.preventDefault(); flip();}
   else if((e.key==="l"||e.key==="L") && cur && flipped){ const b=document.querySelector("#back [data-say='1']"); if(b) say(1,b); }
   else if((e.key==="r"||e.key==="R") && cur && flipped){ const b=document.querySelector("#back [data-rec]"); if(b) b.click(); }
+  else if((e.key==="c"||e.key==="C") && cur && flipped && !e.ctrlKey && !e.metaKey){ const b=document.querySelector("#back [data-chk]"); if(b) b.click(); }
   else if(e.key==="1") rate(1); else if(e.key==="2") rate(2); else if(e.key==="3") rate(3);
 });
 // ================= oefenvormen =================
@@ -1257,13 +1264,62 @@ function rpPanel(){
     + `<div class="saymsg" aria-live="polite"></div></div>`;
 }
 // wat de herkenning hoorde, teken per teken met pinyin; rood = hoort niet in je zin (ander woord of te veel)
-function rpHeardHtml(x){
-  const r = ex.res, cs = [...x.hz].filter(isHan), ss = syls(x.py.split("/")[0]), ws = cs.length===ss.length ? ss : null;
-  if(!r.got.length) return `Ik hoorde: <span class="hz">${esc(ex.heard)}</span>`;
+const rpHeardHtml = x => heardHtml(x, ex.res, ex.heard);
+function heardHtml(x, r, heard){
+  const cs = [...x.hz].filter(isHan), ss = syls(x.py.split("/")[0]), ws = cs.length===ss.length ? ss : null;
+  if(!r.got.length) return `Ik hoorde: <span class="hz">${esc(heard)}</span>`;
   return `<span>Ik hoorde:</span><span class="rpchars">${r.got.map((c,j)=>{
-    const i = r.gm[j], ok = i>=0, py = ok && ws ? ws[i].toLowerCase() : pyOf(c);
-    return `<span class="rpc${ok?"":" bad"}"${ok?"":` title="Hoort niet in je zin"`}><span class="hz">${esc(c)}</span><small>${ok ? pinC(py) : esc(py)}</small></span>`;
+    // een ander teken met dezelfde klank (号 voor 好): telt als goed, maar met zijn eigen pinyin
+    const i = r.gm[j], ok = i>=0, same = ok && c!==cs[i], py = ok && ws && !same ? ws[i].toLowerCase() : pyOf(c);
+    const tip = !ok ? "Hoort niet in je zin" : same ? `Zelfde klank als ${cs[i]}` : "";
+    return `<span class="rpc${ok?"":" bad"}${same?" same":""}"${tip?` title="${esc(tip)}"`:""}><span class="hz">${esc(c)}</span><small>${ok ? pinC(py) : esc(py)}</small></span>`;
   }).join("")}</span>`;
+}
+// ---- Kaarten: Controleer luistert hoe je het woord zegt (spraakherkenning van de browser) ----
+const chkBtn = () => SR ? `<button class="say slow chk" type="button" data-chk="1" aria-pressed="false" aria-label="Zeg het hardop: de app luistert of het juist is">${MIC}Controleer</button>` : "";
+const CHK_ERR = {"no-speech":"Ik hoorde niets. Tik op Controleer en zeg het iets luider.", "aborted":"",
+  "not-allowed":"Geen toegang tot de microfoon. Sta de microfoon toe voor deze site (slotje of instellingen van je browser).",
+  "service-not-allowed":"Spraakherkenning is niet beschikbaar in deze browser.",
+  "audio-capture":"Geen microfoon gevonden.", "network":"Controleren heeft internet nodig.",
+  "language-not-supported":"Je browser herkent geen Chinees."};
+function setChkBtn(b, on){ if(!b) return; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); b.innerHTML = (on ? STOPI : MIC) + (on ? "Klaar" : "Controleer"); }
+function chkStop(){ if(srObj && srObj.chk){ const b = srObj.chk; srStop(); setChkBtn(b, false); } }
+function chkListen(btn, d){
+  if(!SR || !d) return;
+  if(srObj && srObj.chk===btn){ srObj.stop(); return; }   // nog eens tikken = klaar met praten
+  stopSound(); dlgTok++; srStop(); recReset();
+  const box = btn.closest(".facts")?.querySelector(".chkres"); if(!box) return;
+  let r; try{ r = new SR(); }catch(e){ box.innerHTML = `<div class="chkmsg">Spraakherkenning starten lukte niet.</div>`; return; }
+  srObj = r; r.chk = btn; r.lang = "zh-CN"; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+  let alts = null, heard = "", err = "";
+  r.onresult = e => {
+    const res = [...e.results]; heard = res.map(x=>x[0].transcript).join("");
+    if(res.length && res.every(x=>x.isFinal)) alts = res.length===1 ? [...res[0]].map(a=>a.transcript) : [heard];
+    box.innerHTML = `<div class="rpheard">Ik hoor: <span class="hz">${esc(heard)}</span></div>`;
+  };
+  r.onerror = e => { err = e.error || "x"; };
+  r.onend = () => {
+    if(srObj!==r) return; srObj = null; setChkBtn(btn, false);
+    if(cur!==d || !box.isConnected) return;
+    if(!(alts && alts.length) && heard) alts = [heard];   // Safari: resultaat soms nooit definitief
+    if(alts && alts.length){ chkJudge(d, alts, box); return; }
+    const m = err in CHK_ERR ? CHK_ERR[err] : "Ik heb je niet verstaan. Probeer opnieuw.";
+    box.innerHTML = m ? `<div class="chkmsg">${m}</div>` : "";
+  };
+  try{ r.start(); }catch(e){ srObj = null; box.innerHTML = `<div class="chkmsg">Spraakherkenning starten lukte niet. Probeer opnieuw.</div>`; return; }
+  setChkBtn(btn, true); box.innerHTML = `<div class="chkmsg">Ik luister… zeg <span class="hz">${esc(d.hz)}</span>.</div>`;
+}
+function chkJudge(d, alts, box){
+  const want = rpNorm(d.hz); let best = null, heard = alts[0] || "";
+  const rank = s => (s.pass ? 1000 : 0) - s.errs;
+  for(const a of alts){ const s = rpScore(want, rpNorm(a)); if(!best || rank(s)>rank(best)){ best = s; heard = a; } }
+  const miss = want.filter((c,i)=>!best.hit[i]);
+  const same = best.got.some((c,j)=>best.gm[j]>=0 && c!==want[best.gm[j]]);
+  box.innerHTML = best.pass
+    ? `<div class="chkok">✓ Goed gezegd!</div><div class="rpheard">${heardHtml(d, best, heard)}</div><div class="chkmsg">${same ? "De app schreef een ander teken met dezelfde klank: dat telt als goed. " : ""}Je tonen kan de app niet goed controleren. Vergelijk die met Opnemen.</div>`
+    : `<div class="chkno">✗ Nog niet helemaal</div><div class="rpheard">${heardHtml(d, best, heard)}</div>`
+      + `<div class="chkmsg">${best.extra.length ? "Rood = dat hoort er niet bij. " : ""}${miss.length ? `Niet gehoord: <span class="hz">${esc(miss.join(""))}</span>. ` : ""}Luister nog eens en probeer opnieuw.</div>`;
+  if(best.pass) practiced();
 }
 function rpMsg(t){ const m = $("rppanel")?.querySelector(".saymsg"); if(m) m.textContent = t; }
 function rpGo(){
@@ -1369,7 +1425,7 @@ async function recToggle(btn, d){
   if(!d) return;
   if(recPend && recPend.btn===btn){ recReset(); const m = recMsg(btn); if(m) m.textContent = ""; return; }   // nog eens tikken tijdens het starten = annuleren
   if(RC && RC.btn===btn){ if(RC.mr.state==="recording") RC.mr.stop(); return; }
-  recReset(); dlgTok++; stopSound();
+  recReset(); chkStop(); dlgTok++; stopSound();
   const m = recMsg(btn), pend = recPend = {btn};
   setRecBtn(btn, "on"); if(m) m.textContent = "Microfoon starten…";
   let stream, mr;
