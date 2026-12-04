@@ -1508,10 +1508,16 @@ function dictListenIOS(){
     // de herkenning loopt nog: vanaf hier tellen
     S.pre = S.full; S.base = S.n; S.win = h; S.k++;
     D(`beurt ${S.k} (loopt al ${Math.round((Date.now()-S.t)/1000)} s)`); dMsg(lsn);
+  } else if(S){
+    // een tweede herkenning hoort op de iPhone niets: dan het dicteren van het toetsenbord gebruiken
+    // (het toetsenbord gaat alleen open als dit meteen bij de tik gebeurt)
+    D(S.ended ? `vorige stopte na ${Math.round((S.endT-S.t)/1000)} s${S.err ? " (" + S.err + ")" : ""}` : "andere taal");
+    srObj = null; done = true; setDictBtn(false);
+    const q = $("dq"); if(q){ q.value = ""; q.focus(); }
+    dMsg(`Op een iPhone lukt spraakherkenning in een app maar één keer (een fout in iOS). Tik nu op de microfoon 🎤 van je toetsenbord (rechtsonder) en spreek${L==="zh" ? "; voor Chinees kies je eerst het Chinese toetsenbord met 🌐" : ""}. Of sluit de app helemaal af en open ze opnieuw.`);
+    return;
   } else {
-    if(S && !S.ended){ D("andere taal: nieuwe herkenning"); try{ S.r.stop(); }catch(e){} S.ended = true; S.win = null; }
-    else if(S) D(`vorige stopte na ${Math.round((S.endT-S.t)/1000)} s${S.err ? " (" + S.err + ")" : ""}`);
-    const again = !!S;
+    const again = false;
     let r; try{ r = new SR(); }catch(e){ srObj = null; setDictBtn(false); dMsg("Spraakherkenning starten lukte niet."); return; }
     const s = S = iosSR = {r, lang, full:"", n:0, pre:"", base:0, win:h, ended:false, err:"", t:Date.now(), endT:0, k:1, again};
     r.lang = lang; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
@@ -2184,5 +2190,6 @@ chips(); show();
 fetch("strokes.json").then(r=>r.ok?r.json():{}).then(j=>{ S=j||{}; if(cur && st.view==="cards"){ render(); } if(st.view==="print") sheetView(); }).catch(()=>{});
 }
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "04dcaac7fdf74ea3a8ee0e7355e0d094"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
