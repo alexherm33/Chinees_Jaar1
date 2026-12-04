@@ -40,7 +40,9 @@ async def main():
         async with sem:
             if await one(text, rate, path):
                 made += 1
-    await asyncio.gather(*(job(it, sfx, r) for it in items for sfx, r in RATES.items()))
-    print(f"{made} nieuwe audiobestanden ({VOICE}), {len(items) * 2} in totaal")
+    # "slow": false = alleen normale snelheid (de klankentabel; de pagina vertraagt die zelf)
+    jobs = [(it, sfx, r) for it in items for sfx, r in RATES.items() if sfx == "" or it.get("slow", True)]
+    await asyncio.gather(*(job(*j) for j in jobs))
+    print(f"{made} nieuwe audiobestanden ({VOICE}), {len(jobs)} in totaal")
 
 asyncio.run(main())

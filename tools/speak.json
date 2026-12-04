@@ -1244,5 +1244,5135 @@
 {
 "file": "t4.mp3",
 "text": "骂"
+},
+{
+"file": "py-a1.mp3",
+"text": "阿",
+"slow": false
+},
+{
+"file": "py-ai1.mp3",
+"text": "哎",
+"slow": false
+},
+{
+"file": "py-ai2.mp3",
+"text": "癌",
+"slow": false
+},
+{
+"file": "py-ai3.mp3",
+"text": "矮",
+"slow": false
+},
+{
+"file": "py-ai4.mp3",
+"text": "爱",
+"slow": false
+},
+{
+"file": "py-an1.mp3",
+"text": "安",
+"slow": false
+},
+{
+"file": "py-an3.mp3",
+"text": "俺",
+"slow": false
+},
+{
+"file": "py-an4.mp3",
+"text": "按",
+"slow": false
+},
+{
+"file": "py-ang2.mp3",
+"text": "昂",
+"slow": false
+},
+{
+"file": "py-ao1.mp3",
+"text": "凹",
+"slow": false
+},
+{
+"file": "py-ao2.mp3",
+"text": "熬",
+"slow": false
+},
+{
+"file": "py-ao3.mp3",
+"text": "袄",
+"slow": false
+},
+{
+"file": "py-ao4.mp3",
+"text": "傲",
+"slow": false
+},
+{
+"file": "py-ba1.mp3",
+"text": "八",
+"slow": false
+},
+{
+"file": "py-ba2.mp3",
+"text": "拔",
+"slow": false
+},
+{
+"file": "py-ba3.mp3",
+"text": "把",
+"slow": false
+},
+{
+"file": "py-ba4.mp3",
+"text": "霸",
+"slow": false
+},
+{
+"file": "py-bai1.mp3",
+"text": "掰",
+"slow": false
+},
+{
+"file": "py-bai2.mp3",
+"text": "白",
+"slow": false
+},
+{
+"file": "py-bai3.mp3",
+"text": "百",
+"slow": false
+},
+{
+"file": "py-bai4.mp3",
+"text": "败",
+"slow": false
+},
+{
+"file": "py-ban1.mp3",
+"text": "般",
+"slow": false
+},
+{
+"file": "py-ban3.mp3",
+"text": "板",
+"slow": false
+},
+{
+"file": "py-ban4.mp3",
+"text": "办",
+"slow": false
+},
+{
+"file": "py-bang1.mp3",
+"text": "帮",
+"slow": false
+},
+{
+"file": "py-bang3.mp3",
+"text": "膀",
+"slow": false
+},
+{
+"file": "py-bang4.mp3",
+"text": "棒",
+"slow": false
+},
+{
+"file": "py-bao1.mp3",
+"text": "包",
+"slow": false
+},
+{
+"file": "py-bao2.mp3",
+"text": "雹",
+"slow": false
+},
+{
+"file": "py-bao3.mp3",
+"text": "保",
+"slow": false
+},
+{
+"file": "py-bao4.mp3",
+"text": "报",
+"slow": false
+},
+{
+"file": "py-bei1.mp3",
+"text": "悲",
+"slow": false
+},
+{
+"file": "py-bei3.mp3",
+"text": "北",
+"slow": false
+},
+{
+"file": "py-bei4.mp3",
+"text": "被",
+"slow": false
+},
+{
+"file": "py-ben1.mp3",
+"text": "奔",
+"slow": false
+},
+{
+"file": "py-ben3.mp3",
+"text": "本",
+"slow": false
+},
+{
+"file": "py-ben4.mp3",
+"text": "笨",
+"slow": false
+},
+{
+"file": "py-beng1.mp3",
+"text": "崩",
+"slow": false
+},
+{
+"file": "py-beng2.mp3",
+"text": "甭",
+"slow": false
+},
+{
+"file": "py-beng4.mp3",
+"text": "蹦",
+"slow": false
+},
+{
+"file": "py-bi1.mp3",
+"text": "逼",
+"slow": false
+},
+{
+"file": "py-bi2.mp3",
+"text": "鼻",
+"slow": false
+},
+{
+"file": "py-bi3.mp3",
+"text": "比",
+"slow": false
+},
+{
+"file": "py-bi4.mp3",
+"text": "必",
+"slow": false
+},
+{
+"file": "py-bian1.mp3",
+"text": "编",
+"slow": false
+},
+{
+"file": "py-bian3.mp3",
+"text": "扁",
+"slow": false
+},
+{
+"file": "py-bian4.mp3",
+"text": "变",
+"slow": false
+},
+{
+"file": "py-biao1.mp3",
+"text": "标",
+"slow": false
+},
+{
+"file": "py-biao3.mp3",
+"text": "表",
+"slow": false
+},
+{
+"file": "py-bie1.mp3",
+"text": "憋",
+"slow": false
+},
+{
+"file": "py-bie2.mp3",
+"text": "别",
+"slow": false
+},
+{
+"file": "py-bie3.mp3",
+"text": "瘪",
+"slow": false
+},
+{
+"file": "py-bin1.mp3",
+"text": "滨",
+"slow": false
+},
+{
+"file": "py-bing1.mp3",
+"text": "兵",
+"slow": false
+},
+{
+"file": "py-bing3.mp3",
+"text": "丙",
+"slow": false
+},
+{
+"file": "py-bing4.mp3",
+"text": "并",
+"slow": false
+},
+{
+"file": "py-bo1.mp3",
+"text": "玻",
+"slow": false
+},
+{
+"file": "py-bo2.mp3",
+"text": "博",
+"slow": false
+},
+{
+"file": "py-bo3.mp3",
+"text": "簸",
+"slow": false
+},
+{
+"file": "py-bu3.mp3",
+"text": "补",
+"slow": false
+},
+{
+"file": "py-bu4.mp3",
+"text": "不",
+"slow": false
+},
+{
+"file": "py-ca1.mp3",
+"text": "擦",
+"slow": false
+},
+{
+"file": "py-cai1.mp3",
+"text": "猜",
+"slow": false
+},
+{
+"file": "py-cai2.mp3",
+"text": "才",
+"slow": false
+},
+{
+"file": "py-cai3.mp3",
+"text": "采",
+"slow": false
+},
+{
+"file": "py-cai4.mp3",
+"text": "菜",
+"slow": false
+},
+{
+"file": "py-can1.mp3",
+"text": "参",
+"slow": false
+},
+{
+"file": "py-can2.mp3",
+"text": "残",
+"slow": false
+},
+{
+"file": "py-can3.mp3",
+"text": "惨",
+"slow": false
+},
+{
+"file": "py-can4.mp3",
+"text": "灿",
+"slow": false
+},
+{
+"file": "py-cang1.mp3",
+"text": "舱",
+"slow": false
+},
+{
+"file": "py-cang2.mp3",
+"text": "藏",
+"slow": false
+},
+{
+"file": "py-cao1.mp3",
+"text": "操",
+"slow": false
+},
+{
+"file": "py-cao2.mp3",
+"text": "槽",
+"slow": false
+},
+{
+"file": "py-cao3.mp3",
+"text": "草",
+"slow": false
+},
+{
+"file": "py-ce4.mp3",
+"text": "策",
+"slow": false
+},
+{
+"file": "py-ceng2.mp3",
+"text": "层",
+"slow": false
+},
+{
+"file": "py-ceng4.mp3",
+"text": "蹭",
+"slow": false
+},
+{
+"file": "py-cha1.mp3",
+"text": "插",
+"slow": false
+},
+{
+"file": "py-cha2.mp3",
+"text": "查",
+"slow": false
+},
+{
+"file": "py-cha4.mp3",
+"text": "诧",
+"slow": false
+},
+{
+"file": "py-chai1.mp3",
+"text": "拆",
+"slow": false
+},
+{
+"file": "py-chai2.mp3",
+"text": "柴",
+"slow": false
+},
+{
+"file": "py-chan1.mp3",
+"text": "搀",
+"slow": false
+},
+{
+"file": "py-chan2.mp3",
+"text": "蝉",
+"slow": false
+},
+{
+"file": "py-chan3.mp3",
+"text": "产",
+"slow": false
+},
+{
+"file": "py-chan4.mp3",
+"text": "颤",
+"slow": false
+},
+{
+"file": "py-chang2.mp3",
+"text": "常",
+"slow": false
+},
+{
+"file": "py-chang3.mp3",
+"text": "厂",
+"slow": false
+},
+{
+"file": "py-chang4.mp3",
+"text": "唱",
+"slow": false
+},
+{
+"file": "py-chao1.mp3",
+"text": "超",
+"slow": false
+},
+{
+"file": "py-chao2.mp3",
+"text": "潮",
+"slow": false
+},
+{
+"file": "py-chao3.mp3",
+"text": "吵",
+"slow": false
+},
+{
+"file": "py-che1.mp3",
+"text": "车",
+"slow": false
+},
+{
+"file": "py-che3.mp3",
+"text": "扯",
+"slow": false
+},
+{
+"file": "py-che4.mp3",
+"text": "彻",
+"slow": false
+},
+{
+"file": "py-chen2.mp3",
+"text": "沉",
+"slow": false
+},
+{
+"file": "py-chen4.mp3",
+"text": "趁",
+"slow": false
+},
+{
+"file": "py-cheng1.mp3",
+"text": "称",
+"slow": false
+},
+{
+"file": "py-cheng2.mp3",
+"text": "成",
+"slow": false
+},
+{
+"file": "py-cheng4.mp3",
+"text": "秤",
+"slow": false
+},
+{
+"file": "py-chi1.mp3",
+"text": "吃",
+"slow": false
+},
+{
+"file": "py-chi2.mp3",
+"text": "持",
+"slow": false
+},
+{
+"file": "py-chi3.mp3",
+"text": "尺",
+"slow": false
+},
+{
+"file": "py-chi4.mp3",
+"text": "翅",
+"slow": false
+},
+{
+"file": "py-chong1.mp3",
+"text": "冲",
+"slow": false
+},
+{
+"file": "py-chong2.mp3",
+"text": "虫",
+"slow": false
+},
+{
+"file": "py-chou1.mp3",
+"text": "抽",
+"slow": false
+},
+{
+"file": "py-chou2.mp3",
+"text": "仇",
+"slow": false
+},
+{
+"file": "py-chou3.mp3",
+"text": "瞅",
+"slow": false
+},
+{
+"file": "py-chou4.mp3",
+"text": "臭",
+"slow": false
+},
+{
+"file": "py-chu1.mp3",
+"text": "出",
+"slow": false
+},
+{
+"file": "py-chu2.mp3",
+"text": "除",
+"slow": false
+},
+{
+"file": "py-chu3.mp3",
+"text": "础",
+"slow": false
+},
+{
+"file": "py-chu4.mp3",
+"text": "触",
+"slow": false
+},
+{
+"file": "py-chuai1.mp3",
+"text": "揣",
+"slow": false
+},
+{
+"file": "py-chuan1.mp3",
+"text": "穿",
+"slow": false
+},
+{
+"file": "py-chuan2.mp3",
+"text": "船",
+"slow": false
+},
+{
+"file": "py-chuan3.mp3",
+"text": "喘",
+"slow": false
+},
+{
+"file": "py-chuan4.mp3",
+"text": "串",
+"slow": false
+},
+{
+"file": "py-chuang1.mp3",
+"text": "窗",
+"slow": false
+},
+{
+"file": "py-chuang2.mp3",
+"text": "床",
+"slow": false
+},
+{
+"file": "py-chuang3.mp3",
+"text": "闯",
+"slow": false
+},
+{
+"file": "py-chuang4.mp3",
+"text": "创",
+"slow": false
+},
+{
+"file": "py-chui1.mp3",
+"text": "吹",
+"slow": false
+},
+{
+"file": "py-chui2.mp3",
+"text": "垂",
+"slow": false
+},
+{
+"file": "py-chun1.mp3",
+"text": "春",
+"slow": false
+},
+{
+"file": "py-chun2.mp3",
+"text": "纯",
+"slow": false
+},
+{
+"file": "py-ci2.mp3",
+"text": "磁",
+"slow": false
+},
+{
+"file": "py-ci3.mp3",
+"text": "此",
+"slow": false
+},
+{
+"file": "py-ci4.mp3",
+"text": "次",
+"slow": false
+},
+{
+"file": "py-cong1.mp3",
+"text": "匆",
+"slow": false
+},
+{
+"file": "py-cong2.mp3",
+"text": "从",
+"slow": false
+},
+{
+"file": "py-cou4.mp3",
+"text": "凑",
+"slow": false
+},
+{
+"file": "py-cu1.mp3",
+"text": "粗",
+"slow": false
+},
+{
+"file": "py-cu4.mp3",
+"text": "促",
+"slow": false
+},
+{
+"file": "py-cuan4.mp3",
+"text": "窜",
+"slow": false
+},
+{
+"file": "py-cui1.mp3",
+"text": "摧",
+"slow": false
+},
+{
+"file": "py-cui4.mp3",
+"text": "脆",
+"slow": false
+},
+{
+"file": "py-cun1.mp3",
+"text": "村",
+"slow": false
+},
+{
+"file": "py-cun2.mp3",
+"text": "存",
+"slow": false
+},
+{
+"file": "py-cun4.mp3",
+"text": "寸",
+"slow": false
+},
+{
+"file": "py-cuo1.mp3",
+"text": "搓",
+"slow": false
+},
+{
+"file": "py-cuo4.mp3",
+"text": "错",
+"slow": false
+},
+{
+"file": "py-da1.mp3",
+"text": "搭",
+"slow": false
+},
+{
+"file": "py-da2.mp3",
+"text": "达",
+"slow": false
+},
+{
+"file": "py-da3.mp3",
+"text": "打",
+"slow": false
+},
+{
+"file": "py-da4.mp3",
+"text": "大",
+"slow": false
+},
+{
+"file": "py-dai1.mp3",
+"text": "呆",
+"slow": false
+},
+{
+"file": "py-dai4.mp3",
+"text": "代",
+"slow": false
+},
+{
+"file": "py-dan1.mp3",
+"text": "单",
+"slow": false
+},
+{
+"file": "py-dan3.mp3",
+"text": "胆",
+"slow": false
+},
+{
+"file": "py-dan4.mp3",
+"text": "但",
+"slow": false
+},
+{
+"file": "py-dang1.mp3",
+"text": "当",
+"slow": false
+},
+{
+"file": "py-dang3.mp3",
+"text": "党",
+"slow": false
+},
+{
+"file": "py-dang4.mp3",
+"text": "荡",
+"slow": false
+},
+{
+"file": "py-dao1.mp3",
+"text": "刀",
+"slow": false
+},
+{
+"file": "py-dao3.mp3",
+"text": "导",
+"slow": false
+},
+{
+"file": "py-dao4.mp3",
+"text": "到",
+"slow": false
+},
+{
+"file": "py-de2.mp3",
+"text": "德",
+"slow": false
+},
+{
+"file": "py-deng1.mp3",
+"text": "灯",
+"slow": false
+},
+{
+"file": "py-deng3.mp3",
+"text": "等",
+"slow": false
+},
+{
+"file": "py-deng4.mp3",
+"text": "凳",
+"slow": false
+},
+{
+"file": "py-di1.mp3",
+"text": "低",
+"slow": false
+},
+{
+"file": "py-di2.mp3",
+"text": "敌",
+"slow": false
+},
+{
+"file": "py-di3.mp3",
+"text": "底",
+"slow": false
+},
+{
+"file": "py-di4.mp3",
+"text": "第",
+"slow": false
+},
+{
+"file": "py-dian1.mp3",
+"text": "颠",
+"slow": false
+},
+{
+"file": "py-dian3.mp3",
+"text": "点",
+"slow": false
+},
+{
+"file": "py-dian4.mp3",
+"text": "电",
+"slow": false
+},
+{
+"file": "py-diao1.mp3",
+"text": "雕",
+"slow": false
+},
+{
+"file": "py-diao4.mp3",
+"text": "掉",
+"slow": false
+},
+{
+"file": "py-die1.mp3",
+"text": "爹",
+"slow": false
+},
+{
+"file": "py-die2.mp3",
+"text": "叠",
+"slow": false
+},
+{
+"file": "py-ding1.mp3",
+"text": "盯",
+"slow": false
+},
+{
+"file": "py-ding3.mp3",
+"text": "顶",
+"slow": false
+},
+{
+"file": "py-ding4.mp3",
+"text": "定",
+"slow": false
+},
+{
+"file": "py-diu1.mp3",
+"text": "丢",
+"slow": false
+},
+{
+"file": "py-dong1.mp3",
+"text": "东",
+"slow": false
+},
+{
+"file": "py-dong3.mp3",
+"text": "懂",
+"slow": false
+},
+{
+"file": "py-dong4.mp3",
+"text": "动",
+"slow": false
+},
+{
+"file": "py-dou1.mp3",
+"text": "兜",
+"slow": false
+},
+{
+"file": "py-dou3.mp3",
+"text": "抖",
+"slow": false
+},
+{
+"file": "py-dou4.mp3",
+"text": "斗",
+"slow": false
+},
+{
+"file": "py-du1.mp3",
+"text": "督",
+"slow": false
+},
+{
+"file": "py-du2.mp3",
+"text": "读",
+"slow": false
+},
+{
+"file": "py-du3.mp3",
+"text": "堵",
+"slow": false
+},
+{
+"file": "py-du4.mp3",
+"text": "渡",
+"slow": false
+},
+{
+"file": "py-duan1.mp3",
+"text": "端",
+"slow": false
+},
+{
+"file": "py-duan3.mp3",
+"text": "短",
+"slow": false
+},
+{
+"file": "py-duan4.mp3",
+"text": "断",
+"slow": false
+},
+{
+"file": "py-dui1.mp3",
+"text": "堆",
+"slow": false
+},
+{
+"file": "py-dui4.mp3",
+"text": "对",
+"slow": false
+},
+{
+"file": "py-dun1.mp3",
+"text": "吨",
+"slow": false
+},
+{
+"file": "py-dun4.mp3",
+"text": "盾",
+"slow": false
+},
+{
+"file": "py-duo1.mp3",
+"text": "多",
+"slow": false
+},
+{
+"file": "py-duo2.mp3",
+"text": "夺",
+"slow": false
+},
+{
+"file": "py-duo3.mp3",
+"text": "躲",
+"slow": false
+},
+{
+"file": "py-duo4.mp3",
+"text": "跺",
+"slow": false
+},
+{
+"file": "py-e2.mp3",
+"text": "额",
+"slow": false
+},
+{
+"file": "py-e4.mp3",
+"text": "饿",
+"slow": false
+},
+{
+"file": "py-er2.mp3",
+"text": "而",
+"slow": false
+},
+{
+"file": "py-er3.mp3",
+"text": "耳",
+"slow": false
+},
+{
+"file": "py-er4.mp3",
+"text": "二",
+"slow": false
+},
+{
+"file": "py-fa1.mp3",
+"text": "发",
+"slow": false
+},
+{
+"file": "py-fa2.mp3",
+"text": "乏",
+"slow": false
+},
+{
+"file": "py-fa3.mp3",
+"text": "法",
+"slow": false
+},
+{
+"file": "py-fan1.mp3",
+"text": "翻",
+"slow": false
+},
+{
+"file": "py-fan2.mp3",
+"text": "凡",
+"slow": false
+},
+{
+"file": "py-fan3.mp3",
+"text": "反",
+"slow": false
+},
+{
+"file": "py-fan4.mp3",
+"text": "饭",
+"slow": false
+},
+{
+"file": "py-fang1.mp3",
+"text": "方",
+"slow": false
+},
+{
+"file": "py-fang2.mp3",
+"text": "房",
+"slow": false
+},
+{
+"file": "py-fang3.mp3",
+"text": "仿",
+"slow": false
+},
+{
+"file": "py-fang4.mp3",
+"text": "放",
+"slow": false
+},
+{
+"file": "py-fei1.mp3",
+"text": "飞",
+"slow": false
+},
+{
+"file": "py-fei2.mp3",
+"text": "肥",
+"slow": false
+},
+{
+"file": "py-fei3.mp3",
+"text": "匪",
+"slow": false
+},
+{
+"file": "py-fei4.mp3",
+"text": "费",
+"slow": false
+},
+{
+"file": "py-fen1.mp3",
+"text": "纷",
+"slow": false
+},
+{
+"file": "py-fen2.mp3",
+"text": "坟",
+"slow": false
+},
+{
+"file": "py-fen3.mp3",
+"text": "粉",
+"slow": false
+},
+{
+"file": "py-fen4.mp3",
+"text": "奋",
+"slow": false
+},
+{
+"file": "py-feng1.mp3",
+"text": "风",
+"slow": false
+},
+{
+"file": "py-feng2.mp3",
+"text": "逢",
+"slow": false
+},
+{
+"file": "py-feng3.mp3",
+"text": "讽",
+"slow": false
+},
+{
+"file": "py-feng4.mp3",
+"text": "奉",
+"slow": false
+},
+{
+"file": "py-fou3.mp3",
+"text": "否",
+"slow": false
+},
+{
+"file": "py-fu1.mp3",
+"text": "肤",
+"slow": false
+},
+{
+"file": "py-fu2.mp3",
+"text": "佛",
+"slow": false
+},
+{
+"file": "py-fu3.mp3",
+"text": "府",
+"slow": false
+},
+{
+"file": "py-fu4.mp3",
+"text": "复",
+"slow": false
+},
+{
+"file": "py-gai1.mp3",
+"text": "该",
+"slow": false
+},
+{
+"file": "py-gai3.mp3",
+"text": "改",
+"slow": false
+},
+{
+"file": "py-gai4.mp3",
+"text": "概",
+"slow": false
+},
+{
+"file": "py-gan1.mp3",
+"text": "肝",
+"slow": false
+},
+{
+"file": "py-gan3.mp3",
+"text": "感",
+"slow": false
+},
+{
+"file": "py-gan4.mp3",
+"text": "赣",
+"slow": false
+},
+{
+"file": "py-gang1.mp3",
+"text": "刚",
+"slow": false
+},
+{
+"file": "py-gang3.mp3",
+"text": "港",
+"slow": false
+},
+{
+"file": "py-gao1.mp3",
+"text": "高",
+"slow": false
+},
+{
+"file": "py-gao3.mp3",
+"text": "搞",
+"slow": false
+},
+{
+"file": "py-gao4.mp3",
+"text": "告",
+"slow": false
+},
+{
+"file": "py-ge1.mp3",
+"text": "歌",
+"slow": false
+},
+{
+"file": "py-ge2.mp3",
+"text": "革",
+"slow": false
+},
+{
+"file": "py-ge4.mp3",
+"text": "各",
+"slow": false
+},
+{
+"file": "py-gei3.mp3",
+"text": "给",
+"slow": false
+},
+{
+"file": "py-gen1.mp3",
+"text": "跟",
+"slow": false
+},
+{
+"file": "py-gen2.mp3",
+"text": "哏",
+"slow": false
+},
+{
+"file": "py-geng1.mp3",
+"text": "耕",
+"slow": false
+},
+{
+"file": "py-geng3.mp3",
+"text": "梗",
+"slow": false
+},
+{
+"file": "py-gong1.mp3",
+"text": "工",
+"slow": false
+},
+{
+"file": "py-gong3.mp3",
+"text": "巩",
+"slow": false
+},
+{
+"file": "py-gong4.mp3",
+"text": "共",
+"slow": false
+},
+{
+"file": "py-gou1.mp3",
+"text": "沟",
+"slow": false
+},
+{
+"file": "py-gou3.mp3",
+"text": "狗",
+"slow": false
+},
+{
+"file": "py-gou4.mp3",
+"text": "够",
+"slow": false
+},
+{
+"file": "py-gu1.mp3",
+"text": "姑",
+"slow": false
+},
+{
+"file": "py-gu3.mp3",
+"text": "古",
+"slow": false
+},
+{
+"file": "py-gu4.mp3",
+"text": "故",
+"slow": false
+},
+{
+"file": "py-gua1.mp3",
+"text": "瓜",
+"slow": false
+},
+{
+"file": "py-gua3.mp3",
+"text": "寡",
+"slow": false
+},
+{
+"file": "py-gua4.mp3",
+"text": "挂",
+"slow": false
+},
+{
+"file": "py-guai1.mp3",
+"text": "乖",
+"slow": false
+},
+{
+"file": "py-guai3.mp3",
+"text": "拐",
+"slow": false
+},
+{
+"file": "py-guai4.mp3",
+"text": "怪",
+"slow": false
+},
+{
+"file": "py-guan1.mp3",
+"text": "关",
+"slow": false
+},
+{
+"file": "py-guan3.mp3",
+"text": "管",
+"slow": false
+},
+{
+"file": "py-guan4.mp3",
+"text": "惯",
+"slow": false
+},
+{
+"file": "py-guang1.mp3",
+"text": "光",
+"slow": false
+},
+{
+"file": "py-guang3.mp3",
+"text": "广",
+"slow": false
+},
+{
+"file": "py-guang4.mp3",
+"text": "逛",
+"slow": false
+},
+{
+"file": "py-gui1.mp3",
+"text": "规",
+"slow": false
+},
+{
+"file": "py-gui3.mp3",
+"text": "鬼",
+"slow": false
+},
+{
+"file": "py-gui4.mp3",
+"text": "贵",
+"slow": false
+},
+{
+"file": "py-gun3.mp3",
+"text": "滚",
+"slow": false
+},
+{
+"file": "py-gun4.mp3",
+"text": "棍",
+"slow": false
+},
+{
+"file": "py-guo1.mp3",
+"text": "锅",
+"slow": false
+},
+{
+"file": "py-guo2.mp3",
+"text": "国",
+"slow": false
+},
+{
+"file": "py-guo3.mp3",
+"text": "果",
+"slow": false
+},
+{
+"file": "py-guo4.mp3",
+"text": "过",
+"slow": false
+},
+{
+"file": "py-ha1.mp3",
+"text": "哈",
+"slow": false
+},
+{
+"file": "py-ha2.mp3",
+"text": "蛤",
+"slow": false
+},
+{
+"file": "py-hai1.mp3",
+"text": "嗨",
+"slow": false
+},
+{
+"file": "py-hai2.mp3",
+"text": "孩",
+"slow": false
+},
+{
+"file": "py-hai3.mp3",
+"text": "海",
+"slow": false
+},
+{
+"file": "py-hai4.mp3",
+"text": "嗐",
+"slow": false
+},
+{
+"file": "py-han2.mp3",
+"text": "含",
+"slow": false
+},
+{
+"file": "py-han3.mp3",
+"text": "喊",
+"slow": false
+},
+{
+"file": "py-han4.mp3",
+"text": "汉",
+"slow": false
+},
+{
+"file": "py-hang2.mp3",
+"text": "航",
+"slow": false
+},
+{
+"file": "py-hao2.mp3",
+"text": "毫",
+"slow": false
+},
+{
+"file": "py-hao3.mp3",
+"text": "好",
+"slow": false
+},
+{
+"file": "py-hao4.mp3",
+"text": "号",
+"slow": false
+},
+{
+"file": "py-he1.mp3",
+"text": "嗬",
+"slow": false
+},
+{
+"file": "py-he2.mp3",
+"text": "和",
+"slow": false
+},
+{
+"file": "py-he4.mp3",
+"text": "贺",
+"slow": false
+},
+{
+"file": "py-hei1.mp3",
+"text": "黑",
+"slow": false
+},
+{
+"file": "py-hen2.mp3",
+"text": "痕",
+"slow": false
+},
+{
+"file": "py-hen3.mp3",
+"text": "很",
+"slow": false
+},
+{
+"file": "py-hen4.mp3",
+"text": "恨",
+"slow": false
+},
+{
+"file": "py-heng1.mp3",
+"text": "哼",
+"slow": false
+},
+{
+"file": "py-heng2.mp3",
+"text": "横",
+"slow": false
+},
+{
+"file": "py-hong1.mp3",
+"text": "轰",
+"slow": false
+},
+{
+"file": "py-hong2.mp3",
+"text": "红",
+"slow": false
+},
+{
+"file": "py-hou2.mp3",
+"text": "猴",
+"slow": false
+},
+{
+"file": "py-hou3.mp3",
+"text": "吼",
+"slow": false
+},
+{
+"file": "py-hou4.mp3",
+"text": "后",
+"slow": false
+},
+{
+"file": "py-hu1.mp3",
+"text": "忽",
+"slow": false
+},
+{
+"file": "py-hu2.mp3",
+"text": "湖",
+"slow": false
+},
+{
+"file": "py-hu3.mp3",
+"text": "虎",
+"slow": false
+},
+{
+"file": "py-hu4.mp3",
+"text": "护",
+"slow": false
+},
+{
+"file": "py-hua1.mp3",
+"text": "花",
+"slow": false
+},
+{
+"file": "py-hua2.mp3",
+"text": "华",
+"slow": false
+},
+{
+"file": "py-hua4.mp3",
+"text": "话",
+"slow": false
+},
+{
+"file": "py-huai2.mp3",
+"text": "怀",
+"slow": false
+},
+{
+"file": "py-huai4.mp3",
+"text": "坏",
+"slow": false
+},
+{
+"file": "py-huan2.mp3",
+"text": "环",
+"slow": false
+},
+{
+"file": "py-huan3.mp3",
+"text": "缓",
+"slow": false
+},
+{
+"file": "py-huan4.mp3",
+"text": "换",
+"slow": false
+},
+{
+"file": "py-huang1.mp3",
+"text": "慌",
+"slow": false
+},
+{
+"file": "py-huang2.mp3",
+"text": "黄",
+"slow": false
+},
+{
+"file": "py-huang3.mp3",
+"text": "恍",
+"slow": false
+},
+{
+"file": "py-hui1.mp3",
+"text": "挥",
+"slow": false
+},
+{
+"file": "py-hui2.mp3",
+"text": "回",
+"slow": false
+},
+{
+"file": "py-hui3.mp3",
+"text": "毁",
+"slow": false
+},
+{
+"file": "py-hui4.mp3",
+"text": "会",
+"slow": false
+},
+{
+"file": "py-hun1.mp3",
+"text": "昏",
+"slow": false
+},
+{
+"file": "py-hun2.mp3",
+"text": "浑",
+"slow": false
+},
+{
+"file": "py-hun4.mp3",
+"text": "混",
+"slow": false
+},
+{
+"file": "py-huo1.mp3",
+"text": "豁",
+"slow": false
+},
+{
+"file": "py-huo2.mp3",
+"text": "活",
+"slow": false
+},
+{
+"file": "py-huo3.mp3",
+"text": "火",
+"slow": false
+},
+{
+"file": "py-huo4.mp3",
+"text": "或",
+"slow": false
+},
+{
+"file": "py-ji1.mp3",
+"text": "机",
+"slow": false
+},
+{
+"file": "py-ji2.mp3",
+"text": "级",
+"slow": false
+},
+{
+"file": "py-ji3.mp3",
+"text": "己",
+"slow": false
+},
+{
+"file": "py-ji4.mp3",
+"text": "计",
+"slow": false
+},
+{
+"file": "py-jia1.mp3",
+"text": "家",
+"slow": false
+},
+{
+"file": "py-jia2.mp3",
+"text": "颊",
+"slow": false
+},
+{
+"file": "py-jia3.mp3",
+"text": "假",
+"slow": false
+},
+{
+"file": "py-jia4.mp3",
+"text": "价",
+"slow": false
+},
+{
+"file": "py-jian1.mp3",
+"text": "间",
+"slow": false
+},
+{
+"file": "py-jian3.mp3",
+"text": "简",
+"slow": false
+},
+{
+"file": "py-jian4.mp3",
+"text": "建",
+"slow": false
+},
+{
+"file": "py-jiang1.mp3",
+"text": "将",
+"slow": false
+},
+{
+"file": "py-jiang3.mp3",
+"text": "讲",
+"slow": false
+},
+{
+"file": "py-jiang4.mp3",
+"text": "酱",
+"slow": false
+},
+{
+"file": "py-jiao1.mp3",
+"text": "交",
+"slow": false
+},
+{
+"file": "py-jiao3.mp3",
+"text": "脚",
+"slow": false
+},
+{
+"file": "py-jiao4.mp3",
+"text": "叫",
+"slow": false
+},
+{
+"file": "py-jie1.mp3",
+"text": "阶",
+"slow": false
+},
+{
+"file": "py-jie2.mp3",
+"text": "结",
+"slow": false
+},
+{
+"file": "py-jie3.mp3",
+"text": "解",
+"slow": false
+},
+{
+"file": "py-jie4.mp3",
+"text": "界",
+"slow": false
+},
+{
+"file": "py-jin1.mp3",
+"text": "今",
+"slow": false
+},
+{
+"file": "py-jin3.mp3",
+"text": "紧",
+"slow": false
+},
+{
+"file": "py-jin4.mp3",
+"text": "进",
+"slow": false
+},
+{
+"file": "py-jing1.mp3",
+"text": "精",
+"slow": false
+},
+{
+"file": "py-jing3.mp3",
+"text": "景",
+"slow": false
+},
+{
+"file": "py-jing4.mp3",
+"text": "静",
+"slow": false
+},
+{
+"file": "py-jiong3.mp3",
+"text": "炯",
+"slow": false
+},
+{
+"file": "py-jiu1.mp3",
+"text": "究",
+"slow": false
+},
+{
+"file": "py-jiu3.mp3",
+"text": "九",
+"slow": false
+},
+{
+"file": "py-jiu4.mp3",
+"text": "就",
+"slow": false
+},
+{
+"file": "py-ju1.mp3",
+"text": "居",
+"slow": false
+},
+{
+"file": "py-ju2.mp3",
+"text": "局",
+"slow": false
+},
+{
+"file": "py-ju3.mp3",
+"text": "举",
+"slow": false
+},
+{
+"file": "py-ju4.mp3",
+"text": "据",
+"slow": false
+},
+{
+"file": "py-juan1.mp3",
+"text": "鹃",
+"slow": false
+},
+{
+"file": "py-juan3.mp3",
+"text": "卷",
+"slow": false
+},
+{
+"file": "py-juan4.mp3",
+"text": "倦",
+"slow": false
+},
+{
+"file": "py-jue1.mp3",
+"text": "撅",
+"slow": false
+},
+{
+"file": "py-jue2.mp3",
+"text": "决",
+"slow": false
+},
+{
+"file": "py-jun1.mp3",
+"text": "军",
+"slow": false
+},
+{
+"file": "py-jun4.mp3",
+"text": "峻",
+"slow": false
+},
+{
+"file": "py-ka1.mp3",
+"text": "咖",
+"slow": false
+},
+{
+"file": "py-ka3.mp3",
+"text": "卡",
+"slow": false
+},
+{
+"file": "py-kai1.mp3",
+"text": "开",
+"slow": false
+},
+{
+"file": "py-kai3.mp3",
+"text": "慨",
+"slow": false
+},
+{
+"file": "py-kan1.mp3",
+"text": "刊",
+"slow": false
+},
+{
+"file": "py-kan3.mp3",
+"text": "砍",
+"slow": false
+},
+{
+"file": "py-kan4.mp3",
+"text": "看",
+"slow": false
+},
+{
+"file": "py-kang1.mp3",
+"text": "康",
+"slow": false
+},
+{
+"file": "py-kang2.mp3",
+"text": "扛",
+"slow": false
+},
+{
+"file": "py-kang4.mp3",
+"text": "抗",
+"slow": false
+},
+{
+"file": "py-kao3.mp3",
+"text": "考",
+"slow": false
+},
+{
+"file": "py-kao4.mp3",
+"text": "靠",
+"slow": false
+},
+{
+"file": "py-ke1.mp3",
+"text": "科",
+"slow": false
+},
+{
+"file": "py-ke2.mp3",
+"text": "壳",
+"slow": false
+},
+{
+"file": "py-ke3.mp3",
+"text": "可",
+"slow": false
+},
+{
+"file": "py-ke4.mp3",
+"text": "刻",
+"slow": false
+},
+{
+"file": "py-ken3.mp3",
+"text": "肯",
+"slow": false
+},
+{
+"file": "py-keng1.mp3",
+"text": "坑",
+"slow": false
+},
+{
+"file": "py-kong1.mp3",
+"text": "空",
+"slow": false
+},
+{
+"file": "py-kong3.mp3",
+"text": "孔",
+"slow": false
+},
+{
+"file": "py-kong4.mp3",
+"text": "控",
+"slow": false
+},
+{
+"file": "py-kou3.mp3",
+"text": "口",
+"slow": false
+},
+{
+"file": "py-kou4.mp3",
+"text": "扣",
+"slow": false
+},
+{
+"file": "py-ku1.mp3",
+"text": "哭",
+"slow": false
+},
+{
+"file": "py-ku3.mp3",
+"text": "苦",
+"slow": false
+},
+{
+"file": "py-ku4.mp3",
+"text": "库",
+"slow": false
+},
+{
+"file": "py-kua1.mp3",
+"text": "夸",
+"slow": false
+},
+{
+"file": "py-kua3.mp3",
+"text": "垮",
+"slow": false
+},
+{
+"file": "py-kua4.mp3",
+"text": "跨",
+"slow": false
+},
+{
+"file": "py-kuai4.mp3",
+"text": "快",
+"slow": false
+},
+{
+"file": "py-kuan1.mp3",
+"text": "宽",
+"slow": false
+},
+{
+"file": "py-kuan3.mp3",
+"text": "款",
+"slow": false
+},
+{
+"file": "py-kuang1.mp3",
+"text": "筐",
+"slow": false
+},
+{
+"file": "py-kuang2.mp3",
+"text": "狂",
+"slow": false
+},
+{
+"file": "py-kuang4.mp3",
+"text": "况",
+"slow": false
+},
+{
+"file": "py-kui1.mp3",
+"text": "亏",
+"slow": false
+},
+{
+"file": "py-kui2.mp3",
+"text": "葵",
+"slow": false
+},
+{
+"file": "py-kui4.mp3",
+"text": "愧",
+"slow": false
+},
+{
+"file": "py-kun1.mp3",
+"text": "昆",
+"slow": false
+},
+{
+"file": "py-kun3.mp3",
+"text": "捆",
+"slow": false
+},
+{
+"file": "py-kun4.mp3",
+"text": "困",
+"slow": false
+},
+{
+"file": "py-kuo4.mp3",
+"text": "括",
+"slow": false
+},
+{
+"file": "py-la1.mp3",
+"text": "拉",
+"slow": false
+},
+{
+"file": "py-la3.mp3",
+"text": "喇",
+"slow": false
+},
+{
+"file": "py-la4.mp3",
+"text": "蜡",
+"slow": false
+},
+{
+"file": "py-lai2.mp3",
+"text": "来",
+"slow": false
+},
+{
+"file": "py-lai4.mp3",
+"text": "赖",
+"slow": false
+},
+{
+"file": "py-lan2.mp3",
+"text": "蓝",
+"slow": false
+},
+{
+"file": "py-lan3.mp3",
+"text": "览",
+"slow": false
+},
+{
+"file": "py-lan4.mp3",
+"text": "烂",
+"slow": false
+},
+{
+"file": "py-lang2.mp3",
+"text": "狼",
+"slow": false
+},
+{
+"file": "py-lang3.mp3",
+"text": "朗",
+"slow": false
+},
+{
+"file": "py-lang4.mp3",
+"text": "浪",
+"slow": false
+},
+{
+"file": "py-lao1.mp3",
+"text": "捞",
+"slow": false
+},
+{
+"file": "py-lao2.mp3",
+"text": "劳",
+"slow": false
+},
+{
+"file": "py-lao3.mp3",
+"text": "老",
+"slow": false
+},
+{
+"file": "py-le4.mp3",
+"text": "乐",
+"slow": false
+},
+{
+"file": "py-lei1.mp3",
+"text": "勒",
+"slow": false
+},
+{
+"file": "py-lei2.mp3",
+"text": "雷",
+"slow": false
+},
+{
+"file": "py-lei3.mp3",
+"text": "垒",
+"slow": false
+},
+{
+"file": "py-lei4.mp3",
+"text": "类",
+"slow": false
+},
+{
+"file": "py-leng3.mp3",
+"text": "冷",
+"slow": false
+},
+{
+"file": "py-leng4.mp3",
+"text": "愣",
+"slow": false
+},
+{
+"file": "py-li2.mp3",
+"text": "离",
+"slow": false
+},
+{
+"file": "py-li3.mp3",
+"text": "里",
+"slow": false
+},
+{
+"file": "py-li4.mp3",
+"text": "力",
+"slow": false
+},
+{
+"file": "py-lia3.mp3",
+"text": "俩",
+"slow": false
+},
+{
+"file": "py-lian2.mp3",
+"text": "连",
+"slow": false
+},
+{
+"file": "py-lian3.mp3",
+"text": "脸",
+"slow": false
+},
+{
+"file": "py-lian4.mp3",
+"text": "炼",
+"slow": false
+},
+{
+"file": "py-liang2.mp3",
+"text": "粮",
+"slow": false
+},
+{
+"file": "py-liang3.mp3",
+"text": "两",
+"slow": false
+},
+{
+"file": "py-liang4.mp3",
+"text": "辆",
+"slow": false
+},
+{
+"file": "py-liao1.mp3",
+"text": "撩",
+"slow": false
+},
+{
+"file": "py-liao2.mp3",
+"text": "疗",
+"slow": false
+},
+{
+"file": "py-liao4.mp3",
+"text": "料",
+"slow": false
+},
+{
+"file": "py-lie4.mp3",
+"text": "烈",
+"slow": false
+},
+{
+"file": "py-lin2.mp3",
+"text": "林",
+"slow": false
+},
+{
+"file": "py-ling2.mp3",
+"text": "零",
+"slow": false
+},
+{
+"file": "py-ling3.mp3",
+"text": "领",
+"slow": false
+},
+{
+"file": "py-ling4.mp3",
+"text": "另",
+"slow": false
+},
+{
+"file": "py-liu1.mp3",
+"text": "溜",
+"slow": false
+},
+{
+"file": "py-liu2.mp3",
+"text": "流",
+"slow": false
+},
+{
+"file": "py-liu3.mp3",
+"text": "柳",
+"slow": false
+},
+{
+"file": "py-liu4.mp3",
+"text": "六",
+"slow": false
+},
+{
+"file": "py-long2.mp3",
+"text": "龙",
+"slow": false
+},
+{
+"file": "py-long3.mp3",
+"text": "拢",
+"slow": false
+},
+{
+"file": "py-lou2.mp3",
+"text": "楼",
+"slow": false
+},
+{
+"file": "py-lou3.mp3",
+"text": "搂",
+"slow": false
+},
+{
+"file": "py-lou4.mp3",
+"text": "漏",
+"slow": false
+},
+{
+"file": "py-lu2.mp3",
+"text": "炉",
+"slow": false
+},
+{
+"file": "py-lu3.mp3",
+"text": "虏",
+"slow": false
+},
+{
+"file": "py-lu4.mp3",
+"text": "路",
+"slow": false
+},
+{
+"file": "py-luan2.mp3",
+"text": "峦",
+"slow": false
+},
+{
+"file": "py-luan3.mp3",
+"text": "卵",
+"slow": false
+},
+{
+"file": "py-luan4.mp3",
+"text": "乱",
+"slow": false
+},
+{
+"file": "py-lun1.mp3",
+"text": "抡",
+"slow": false
+},
+{
+"file": "py-lun2.mp3",
+"text": "轮",
+"slow": false
+},
+{
+"file": "py-lun4.mp3",
+"text": "论",
+"slow": false
+},
+{
+"file": "py-luo2.mp3",
+"text": "锣",
+"slow": false
+},
+{
+"file": "py-luo4.mp3",
+"text": "落",
+"slow": false
+},
+{
+"file": "py-lv2.mp3",
+"text": "驴",
+"slow": false
+},
+{
+"file": "py-lv3.mp3",
+"text": "旅",
+"slow": false
+},
+{
+"file": "py-lv4.mp3",
+"text": "律",
+"slow": false
+},
+{
+"file": "py-lve4.mp3",
+"text": "略",
+"slow": false
+},
+{
+"file": "py-ma1.mp3",
+"text": "妈",
+"slow": false
+},
+{
+"file": "py-ma2.mp3",
+"text": "麻",
+"slow": false
+},
+{
+"file": "py-ma3.mp3",
+"text": "马",
+"slow": false
+},
+{
+"file": "py-ma4.mp3",
+"text": "骂",
+"slow": false
+},
+{
+"file": "py-mai2.mp3",
+"text": "埋",
+"slow": false
+},
+{
+"file": "py-mai3.mp3",
+"text": "买",
+"slow": false
+},
+{
+"file": "py-mai4.mp3",
+"text": "卖",
+"slow": false
+},
+{
+"file": "py-man2.mp3",
+"text": "馒",
+"slow": false
+},
+{
+"file": "py-man3.mp3",
+"text": "满",
+"slow": false
+},
+{
+"file": "py-man4.mp3",
+"text": "慢",
+"slow": false
+},
+{
+"file": "py-mang2.mp3",
+"text": "忙",
+"slow": false
+},
+{
+"file": "py-mao1.mp3",
+"text": "猫",
+"slow": false
+},
+{
+"file": "py-mao2.mp3",
+"text": "毛",
+"slow": false
+},
+{
+"file": "py-mao4.mp3",
+"text": "帽",
+"slow": false
+},
+{
+"file": "py-mei2.mp3",
+"text": "没",
+"slow": false
+},
+{
+"file": "py-mei3.mp3",
+"text": "每",
+"slow": false
+},
+{
+"file": "py-mei4.mp3",
+"text": "昧",
+"slow": false
+},
+{
+"file": "py-men2.mp3",
+"text": "门",
+"slow": false
+},
+{
+"file": "py-men4.mp3",
+"text": "焖",
+"slow": false
+},
+{
+"file": "py-meng2.mp3",
+"text": "盟",
+"slow": false
+},
+{
+"file": "py-meng3.mp3",
+"text": "猛",
+"slow": false
+},
+{
+"file": "py-meng4.mp3",
+"text": "梦",
+"slow": false
+},
+{
+"file": "py-mi1.mp3",
+"text": "眯",
+"slow": false
+},
+{
+"file": "py-mi2.mp3",
+"text": "迷",
+"slow": false
+},
+{
+"file": "py-mi3.mp3",
+"text": "米",
+"slow": false
+},
+{
+"file": "py-mi4.mp3",
+"text": "密",
+"slow": false
+},
+{
+"file": "py-mian2.mp3",
+"text": "棉",
+"slow": false
+},
+{
+"file": "py-mian3.mp3",
+"text": "免",
+"slow": false
+},
+{
+"file": "py-mian4.mp3",
+"text": "面",
+"slow": false
+},
+{
+"file": "py-miao2.mp3",
+"text": "苗",
+"slow": false
+},
+{
+"file": "py-miao3.mp3",
+"text": "秒",
+"slow": false
+},
+{
+"file": "py-miao4.mp3",
+"text": "妙",
+"slow": false
+},
+{
+"file": "py-mie4.mp3",
+"text": "灭",
+"slow": false
+},
+{
+"file": "py-min2.mp3",
+"text": "民",
+"slow": false
+},
+{
+"file": "py-min3.mp3",
+"text": "敏",
+"slow": false
+},
+{
+"file": "py-ming2.mp3",
+"text": "明",
+"slow": false
+},
+{
+"file": "py-ming4.mp3",
+"text": "命",
+"slow": false
+},
+{
+"file": "py-miu4.mp3",
+"text": "谬",
+"slow": false
+},
+{
+"file": "py-mo1.mp3",
+"text": "摸",
+"slow": false
+},
+{
+"file": "py-mo2.mp3",
+"text": "膜",
+"slow": false
+},
+{
+"file": "py-mo3.mp3",
+"text": "抹",
+"slow": false
+},
+{
+"file": "py-mo4.mp3",
+"text": "默",
+"slow": false
+},
+{
+"file": "py-mou2.mp3",
+"text": "谋",
+"slow": false
+},
+{
+"file": "py-mou3.mp3",
+"text": "某",
+"slow": false
+},
+{
+"file": "py-mu3.mp3",
+"text": "母",
+"slow": false
+},
+{
+"file": "py-mu4.mp3",
+"text": "目",
+"slow": false
+},
+{
+"file": "py-na2.mp3",
+"text": "拿",
+"slow": false
+},
+{
+"file": "py-na3.mp3",
+"text": "哪",
+"slow": false
+},
+{
+"file": "py-na4.mp3",
+"text": "那",
+"slow": false
+},
+{
+"file": "py-nai3.mp3",
+"text": "乃",
+"slow": false
+},
+{
+"file": "py-nai4.mp3",
+"text": "耐",
+"slow": false
+},
+{
+"file": "py-nan2.mp3",
+"text": "南",
+"slow": false
+},
+{
+"file": "py-nao3.mp3",
+"text": "脑",
+"slow": false
+},
+{
+"file": "py-nao4.mp3",
+"text": "闹",
+"slow": false
+},
+{
+"file": "py-nei4.mp3",
+"text": "内",
+"slow": false
+},
+{
+"file": "py-nen4.mp3",
+"text": "嫩",
+"slow": false
+},
+{
+"file": "py-neng2.mp3",
+"text": "能",
+"slow": false
+},
+{
+"file": "py-ni2.mp3",
+"text": "泥",
+"slow": false
+},
+{
+"file": "py-ni3.mp3",
+"text": "你",
+"slow": false
+},
+{
+"file": "py-nian2.mp3",
+"text": "年",
+"slow": false
+},
+{
+"file": "py-nian3.mp3",
+"text": "碾",
+"slow": false
+},
+{
+"file": "py-nian4.mp3",
+"text": "念",
+"slow": false
+},
+{
+"file": "py-niang4.mp3",
+"text": "酿",
+"slow": false
+},
+{
+"file": "py-niao3.mp3",
+"text": "鸟",
+"slow": false
+},
+{
+"file": "py-niao4.mp3",
+"text": "尿",
+"slow": false
+},
+{
+"file": "py-nie1.mp3",
+"text": "捏",
+"slow": false
+},
+{
+"file": "py-nin2.mp3",
+"text": "您",
+"slow": false
+},
+{
+"file": "py-ning2.mp3",
+"text": "凝",
+"slow": false
+},
+{
+"file": "py-niu2.mp3",
+"text": "牛",
+"slow": false
+},
+{
+"file": "py-niu3.mp3",
+"text": "纽",
+"slow": false
+},
+{
+"file": "py-nong2.mp3",
+"text": "农",
+"slow": false
+},
+{
+"file": "py-nong4.mp3",
+"text": "弄",
+"slow": false
+},
+{
+"file": "py-nu2.mp3",
+"text": "奴",
+"slow": false
+},
+{
+"file": "py-nu3.mp3",
+"text": "努",
+"slow": false
+},
+{
+"file": "py-nu4.mp3",
+"text": "怒",
+"slow": false
+},
+{
+"file": "py-nuan3.mp3",
+"text": "暖",
+"slow": false
+},
+{
+"file": "py-nv3.mp3",
+"text": "女",
+"slow": false
+},
+{
+"file": "py-o1.mp3",
+"text": "噢",
+"slow": false
+},
+{
+"file": "py-ou1.mp3",
+"text": "欧",
+"slow": false
+},
+{
+"file": "py-ou3.mp3",
+"text": "偶",
+"slow": false
+},
+{
+"file": "py-pa1.mp3",
+"text": "啪",
+"slow": false
+},
+{
+"file": "py-pa2.mp3",
+"text": "爬",
+"slow": false
+},
+{
+"file": "py-pa4.mp3",
+"text": "怕",
+"slow": false
+},
+{
+"file": "py-pai1.mp3",
+"text": "拍",
+"slow": false
+},
+{
+"file": "py-pai2.mp3",
+"text": "排",
+"slow": false
+},
+{
+"file": "py-pai4.mp3",
+"text": "派",
+"slow": false
+},
+{
+"file": "py-pan1.mp3",
+"text": "攀",
+"slow": false
+},
+{
+"file": "py-pan2.mp3",
+"text": "盘",
+"slow": false
+},
+{
+"file": "py-pan4.mp3",
+"text": "判",
+"slow": false
+},
+{
+"file": "py-pang1.mp3",
+"text": "乓",
+"slow": false
+},
+{
+"file": "py-pang2.mp3",
+"text": "旁",
+"slow": false
+},
+{
+"file": "py-pang4.mp3",
+"text": "胖",
+"slow": false
+},
+{
+"file": "py-pao1.mp3",
+"text": "抛",
+"slow": false
+},
+{
+"file": "py-pao2.mp3",
+"text": "袍",
+"slow": false
+},
+{
+"file": "py-pao3.mp3",
+"text": "跑",
+"slow": false
+},
+{
+"file": "py-pao4.mp3",
+"text": "炮",
+"slow": false
+},
+{
+"file": "py-pei1.mp3",
+"text": "呸",
+"slow": false
+},
+{
+"file": "py-pei2.mp3",
+"text": "培",
+"slow": false
+},
+{
+"file": "py-pei4.mp3",
+"text": "配",
+"slow": false
+},
+{
+"file": "py-pen1.mp3",
+"text": "喷",
+"slow": false
+},
+{
+"file": "py-pen2.mp3",
+"text": "盆",
+"slow": false
+},
+{
+"file": "py-peng1.mp3",
+"text": "怦",
+"slow": false
+},
+{
+"file": "py-peng2.mp3",
+"text": "朋",
+"slow": false
+},
+{
+"file": "py-peng3.mp3",
+"text": "捧",
+"slow": false
+},
+{
+"file": "py-peng4.mp3",
+"text": "碰",
+"slow": false
+},
+{
+"file": "py-pi1.mp3",
+"text": "批",
+"slow": false
+},
+{
+"file": "py-pi2.mp3",
+"text": "皮",
+"slow": false
+},
+{
+"file": "py-pi3.mp3",
+"text": "匹",
+"slow": false
+},
+{
+"file": "py-pi4.mp3",
+"text": "屁",
+"slow": false
+},
+{
+"file": "py-pian1.mp3",
+"text": "篇",
+"slow": false
+},
+{
+"file": "py-pian4.mp3",
+"text": "片",
+"slow": false
+},
+{
+"file": "py-piao1.mp3",
+"text": "飘",
+"slow": false
+},
+{
+"file": "py-piao2.mp3",
+"text": "瓢",
+"slow": false
+},
+{
+"file": "py-piao4.mp3",
+"text": "票",
+"slow": false
+},
+{
+"file": "py-pie1.mp3",
+"text": "瞥",
+"slow": false
+},
+{
+"file": "py-pin1.mp3",
+"text": "拼",
+"slow": false
+},
+{
+"file": "py-pin2.mp3",
+"text": "贫",
+"slow": false
+},
+{
+"file": "py-pin3.mp3",
+"text": "品",
+"slow": false
+},
+{
+"file": "py-ping1.mp3",
+"text": "乒",
+"slow": false
+},
+{
+"file": "py-ping2.mp3",
+"text": "平",
+"slow": false
+},
+{
+"file": "py-po1.mp3",
+"text": "坡",
+"slow": false
+},
+{
+"file": "py-po4.mp3",
+"text": "破",
+"slow": false
+},
+{
+"file": "py-pou1.mp3",
+"text": "剖",
+"slow": false
+},
+{
+"file": "py-pu1.mp3",
+"text": "扑",
+"slow": false
+},
+{
+"file": "py-pu2.mp3",
+"text": "葡",
+"slow": false
+},
+{
+"file": "py-pu3.mp3",
+"text": "普",
+"slow": false
+},
+{
+"file": "py-pu4.mp3",
+"text": "瀑",
+"slow": false
+},
+{
+"file": "py-qi1.mp3",
+"text": "期",
+"slow": false
+},
+{
+"file": "py-qi2.mp3",
+"text": "其",
+"slow": false
+},
+{
+"file": "py-qi3.mp3",
+"text": "起",
+"slow": false
+},
+{
+"file": "py-qi4.mp3",
+"text": "器",
+"slow": false
+},
+{
+"file": "py-qia1.mp3",
+"text": "掐",
+"slow": false
+},
+{
+"file": "py-qia4.mp3",
+"text": "恰",
+"slow": false
+},
+{
+"file": "py-qian1.mp3",
+"text": "千",
+"slow": false
+},
+{
+"file": "py-qian2.mp3",
+"text": "前",
+"slow": false
+},
+{
+"file": "py-qian3.mp3",
+"text": "浅",
+"slow": false
+},
+{
+"file": "py-qian4.mp3",
+"text": "歉",
+"slow": false
+},
+{
+"file": "py-qiang1.mp3",
+"text": "枪",
+"slow": false
+},
+{
+"file": "py-qiang2.mp3",
+"text": "强",
+"slow": false
+},
+{
+"file": "py-qiang3.mp3",
+"text": "抢",
+"slow": false
+},
+{
+"file": "py-qiao1.mp3",
+"text": "悄",
+"slow": false
+},
+{
+"file": "py-qiao2.mp3",
+"text": "桥",
+"slow": false
+},
+{
+"file": "py-qiao3.mp3",
+"text": "巧",
+"slow": false
+},
+{
+"file": "py-qiao4.mp3",
+"text": "翘",
+"slow": false
+},
+{
+"file": "py-qie3.mp3",
+"text": "且",
+"slow": false
+},
+{
+"file": "py-qie4.mp3",
+"text": "窃",
+"slow": false
+},
+{
+"file": "py-qin1.mp3",
+"text": "侵",
+"slow": false
+},
+{
+"file": "py-qin2.mp3",
+"text": "勤",
+"slow": false
+},
+{
+"file": "py-qing1.mp3",
+"text": "轻",
+"slow": false
+},
+{
+"file": "py-qing2.mp3",
+"text": "晴",
+"slow": false
+},
+{
+"file": "py-qing3.mp3",
+"text": "请",
+"slow": false
+},
+{
+"file": "py-qing4.mp3",
+"text": "庆",
+"slow": false
+},
+{
+"file": "py-qiong2.mp3",
+"text": "穷",
+"slow": false
+},
+{
+"file": "py-qiu1.mp3",
+"text": "秋",
+"slow": false
+},
+{
+"file": "py-qiu2.mp3",
+"text": "求",
+"slow": false
+},
+{
+"file": "py-qu1.mp3",
+"text": "区",
+"slow": false
+},
+{
+"file": "py-qu2.mp3",
+"text": "渠",
+"slow": false
+},
+{
+"file": "py-qu3.mp3",
+"text": "取",
+"slow": false
+},
+{
+"file": "py-qu4.mp3",
+"text": "去",
+"slow": false
+},
+{
+"file": "py-quan1.mp3",
+"text": "圈",
+"slow": false
+},
+{
+"file": "py-quan2.mp3",
+"text": "全",
+"slow": false
+},
+{
+"file": "py-quan3.mp3",
+"text": "犬",
+"slow": false
+},
+{
+"file": "py-quan4.mp3",
+"text": "劝",
+"slow": false
+},
+{
+"file": "py-que1.mp3",
+"text": "缺",
+"slow": false
+},
+{
+"file": "py-que4.mp3",
+"text": "却",
+"slow": false
+},
+{
+"file": "py-qun2.mp3",
+"text": "群",
+"slow": false
+},
+{
+"file": "py-ran2.mp3",
+"text": "然",
+"slow": false
+},
+{
+"file": "py-ran3.mp3",
+"text": "染",
+"slow": false
+},
+{
+"file": "py-rang3.mp3",
+"text": "嚷",
+"slow": false
+},
+{
+"file": "py-rang4.mp3",
+"text": "让",
+"slow": false
+},
+{
+"file": "py-rao2.mp3",
+"text": "饶",
+"slow": false
+},
+{
+"file": "py-rao3.mp3",
+"text": "扰",
+"slow": false
+},
+{
+"file": "py-rao4.mp3",
+"text": "绕",
+"slow": false
+},
+{
+"file": "py-re3.mp3",
+"text": "惹",
+"slow": false
+},
+{
+"file": "py-re4.mp3",
+"text": "热",
+"slow": false
+},
+{
+"file": "py-ren2.mp3",
+"text": "人",
+"slow": false
+},
+{
+"file": "py-ren3.mp3",
+"text": "忍",
+"slow": false
+},
+{
+"file": "py-ren4.mp3",
+"text": "认",
+"slow": false
+},
+{
+"file": "py-reng1.mp3",
+"text": "扔",
+"slow": false
+},
+{
+"file": "py-reng2.mp3",
+"text": "仍",
+"slow": false
+},
+{
+"file": "py-ri4.mp3",
+"text": "日",
+"slow": false
+},
+{
+"file": "py-rong2.mp3",
+"text": "容",
+"slow": false
+},
+{
+"file": "py-rou2.mp3",
+"text": "柔",
+"slow": false
+},
+{
+"file": "py-rou4.mp3",
+"text": "肉",
+"slow": false
+},
+{
+"file": "py-ru2.mp3",
+"text": "如",
+"slow": false
+},
+{
+"file": "py-ru3.mp3",
+"text": "乳",
+"slow": false
+},
+{
+"file": "py-ru4.mp3",
+"text": "入",
+"slow": false
+},
+{
+"file": "py-ruan3.mp3",
+"text": "软",
+"slow": false
+},
+{
+"file": "py-rui4.mp3",
+"text": "锐",
+"slow": false
+},
+{
+"file": "py-run4.mp3",
+"text": "润",
+"slow": false
+},
+{
+"file": "py-ruo4.mp3",
+"text": "弱",
+"slow": false
+},
+{
+"file": "py-sa1.mp3",
+"text": "撒",
+"slow": false
+},
+{
+"file": "py-sa3.mp3",
+"text": "洒",
+"slow": false
+},
+{
+"file": "py-sa4.mp3",
+"text": "萨",
+"slow": false
+},
+{
+"file": "py-sai1.mp3",
+"text": "腮",
+"slow": false
+},
+{
+"file": "py-sai4.mp3",
+"text": "赛",
+"slow": false
+},
+{
+"file": "py-san1.mp3",
+"text": "三",
+"slow": false
+},
+{
+"file": "py-san3.mp3",
+"text": "伞",
+"slow": false
+},
+{
+"file": "py-san4.mp3",
+"text": "散",
+"slow": false
+},
+{
+"file": "py-sang1.mp3",
+"text": "桑",
+"slow": false
+},
+{
+"file": "py-sang3.mp3",
+"text": "嗓",
+"slow": false
+},
+{
+"file": "py-sang4.mp3",
+"text": "丧",
+"slow": false
+},
+{
+"file": "py-sao1.mp3",
+"text": "搔",
+"slow": false
+},
+{
+"file": "py-sao3.mp3",
+"text": "嫂",
+"slow": false
+},
+{
+"file": "py-se4.mp3",
+"text": "色",
+"slow": false
+},
+{
+"file": "py-sen1.mp3",
+"text": "森",
+"slow": false
+},
+{
+"file": "py-sha1.mp3",
+"text": "沙",
+"slow": false
+},
+{
+"file": "py-sha3.mp3",
+"text": "傻",
+"slow": false
+},
+{
+"file": "py-sha4.mp3",
+"text": "厦",
+"slow": false
+},
+{
+"file": "py-shai1.mp3",
+"text": "筛",
+"slow": false
+},
+{
+"file": "py-shai4.mp3",
+"text": "晒",
+"slow": false
+},
+{
+"file": "py-shan1.mp3",
+"text": "山",
+"slow": false
+},
+{
+"file": "py-shan3.mp3",
+"text": "闪",
+"slow": false
+},
+{
+"file": "py-shan4.mp3",
+"text": "善",
+"slow": false
+},
+{
+"file": "py-shang1.mp3",
+"text": "商",
+"slow": false
+},
+{
+"file": "py-shang3.mp3",
+"text": "赏",
+"slow": false
+},
+{
+"file": "py-shang4.mp3",
+"text": "上",
+"slow": false
+},
+{
+"file": "py-shao1.mp3",
+"text": "烧",
+"slow": false
+},
+{
+"file": "py-shao3.mp3",
+"text": "少",
+"slow": false
+},
+{
+"file": "py-shao4.mp3",
+"text": "绍",
+"slow": false
+},
+{
+"file": "py-she2.mp3",
+"text": "蛇",
+"slow": false
+},
+{
+"file": "py-she4.mp3",
+"text": "社",
+"slow": false
+},
+{
+"file": "py-shen1.mp3",
+"text": "身",
+"slow": false
+},
+{
+"file": "py-shen2.mp3",
+"text": "神",
+"slow": false
+},
+{
+"file": "py-shen3.mp3",
+"text": "审",
+"slow": false
+},
+{
+"file": "py-shen4.mp3",
+"text": "慎",
+"slow": false
+},
+{
+"file": "py-sheng1.mp3",
+"text": "声",
+"slow": false
+},
+{
+"file": "py-sheng2.mp3",
+"text": "绳",
+"slow": false
+},
+{
+"file": "py-sheng3.mp3",
+"text": "省",
+"slow": false
+},
+{
+"file": "py-sheng4.mp3",
+"text": "胜",
+"slow": false
+},
+{
+"file": "py-shi1.mp3",
+"text": "师",
+"slow": false
+},
+{
+"file": "py-shi2.mp3",
+"text": "时",
+"slow": false
+},
+{
+"file": "py-shi3.mp3",
+"text": "使",
+"slow": false
+},
+{
+"file": "py-shi4.mp3",
+"text": "是",
+"slow": false
+},
+{
+"file": "py-shou1.mp3",
+"text": "收",
+"slow": false
+},
+{
+"file": "py-shou3.mp3",
+"text": "手",
+"slow": false
+},
+{
+"file": "py-shou4.mp3",
+"text": "受",
+"slow": false
+},
+{
+"file": "py-shu1.mp3",
+"text": "书",
+"slow": false
+},
+{
+"file": "py-shu2.mp3",
+"text": "熟",
+"slow": false
+},
+{
+"file": "py-shu3.mp3",
+"text": "属",
+"slow": false
+},
+{
+"file": "py-shu4.mp3",
+"text": "树",
+"slow": false
+},
+{
+"file": "py-shua1.mp3",
+"text": "刷",
+"slow": false
+},
+{
+"file": "py-shua3.mp3",
+"text": "耍",
+"slow": false
+},
+{
+"file": "py-shuai1.mp3",
+"text": "摔",
+"slow": false
+},
+{
+"file": "py-shuai3.mp3",
+"text": "甩",
+"slow": false
+},
+{
+"file": "py-shuai4.mp3",
+"text": "蟀",
+"slow": false
+},
+{
+"file": "py-shuan1.mp3",
+"text": "拴",
+"slow": false
+},
+{
+"file": "py-shuang1.mp3",
+"text": "双",
+"slow": false
+},
+{
+"file": "py-shuang3.mp3",
+"text": "爽",
+"slow": false
+},
+{
+"file": "py-shui3.mp3",
+"text": "水",
+"slow": false
+},
+{
+"file": "py-shui4.mp3",
+"text": "睡",
+"slow": false
+},
+{
+"file": "py-shun4.mp3",
+"text": "顺",
+"slow": false
+},
+{
+"file": "py-shuo1.mp3",
+"text": "说",
+"slow": false
+},
+{
+"file": "py-shuo4.mp3",
+"text": "烁",
+"slow": false
+},
+{
+"file": "py-si1.mp3",
+"text": "司",
+"slow": false
+},
+{
+"file": "py-si3.mp3",
+"text": "死",
+"slow": false
+},
+{
+"file": "py-si4.mp3",
+"text": "四",
+"slow": false
+},
+{
+"file": "py-song1.mp3",
+"text": "松",
+"slow": false
+},
+{
+"file": "py-song3.mp3",
+"text": "耸",
+"slow": false
+},
+{
+"file": "py-song4.mp3",
+"text": "送",
+"slow": false
+},
+{
+"file": "py-sou1.mp3",
+"text": "搜",
+"slow": false
+},
+{
+"file": "py-su1.mp3",
+"text": "苏",
+"slow": false
+},
+{
+"file": "py-su2.mp3",
+"text": "俗",
+"slow": false
+},
+{
+"file": "py-su4.mp3",
+"text": "速",
+"slow": false
+},
+{
+"file": "py-suan1.mp3",
+"text": "酸",
+"slow": false
+},
+{
+"file": "py-suan4.mp3",
+"text": "算",
+"slow": false
+},
+{
+"file": "py-sui1.mp3",
+"text": "虽",
+"slow": false
+},
+{
+"file": "py-sui2.mp3",
+"text": "随",
+"slow": false
+},
+{
+"file": "py-sui4.mp3",
+"text": "岁",
+"slow": false
+},
+{
+"file": "py-sun1.mp3",
+"text": "孙",
+"slow": false
+},
+{
+"file": "py-sun3.mp3",
+"text": "损",
+"slow": false
+},
+{
+"file": "py-suo1.mp3",
+"text": "缩",
+"slow": false
+},
+{
+"file": "py-suo3.mp3",
+"text": "所",
+"slow": false
+},
+{
+"file": "py-ta1.mp3",
+"text": "他",
+"slow": false
+},
+{
+"file": "py-ta3.mp3",
+"text": "塔",
+"slow": false
+},
+{
+"file": "py-ta4.mp3",
+"text": "踏",
+"slow": false
+},
+{
+"file": "py-tai1.mp3",
+"text": "胎",
+"slow": false
+},
+{
+"file": "py-tai2.mp3",
+"text": "台",
+"slow": false
+},
+{
+"file": "py-tai4.mp3",
+"text": "态",
+"slow": false
+},
+{
+"file": "py-tan1.mp3",
+"text": "摊",
+"slow": false
+},
+{
+"file": "py-tan2.mp3",
+"text": "谈",
+"slow": false
+},
+{
+"file": "py-tan3.mp3",
+"text": "坦",
+"slow": false
+},
+{
+"file": "py-tan4.mp3",
+"text": "叹",
+"slow": false
+},
+{
+"file": "py-tang1.mp3",
+"text": "汤",
+"slow": false
+},
+{
+"file": "py-tang2.mp3",
+"text": "堂",
+"slow": false
+},
+{
+"file": "py-tang3.mp3",
+"text": "躺",
+"slow": false
+},
+{
+"file": "py-tang4.mp3",
+"text": "趟",
+"slow": false
+},
+{
+"file": "py-tao1.mp3",
+"text": "掏",
+"slow": false
+},
+{
+"file": "py-tao2.mp3",
+"text": "逃",
+"slow": false
+},
+{
+"file": "py-tao3.mp3",
+"text": "讨",
+"slow": false
+},
+{
+"file": "py-tao4.mp3",
+"text": "套",
+"slow": false
+},
+{
+"file": "py-te4.mp3",
+"text": "特",
+"slow": false
+},
+{
+"file": "py-teng2.mp3",
+"text": "疼",
+"slow": false
+},
+{
+"file": "py-ti1.mp3",
+"text": "踢",
+"slow": false
+},
+{
+"file": "py-ti2.mp3",
+"text": "题",
+"slow": false
+},
+{
+"file": "py-ti3.mp3",
+"text": "体",
+"slow": false
+},
+{
+"file": "py-ti4.mp3",
+"text": "替",
+"slow": false
+},
+{
+"file": "py-tian1.mp3",
+"text": "天",
+"slow": false
+},
+{
+"file": "py-tian2.mp3",
+"text": "田",
+"slow": false
+},
+{
+"file": "py-tian3.mp3",
+"text": "舔",
+"slow": false
+},
+{
+"file": "py-tiao1.mp3",
+"text": "挑",
+"slow": false
+},
+{
+"file": "py-tiao2.mp3",
+"text": "条",
+"slow": false
+},
+{
+"file": "py-tiao4.mp3",
+"text": "跳",
+"slow": false
+},
+{
+"file": "py-tie1.mp3",
+"text": "贴",
+"slow": false
+},
+{
+"file": "py-tie3.mp3",
+"text": "铁",
+"slow": false
+},
+{
+"file": "py-ting1.mp3",
+"text": "听",
+"slow": false
+},
+{
+"file": "py-ting2.mp3",
+"text": "停",
+"slow": false
+},
+{
+"file": "py-ting3.mp3",
+"text": "挺",
+"slow": false
+},
+{
+"file": "py-tong1.mp3",
+"text": "通",
+"slow": false
+},
+{
+"file": "py-tong2.mp3",
+"text": "同",
+"slow": false
+},
+{
+"file": "py-tong3.mp3",
+"text": "统",
+"slow": false
+},
+{
+"file": "py-tong4.mp3",
+"text": "痛",
+"slow": false
+},
+{
+"file": "py-tou1.mp3",
+"text": "偷",
+"slow": false
+},
+{
+"file": "py-tou2.mp3",
+"text": "投",
+"slow": false
+},
+{
+"file": "py-tou4.mp3",
+"text": "透",
+"slow": false
+},
+{
+"file": "py-tu1.mp3",
+"text": "突",
+"slow": false
+},
+{
+"file": "py-tu2.mp3",
+"text": "图",
+"slow": false
+},
+{
+"file": "py-tu3.mp3",
+"text": "土",
+"slow": false
+},
+{
+"file": "py-tu4.mp3",
+"text": "兔",
+"slow": false
+},
+{
+"file": "py-tuan2.mp3",
+"text": "团",
+"slow": false
+},
+{
+"file": "py-tui1.mp3",
+"text": "推",
+"slow": false
+},
+{
+"file": "py-tui3.mp3",
+"text": "腿",
+"slow": false
+},
+{
+"file": "py-tui4.mp3",
+"text": "退",
+"slow": false
+},
+{
+"file": "py-tun1.mp3",
+"text": "吞",
+"slow": false
+},
+{
+"file": "py-tuo1.mp3",
+"text": "脱",
+"slow": false
+},
+{
+"file": "py-tuo2.mp3",
+"text": "驮",
+"slow": false
+},
+{
+"file": "py-tuo3.mp3",
+"text": "妥",
+"slow": false
+},
+{
+"file": "py-tuo4.mp3",
+"text": "唾",
+"slow": false
+},
+{
+"file": "py-wa1.mp3",
+"text": "挖",
+"slow": false
+},
+{
+"file": "py-wa3.mp3",
+"text": "瓦",
+"slow": false
+},
+{
+"file": "py-wa4.mp3",
+"text": "袜",
+"slow": false
+},
+{
+"file": "py-wai1.mp3",
+"text": "歪",
+"slow": false
+},
+{
+"file": "py-wai4.mp3",
+"text": "外",
+"slow": false
+},
+{
+"file": "py-wan1.mp3",
+"text": "弯",
+"slow": false
+},
+{
+"file": "py-wan2.mp3",
+"text": "完",
+"slow": false
+},
+{
+"file": "py-wan3.mp3",
+"text": "晚",
+"slow": false
+},
+{
+"file": "py-wan4.mp3",
+"text": "万",
+"slow": false
+},
+{
+"file": "py-wang1.mp3",
+"text": "汪",
+"slow": false
+},
+{
+"file": "py-wang2.mp3",
+"text": "王",
+"slow": false
+},
+{
+"file": "py-wang3.mp3",
+"text": "网",
+"slow": false
+},
+{
+"file": "py-wang4.mp3",
+"text": "望",
+"slow": false
+},
+{
+"file": "py-wei1.mp3",
+"text": "微",
+"slow": false
+},
+{
+"file": "py-wei2.mp3",
+"text": "围",
+"slow": false
+},
+{
+"file": "py-wei3.mp3",
+"text": "委",
+"slow": false
+},
+{
+"file": "py-wei4.mp3",
+"text": "位",
+"slow": false
+},
+{
+"file": "py-wen1.mp3",
+"text": "温",
+"slow": false
+},
+{
+"file": "py-wen2.mp3",
+"text": "文",
+"slow": false
+},
+{
+"file": "py-wen3.mp3",
+"text": "稳",
+"slow": false
+},
+{
+"file": "py-wen4.mp3",
+"text": "问",
+"slow": false
+},
+{
+"file": "py-weng1.mp3",
+"text": "嗡",
+"slow": false
+},
+{
+"file": "py-wo1.mp3",
+"text": "窝",
+"slow": false
+},
+{
+"file": "py-wo3.mp3",
+"text": "我",
+"slow": false
+},
+{
+"file": "py-wo4.mp3",
+"text": "握",
+"slow": false
+},
+{
+"file": "py-wu1.mp3",
+"text": "屋",
+"slow": false
+},
+{
+"file": "py-wu2.mp3",
+"text": "无",
+"slow": false
+},
+{
+"file": "py-wu3.mp3",
+"text": "五",
+"slow": false
+},
+{
+"file": "py-wu4.mp3",
+"text": "物",
+"slow": false
+},
+{
+"file": "py-xi1.mp3",
+"text": "吸",
+"slow": false
+},
+{
+"file": "py-xi2.mp3",
+"text": "习",
+"slow": false
+},
+{
+"file": "py-xi3.mp3",
+"text": "喜",
+"slow": false
+},
+{
+"file": "py-xi4.mp3",
+"text": "细",
+"slow": false
+},
+{
+"file": "py-xia1.mp3",
+"text": "瞎",
+"slow": false
+},
+{
+"file": "py-xia2.mp3",
+"text": "峡",
+"slow": false
+},
+{
+"file": "py-xia4.mp3",
+"text": "下",
+"slow": false
+},
+{
+"file": "py-xian1.mp3",
+"text": "先",
+"slow": false
+},
+{
+"file": "py-xian2.mp3",
+"text": "闲",
+"slow": false
+},
+{
+"file": "py-xian3.mp3",
+"text": "显",
+"slow": false
+},
+{
+"file": "py-xian4.mp3",
+"text": "现",
+"slow": false
+},
+{
+"file": "py-xiang1.mp3",
+"text": "相",
+"slow": false
+},
+{
+"file": "py-xiang2.mp3",
+"text": "详",
+"slow": false
+},
+{
+"file": "py-xiang3.mp3",
+"text": "想",
+"slow": false
+},
+{
+"file": "py-xiang4.mp3",
+"text": "象",
+"slow": false
+},
+{
+"file": "py-xiao1.mp3",
+"text": "消",
+"slow": false
+},
+{
+"file": "py-xiao3.mp3",
+"text": "小",
+"slow": false
+},
+{
+"file": "py-xiao4.mp3",
+"text": "笑",
+"slow": false
+},
+{
+"file": "py-xie1.mp3",
+"text": "些",
+"slow": false
+},
+{
+"file": "py-xie2.mp3",
+"text": "鞋",
+"slow": false
+},
+{
+"file": "py-xie3.mp3",
+"text": "写",
+"slow": false
+},
+{
+"file": "py-xie4.mp3",
+"text": "械",
+"slow": false
+},
+{
+"file": "py-xin1.mp3",
+"text": "心",
+"slow": false
+},
+{
+"file": "py-xin4.mp3",
+"text": "信",
+"slow": false
+},
+{
+"file": "py-xing1.mp3",
+"text": "星",
+"slow": false
+},
+{
+"file": "py-xing2.mp3",
+"text": "行",
+"slow": false
+},
+{
+"file": "py-xing3.mp3",
+"text": "醒",
+"slow": false
+},
+{
+"file": "py-xing4.mp3",
+"text": "性",
+"slow": false
+},
+{
+"file": "py-xiong1.mp3",
+"text": "胸",
+"slow": false
+},
+{
+"file": "py-xiong2.mp3",
+"text": "雄",
+"slow": false
+},
+{
+"file": "py-xiu1.mp3",
+"text": "修",
+"slow": false
+},
+{
+"file": "py-xiu3.mp3",
+"text": "朽",
+"slow": false
+},
+{
+"file": "py-xiu4.mp3",
+"text": "袖",
+"slow": false
+},
+{
+"file": "py-xu1.mp3",
+"text": "需",
+"slow": false
+},
+{
+"file": "py-xu2.mp3",
+"text": "徐",
+"slow": false
+},
+{
+"file": "py-xu3.mp3",
+"text": "许",
+"slow": false
+},
+{
+"file": "py-xu4.mp3",
+"text": "续",
+"slow": false
+},
+{
+"file": "py-xuan1.mp3",
+"text": "宣",
+"slow": false
+},
+{
+"file": "py-xuan2.mp3",
+"text": "旋",
+"slow": false
+},
+{
+"file": "py-xuan3.mp3",
+"text": "选",
+"slow": false
+},
+{
+"file": "py-xuan4.mp3",
+"text": "绚",
+"slow": false
+},
+{
+"file": "py-xue1.mp3",
+"text": "靴",
+"slow": false
+},
+{
+"file": "py-xue2.mp3",
+"text": "学",
+"slow": false
+},
+{
+"file": "py-xue3.mp3",
+"text": "雪",
+"slow": false
+},
+{
+"file": "py-xue4.mp3",
+"text": "谑",
+"slow": false
+},
+{
+"file": "py-xun1.mp3",
+"text": "熏",
+"slow": false
+},
+{
+"file": "py-xun2.mp3",
+"text": "寻",
+"slow": false
+},
+{
+"file": "py-xun4.mp3",
+"text": "迅",
+"slow": false
+},
+{
+"file": "py-ya1.mp3",
+"text": "压",
+"slow": false
+},
+{
+"file": "py-ya2.mp3",
+"text": "牙",
+"slow": false
+},
+{
+"file": "py-ya3.mp3",
+"text": "哑",
+"slow": false
+},
+{
+"file": "py-ya4.mp3",
+"text": "讶",
+"slow": false
+},
+{
+"file": "py-yan1.mp3",
+"text": "烟",
+"slow": false
+},
+{
+"file": "py-yan2.mp3",
+"text": "研",
+"slow": false
+},
+{
+"file": "py-yan3.mp3",
+"text": "眼",
+"slow": false
+},
+{
+"file": "py-yan4.mp3",
+"text": "验",
+"slow": false
+},
+{
+"file": "py-yang1.mp3",
+"text": "央",
+"slow": false
+},
+{
+"file": "py-yang2.mp3",
+"text": "阳",
+"slow": false
+},
+{
+"file": "py-yang3.mp3",
+"text": "养",
+"slow": false
+},
+{
+"file": "py-yang4.mp3",
+"text": "样",
+"slow": false
+},
+{
+"file": "py-yao1.mp3",
+"text": "腰",
+"slow": false
+},
+{
+"file": "py-yao2.mp3",
+"text": "摇",
+"slow": false
+},
+{
+"file": "py-yao3.mp3",
+"text": "咬",
+"slow": false
+},
+{
+"file": "py-yao4.mp3",
+"text": "要",
+"slow": false
+},
+{
+"file": "py-ye3.mp3",
+"text": "也",
+"slow": false
+},
+{
+"file": "py-ye4.mp3",
+"text": "业",
+"slow": false
+},
+{
+"file": "py-yi1.mp3",
+"text": "一",
+"slow": false
+},
+{
+"file": "py-yi2.mp3",
+"text": "移",
+"slow": false
+},
+{
+"file": "py-yi3.mp3",
+"text": "以",
+"slow": false
+},
+{
+"file": "py-yi4.mp3",
+"text": "义",
+"slow": false
+},
+{
+"file": "py-yin1.mp3",
+"text": "因",
+"slow": false
+},
+{
+"file": "py-yin2.mp3",
+"text": "银",
+"slow": false
+},
+{
+"file": "py-yin3.mp3",
+"text": "引",
+"slow": false
+},
+{
+"file": "py-yin4.mp3",
+"text": "印",
+"slow": false
+},
+{
+"file": "py-ying1.mp3",
+"text": "英",
+"slow": false
+},
+{
+"file": "py-ying2.mp3",
+"text": "营",
+"slow": false
+},
+{
+"file": "py-ying3.mp3",
+"text": "影",
+"slow": false
+},
+{
+"file": "py-ying4.mp3",
+"text": "映",
+"slow": false
+},
+{
+"file": "py-yo1.mp3",
+"text": "哟",
+"slow": false
+},
+{
+"file": "py-yong1.mp3",
+"text": "拥",
+"slow": false
+},
+{
+"file": "py-yong3.mp3",
+"text": "永",
+"slow": false
+},
+{
+"file": "py-yong4.mp3",
+"text": "用",
+"slow": false
+},
+{
+"file": "py-you1.mp3",
+"text": "优",
+"slow": false
+},
+{
+"file": "py-you2.mp3",
+"text": "由",
+"slow": false
+},
+{
+"file": "py-you3.mp3",
+"text": "有",
+"slow": false
+},
+{
+"file": "py-you4.mp3",
+"text": "又",
+"slow": false
+},
+{
+"file": "py-yu2.mp3",
+"text": "于",
+"slow": false
+},
+{
+"file": "py-yu3.mp3",
+"text": "与",
+"slow": false
+},
+{
+"file": "py-yu4.mp3",
+"text": "育",
+"slow": false
+},
+{
+"file": "py-yuan1.mp3",
+"text": "冤",
+"slow": false
+},
+{
+"file": "py-yuan2.mp3",
+"text": "员",
+"slow": false
+},
+{
+"file": "py-yuan3.mp3",
+"text": "远",
+"slow": false
+},
+{
+"file": "py-yuan4.mp3",
+"text": "院",
+"slow": false
+},
+{
+"file": "py-yue1.mp3",
+"text": "约",
+"slow": false
+},
+{
+"file": "py-yue4.mp3",
+"text": "月",
+"slow": false
+},
+{
+"file": "py-yun1.mp3",
+"text": "晕",
+"slow": false
+},
+{
+"file": "py-yun2.mp3",
+"text": "云",
+"slow": false
+},
+{
+"file": "py-yun3.mp3",
+"text": "允",
+"slow": false
+},
+{
+"file": "py-yun4.mp3",
+"text": "运",
+"slow": false
+},
+{
+"file": "py-za1.mp3",
+"text": "咂",
+"slow": false
+},
+{
+"file": "py-za2.mp3",
+"text": "杂",
+"slow": false
+},
+{
+"file": "py-za3.mp3",
+"text": "咋",
+"slow": false
+},
+{
+"file": "py-zai1.mp3",
+"text": "灾",
+"slow": false
+},
+{
+"file": "py-zai3.mp3",
+"text": "宰",
+"slow": false
+},
+{
+"file": "py-zai4.mp3",
+"text": "在",
+"slow": false
+},
+{
+"file": "py-zan2.mp3",
+"text": "咱",
+"slow": false
+},
+{
+"file": "py-zan3.mp3",
+"text": "攒",
+"slow": false
+},
+{
+"file": "py-zan4.mp3",
+"text": "赞",
+"slow": false
+},
+{
+"file": "py-zang4.mp3",
+"text": "葬",
+"slow": false
+},
+{
+"file": "py-zao1.mp3",
+"text": "遭",
+"slow": false
+},
+{
+"file": "py-zao2.mp3",
+"text": "凿",
+"slow": false
+},
+{
+"file": "py-zao3.mp3",
+"text": "早",
+"slow": false
+},
+{
+"file": "py-zao4.mp3",
+"text": "造",
+"slow": false
+},
+{
+"file": "py-ze2.mp3",
+"text": "则",
+"slow": false
+},
+{
+"file": "py-zei2.mp3",
+"text": "贼",
+"slow": false
+},
+{
+"file": "py-zen3.mp3",
+"text": "怎",
+"slow": false
+},
+{
+"file": "py-zeng1.mp3",
+"text": "增",
+"slow": false
+},
+{
+"file": "py-zha1.mp3",
+"text": "渣",
+"slow": false
+},
+{
+"file": "py-zha2.mp3",
+"text": "闸",
+"slow": false
+},
+{
+"file": "py-zha3.mp3",
+"text": "眨",
+"slow": false
+},
+{
+"file": "py-zha4.mp3",
+"text": "炸",
+"slow": false
+},
+{
+"file": "py-zhai1.mp3",
+"text": "摘",
+"slow": false
+},
+{
+"file": "py-zhai2.mp3",
+"text": "宅",
+"slow": false
+},
+{
+"file": "py-zhai3.mp3",
+"text": "窄",
+"slow": false
+},
+{
+"file": "py-zhai4.mp3",
+"text": "债",
+"slow": false
+},
+{
+"file": "py-zhan1.mp3",
+"text": "沾",
+"slow": false
+},
+{
+"file": "py-zhan3.mp3",
+"text": "展",
+"slow": false
+},
+{
+"file": "py-zhan4.mp3",
+"text": "战",
+"slow": false
+},
+{
+"file": "py-zhang1.mp3",
+"text": "张",
+"slow": false
+},
+{
+"file": "py-zhang3.mp3",
+"text": "掌",
+"slow": false
+},
+{
+"file": "py-zhang4.mp3",
+"text": "帐",
+"slow": false
+},
+{
+"file": "py-zhao1.mp3",
+"text": "招",
+"slow": false
+},
+{
+"file": "py-zhao3.mp3",
+"text": "找",
+"slow": false
+},
+{
+"file": "py-zhao4.mp3",
+"text": "照",
+"slow": false
+},
+{
+"file": "py-zhe1.mp3",
+"text": "遮",
+"slow": false
+},
+{
+"file": "py-zhe2.mp3",
+"text": "哲",
+"slow": false
+},
+{
+"file": "py-zhe3.mp3",
+"text": "者",
+"slow": false
+},
+{
+"file": "py-zhe4.mp3",
+"text": "这",
+"slow": false
+},
+{
+"file": "py-zhen1.mp3",
+"text": "真",
+"slow": false
+},
+{
+"file": "py-zhen3.mp3",
+"text": "枕",
+"slow": false
+},
+{
+"file": "py-zhen4.mp3",
+"text": "阵",
+"slow": false
+},
+{
+"file": "py-zheng1.mp3",
+"text": "争",
+"slow": false
+},
+{
+"file": "py-zheng3.mp3",
+"text": "整",
+"slow": false
+},
+{
+"file": "py-zheng4.mp3",
+"text": "正",
+"slow": false
+},
+{
+"file": "py-zhi1.mp3",
+"text": "知",
+"slow": false
+},
+{
+"file": "py-zhi2.mp3",
+"text": "直",
+"slow": false
+},
+{
+"file": "py-zhi3.mp3",
+"text": "指",
+"slow": false
+},
+{
+"file": "py-zhi4.mp3",
+"text": "志",
+"slow": false
+},
+{
+"file": "py-zhong1.mp3",
+"text": "中",
+"slow": false
+},
+{
+"file": "py-zhong3.mp3",
+"text": "种",
+"slow": false
+},
+{
+"file": "py-zhong4.mp3",
+"text": "众",
+"slow": false
+},
+{
+"file": "py-zhou1.mp3",
+"text": "周",
+"slow": false
+},
+{
+"file": "py-zhou2.mp3",
+"text": "轴",
+"slow": false
+},
+{
+"file": "py-zhou4.mp3",
+"text": "宙",
+"slow": false
+},
+{
+"file": "py-zhu1.mp3",
+"text": "珠",
+"slow": false
+},
+{
+"file": "py-zhu2.mp3",
+"text": "逐",
+"slow": false
+},
+{
+"file": "py-zhu3.mp3",
+"text": "主",
+"slow": false
+},
+{
+"file": "py-zhu4.mp3",
+"text": "住",
+"slow": false
+},
+{
+"file": "py-zhua1.mp3",
+"text": "抓",
+"slow": false
+},
+{
+"file": "py-zhuan1.mp3",
+"text": "专",
+"slow": false
+},
+{
+"file": "py-zhuan3.mp3",
+"text": "转",
+"slow": false
+},
+{
+"file": "py-zhuan4.mp3",
+"text": "赚",
+"slow": false
+},
+{
+"file": "py-zhuang1.mp3",
+"text": "装",
+"slow": false
+},
+{
+"file": "py-zhuang4.mp3",
+"text": "状",
+"slow": false
+},
+{
+"file": "py-zhui1.mp3",
+"text": "追",
+"slow": false
+},
+{
+"file": "py-zhui4.mp3",
+"text": "坠",
+"slow": false
+},
+{
+"file": "py-zhun3.mp3",
+"text": "准",
+"slow": false
+},
+{
+"file": "py-zhuo1.mp3",
+"text": "桌",
+"slow": false
+},
+{
+"file": "py-zhuo2.mp3",
+"text": "浊",
+"slow": false
+},
+{
+"file": "py-zi1.mp3",
+"text": "资",
+"slow": false
+},
+{
+"file": "py-zi3.mp3",
+"text": "仔",
+"slow": false
+},
+{
+"file": "py-zi4.mp3",
+"text": "自",
+"slow": false
+},
+{
+"file": "py-zong1.mp3",
+"text": "综",
+"slow": false
+},
+{
+"file": "py-zong3.mp3",
+"text": "总",
+"slow": false
+},
+{
+"file": "py-zong4.mp3",
+"text": "纵",
+"slow": false
+},
+{
+"file": "py-zou3.mp3",
+"text": "走",
+"slow": false
+},
+{
+"file": "py-zou4.mp3",
+"text": "奏",
+"slow": false
+},
+{
+"file": "py-zu1.mp3",
+"text": "租",
+"slow": false
+},
+{
+"file": "py-zu2.mp3",
+"text": "族",
+"slow": false
+},
+{
+"file": "py-zu3.mp3",
+"text": "组",
+"slow": false
+},
+{
+"file": "py-zuan1.mp3",
+"text": "钻",
+"slow": false
+},
+{
+"file": "py-zuan4.mp3",
+"text": "攥",
+"slow": false
+},
+{
+"file": "py-zui3.mp3",
+"text": "嘴",
+"slow": false
+},
+{
+"file": "py-zui4.mp3",
+"text": "最",
+"slow": false
+},
+{
+"file": "py-zun1.mp3",
+"text": "尊",
+"slow": false
+},
+{
+"file": "py-zuo2.mp3",
+"text": "昨",
+"slow": false
+},
+{
+"file": "py-zuo3.mp3",
+"text": "左",
+"slow": false
+},
+{
+"file": "py-zuo4.mp3",
+"text": "作",
+"slow": false
 }
 ]
