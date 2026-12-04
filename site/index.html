@@ -261,7 +261,29 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
 .cell .hw{touch-action:none}
 .cell.big{width:min(340px,84vw)}
 .card.drawing .facts{display:none}
-@media(max-width:600px){.card{min-height:640px}.backgrid{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:12px}.facts dl{text-align:left}.keys{display:none}}
+@media(max-width:600px){
+/* gsm: elke kant even hoog als zijn eigen inhoud (anders is de voorkant even hoog als de lange achterkant
+   en moet je voor elke kaart scrollen). De kant die je niet ziet, telt niet mee voor de hoogte. */
+.card{min-height:0;align-items:start}
+.card:not(.flip) .back,.card.flip .front{position:absolute;inset:0;overflow:hidden}
+/* gsm: kleinere kop (de uitleg staat er al op elke tab), minder witruimte, zodat de oefening meteen in beeld is */
+.top{padding:10px 16px 10px}
+.top h1{font-size:26px}
+.top p:not(.note){display:none}
+.top .note{margin:4px 0 0;font-size:11px}
+.wrap{padding-top:12px}
+.prog{margin:10px 0 6px}
+.flipbtn{margin-top:12px}
+.face,.exbox{padding:16px}
+.exbox{margin-top:12px;gap:12px}
+.exbox h2{font-size:24px}
+.chip{padding:0 13px}
+.deck{padding:0 14px}
+/* tabbalk: rechts laten vervagen, zodat je ziet dat er nog tabs zijn */
+.tabs{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.tabs.end{-webkit-mask-image:none;mask-image:none}
+}
+@media(max-width:600px){.backgrid{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:12px}.facts dl{text-align:left}.keys{display:none}}
 /* jezelf opnemen */
 .chkres{text-align:center;margin-top:4px}
 .chkres:empty{display:none}
@@ -676,7 +698,14 @@ function rate(r){
   if(r===3){box[cur.id]=Math.min(3,Math.max(2,b+1)); hard.delete(cur.id); const p=(due[cur.id]&&due[cur.id].iv)||0, iv=IV.find(x=>x>p)||IV[IV.length-1]; due[cur.id]={d:t+iv,iv};}
   store.set("hz-box",box); saveHard(); store.set("hz-due",due); practiced();
   const was=st.les; chips(); if(was!==st.les){ build(); return; }
-  next();
+  next(); cardInView();
+}
+// gsm: na het beoordelen staat de volgende kaart weer bovenaan (onder de tabbalk), niet ergens boven je
+function cardInView(){
+  if(!phone()) return;
+  const p = $("track")?.closest(".prog"), tb = $("tabs"); if(!p) return;
+  const top = p.getBoundingClientRect().top - (tb ? tb.offsetHeight : 0) - 6;
+  if(Math.abs(top) > 4) window.scrollTo({top: window.scrollY + top, behavior: "smooth"});
 }
 function progress(){
   const sel=D.filter(inSel), n=sel.length;
@@ -757,12 +786,20 @@ function selName(){
 }
 function show(){
   stopEx();
-  $("tabs").innerHTML = VIEWS.map(([k,n])=>`<button type="button" data-view="${k}" aria-pressed="${st.view===k}">${n}</button>`).join("");
+  const tb = $("tabs"), tsx = tb.scrollLeft;
+  tb.innerHTML = VIEWS.map(([k,n])=>`<button type="button" data-view="${k}" aria-pressed="${st.view===k}">${n}</button>`).join("");
+  // gsm: de tabbalk niet terug naar links laten springen, en de gekozen tab in beeld houden
+  tb.scrollLeft = tsx; const ab = tb.querySelector("[aria-pressed=true]");
+  if(ab && (ab.offsetLeft < tb.scrollLeft || ab.offsetLeft + ab.offsetWidth > tb.scrollLeft + tb.clientWidth)) tb.scrollLeft = ab.offsetLeft - 12;
+  tabsEnd();
   $("selbar").hidden = !usesSel();
   $("v-cards").hidden = st.view!=="cards";
   EXV.hidden = st.view==="cards";
   if(st.view==="cards") build(); else startView();
 }
+// tabbalk helemaal naar rechts gescrold: niet meer laten vervagen
+function tabsEnd(){ const tb = $("tabs"); if(tb) tb.classList.toggle("end", tb.scrollLeft + tb.clientWidth >= tb.scrollWidth - 4); }
+$("tabs").addEventListener("scroll", tabsEnd, {passive:true}); addEventListener("resize", tabsEnd);
 function refresh(){ if(st.view==="cards") build(); else { stopEx(); startView(); } }
 function startView(){ ({test:testIntro, listen:listenIntro, tones:()=>st.tview==="table"?klankView():tonesStart(), type:typeIntro, zin:zinView, spel:()=>st.gview==="puz"?puzIntro():memIntro(), dict:dictView, print:sheetView})[st.view](); }
 function stopEx(){ if(ex){ clearInterval(ex.tick); clearTimeout(ex.auto); } ex = null; dlgTok++; recReset(); srStop(); stopSound(); }
