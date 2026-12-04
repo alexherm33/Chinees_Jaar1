@@ -1472,34 +1472,63 @@ const DICT_ERR = {"no-speech":"Ik hoorde niets. Tik nog eens en zeg het iets lui
   "network":"Spraakherkenning heeft internet nodig."};
 // Niet wachten op onend van de browser: die komt op sommige toestellen laat of nooit, en dan bleef de knop
 // op "Klaar" hangen. Een eindresultaat zoekt meteen op; "Klaar" rondt na hoogstens 1,5 s af.
+// iPhone (zeker als app op het beginscherm): elke keer een nieuwe herkenning maken, of starten terwijl de
+// vorige nog niet helemaal gestopt is, geeft de tweede keer niets. Daarom: één herkenning hergebruiken,
+// zacht stoppen (stop, geen abort) en pas opnieuw starten als de vorige echt klaar is.
+let DSR = null, DSRbusy = false, DSRwait = null;
+function dictSR(){
+  if(!DSR){ const x = DSR = new SR();
+    // volgende start pas na dit "end" (even later, anders hoort de onend van de nieuwe keer dit "end" nog)
+    x.addEventListener("end", ()=>{ if(DSR!==x) return; DSRbusy = false; const f = DSRwait; DSRwait = null; if(f) setTimeout(f, 150); }); }
+  return DSR;
+}
 function dictListen(retry){
   if(!SR) return;
   if(srObj && srObj.dict){ srObj.finish(); return; }   // nog eens tikken = klaar met praten
   stopSound(); dlgTok++; srStop(); recReset(); clearTimeout(dDeb);
-  let r; try{ r = new SR(); }catch(e){ dMsg("Spraakherkenning starten lukte niet."); return; }
-  srObj = r; r.dict = true; r.lang = SRLANG[dlang()]; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
-  let heard = "", err = "", done = false, wd = 0;
+  let r; try{ r = dictSR(); }catch(e){ dMsg("Spraakherkenning starten lukte niet."); return; }
+  const me = {}; srObj = r; r.sess = me; r.dict = true; r.lang = SRLANG[dlang()]; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
+  let heard = "", err = "", done = false, wd = 0, started = false;
   const t0 = Date.now();
   const end = () => {
     if(done) return; done = true; clearTimeout(wd);
-    if(srObj!==r) return;     // intussen elders gestopt (andere taal of tab): niets meer doen
-    srStop();                 // los van de herkenning: wat er nog komt, telt niet meer
+    if(srObj!==r || r.sess!==me) return;     // intussen elders gestopt (andere taal of tab): niets meer doen
+    // los van de herkenning (wat er nog komt, telt niet meer), en zacht stoppen
+    srObj = null; r.onresult = r.onerror = r.onend = null; try{ r.stop(); }catch(e){}
     setDictBtn(false);
     if(heard){ dMsg(""); st.dq = heard; savePref(); dictLookup(heard); return; }
     // meteen afgebroken (de microfoon was nog niet vrij van de vorige keer): één keer opnieuw proberen
     if(!retry && (err==="aborted" || err==="audio-capture") && Date.now()-t0 < 1000){ setTimeout(()=>{ if(!srObj) dictListen(true); }, 300); return; }
     dMsg(err in DICT_ERR ? DICT_ERR[err] : err ? "Spraakherkenning lukte niet in deze browser. Typ of plak de tekens hieronder." : "Ik heb je niet verstaan. Probeer opnieuw.");
   };
-  r.finish = () => { try{ r.stop(); }catch(e){} clearTimeout(wd); wd = setTimeout(end, 1500); };
-  r.onresult = e => {
-    heard = [...e.results].map(x=>x[0].transcript).join(""); const q = $("dq"); if(q) q.value = heard;
-    if(e.results.length && e.results[e.results.length-1].isFinal) end();
+  r.finish = () => { if(done || srObj!==r || r.sess!==me) return;
+    // nog niet aan het luisteren (wachten tot de vorige keer gestopt is): gewoon annuleren
+    if(!started){ done = true; clearTimeout(wd); if(DSRwait===go) DSRwait = null; srObj = null; setDictBtn(false); dMsg(""); return; }
+    try{ r.stop(); }catch(e){} clearTimeout(wd); wd = setTimeout(end, 1500); };
+  const go = () => {
+    if(srObj!==r || r.sess!==me || done) return;
+    // pas hier de handlers: anders zou het "end" van de vorige keer deze keer meteen beëindigen
+    r.onresult = e => {
+      heard = [...e.results].map(x=>x[0].transcript).join(""); const q = $("dq"); if(q) q.value = heard;
+      if(e.results.length && e.results[e.results.length-1].isFinal) end();
+    };
+    r.onerror = e => { err = e.error || "x"; };
+    r.onend = end;
+    try{ r.start(); DSRbusy = true; started = true; }catch(e){
+      srObj = null; r.onresult = r.onerror = r.onend = null;
+      if(!retry){ DSR = null; DSRbusy = false; dictListen(true); return; }   // deze herkenning zit vast: een nieuwe maken
+      setDictBtn(false); dMsg("Spraakherkenning starten lukte niet. Probeer opnieuw."); return; }
+    wd = setTimeout(()=>r.finish(), 15000);   // nooit langer dan 15 s luisteren
   };
-  r.onerror = e => { err = e.error || "x"; };
-  r.onend = end;
-  try{ r.start(); }catch(e){ srObj = null; setDictBtn(false); dMsg("Spraakherkenning starten lukte niet. Probeer opnieuw."); return; }
-  wd = setTimeout(()=>r.finish(), 15000);   // nooit langer dan 15 s luisteren
   setDictBtn(true); dMsg(`Ik luister… zeg een ${{zh:"Chinees", nl:"Nederlands", en:"Engels"}[dlang()]} woord.`);
+  if(!DSRbusy) go();
+  else {   // de vorige keer is nog bezig met stoppen: wachten op "end" (hoogstens 0,8 s)
+    DSRwait = go; try{ r.stop(); }catch(e){}
+    // nog geen "end": hard afbreken en nog even wachten (het "end" daarvan start ons ook)
+    setTimeout(()=>{ if(DSRwait===go){ try{ r.abort(); }catch(e){} } }, 800);
+    // nog steeds niet: deze herkenning zit vast, met een nieuwe opnieuw beginnen
+    setTimeout(()=>{ if(DSRwait===go){ DSRwait = null; DSR = null; DSRbusy = false; if(srObj===r && r.sess===me){ srObj = null; r.onresult = r.onerror = r.onend = null; dictListen(retry); } } }, 1200);
+  }
 }
 async function dictLookup(text){
   const tok = ++dTok, box = $("dres"); if(!box) return;
