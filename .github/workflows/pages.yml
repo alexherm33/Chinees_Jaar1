@@ -34,8 +34,8 @@ jobs:
         run: |
           pip install edge-tts==7.4.2
           python tools/make_audio.py
-      - name: Versie (datum en uur van publicatie) onderaan de pagina zetten
-        run: sed -i "s|__VERSION__|$(TZ=Europe/Brussels date +'%d-%m-%Y %H:%M')|" site/index.html
+      - name: Versie (nummer van de publicatie, datum en uur) in de instellingen zetten
+        run: sed -i "s|__VERSION__|${{ github.run_number }} ($(TZ=Europe/Brussels date +'%d-%m-%Y %H:%M'))|" site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

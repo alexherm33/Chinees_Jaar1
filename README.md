@@ -2,8 +2,14 @@
 
 48 tekens en 215 woorden Chinees, met trekvolgorde en uitspraak.
 
-Tabbladen bovenaan de pagina:
+Bovenaan staan 5 tabbladen: **Vandaag**, **Oefenen**, **Zinnen**, **Spelen** en **Opzoeken**.
+Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen of Oefenblad.
 
+- **Vandaag**: één knop voor een gemengde oefening van 12 vragen: kaarten die je moet
+  herhalen of nog niet kent, 2 tonen, 2 getallen en een grammaticazinnetje. Daaronder je
+  **Voortgang**: een kalender van 12 weken (hoe donkerder, hoe meer je die dag oefende; hij
+  begint te tellen vanaf deze versie) en per les hoeveel kaarten je kent. Tik op een les om
+  die kaarten te openen.
 - **Kaarten**: flashcards per les of thema. Kaarten die je op *Nog niet* zet of
   fout hebt in een oefening komen in de stapel **Moeilijk**. Met **Opnemen** neem je
   jezelf op en hoor je daarna het voorbeeld en jezelf na elkaar (de opname blijft op je
@@ -11,6 +17,9 @@ Tabbladen bovenaan de pagina:
   daarna zie je een groen vinkje als je het juiste woord zei, of wat de app hoorde (tekens
   met pinyin, de verkeerde in het rood). Tonen kan de herkenning niet goed controleren. Verandert een toon als je het uitspreekt (你好 nǐ hǎo klinkt als ní hǎo,
   不 en 一), dan staat dat onder **Toonverandering**.
+  Op de achterkant van een teken staat bij **Zelfde deel** welke andere tekens hetzelfde
+  onderdeel hebben (bv. 亻 in 你, 他, 什); bij een woord staan de **Tekens** waaruit het
+  bestaat. Tik erop om die kaart te openen.
 - **Toets**: 20 vragen, 15 seconden per vraag, met score en een lijst van je fouten.
 - **Luisteren**: je hoort een teken of woord en kiest het juiste uit 4.
 - **Tonen**: je hoort een lettergreep (of twee) en kiest de toon. In stappen: eerst
@@ -21,10 +30,17 @@ Tabbladen bovenaan de pagina:
   standaardlijst. Een leeg vakje betekent: geen gewoon teken met die toon (meestal bestaat
   de combinatie niet, soms alleen als uitroep of in een zeldzaam teken).
 - **Typen**: pinyin typen met toonnummers (`ni3 hao3`, `v` = ü).
+- **Getallen**: 10 vragen over getallen tot 999, de klok, dagen en maanden, en geld
+  (二十五块五 = ¥25,50). Je hoort of leest het en kiest het antwoord, of omgekeerd.
+  Gebruikt de stem van je toestel.
+- **Oefenblad**: afdrukbaar blad met vakjes om over te trekken en trekvolgorde.
 - **Zinnen**: korte dialogen met audio (zelf samengesteld, niet uit de cursus).
   Ook hier kun je jezelf opnemen. Bij **Rollenspel** speelt de app de ene persoon en
   zeg jij de zinnen van de andere; de spraakherkenning van je browser kijkt of je de
   juiste woorden zegt (Chrome, Edge, Safari; anders kijk je zelf). Gratis, geen account nodig.
+  Bij **Grammatica** staan 10 zinspatronen (吗, 呢, 很, 不, 也, 是, 的, vraagwoorden, 要, 请)
+  met een korte uitleg en de zinnen uit de dialogen; oefenen doe je door het ontbrekende
+  woord te kiezen. De uitleg is zelf geschreven: kijk ze na met de cursus.
 - **Spelen**: **Memory** (zoek het teken bij de betekenis, de pinyin of de klank) en
   **Zinpuzzel** (zet de woorden van een zin uit Zinnen in de juiste volgorde).
   Zinnen die in de Zinpuzzel of het Rollenspel niet in één keer lukken, krijgen bij
@@ -63,7 +79,6 @@ Tabbladen bovenaan de pagina:
   3. `kaikki.org-dictionary-Dutch.jsonl` van kaikki.org downloaden, dan
      `powershell -File tools/make_nl.ps1 -Src kaikki.org-dictionary-Dutch.jsonl -En site/dict/en -Out site/dict/nl`
      (duurt een paar minuten)
-- **Oefenblad**: afdrukbaar blad met vakjes om over te trekken en trekvolgorde.
 
 Met het tandwieltje bovenaan open je de **Instellingen**: licht of donker, het dagdoel
 (5, 10, 20 of 30 kaarten), de uitspraak meteen laten afspelen als je een kaart omdraait,
@@ -107,8 +122,8 @@ Dubbelklikken op `site/index.html` werkt niet helemaal (de browser blokkeert
 
 Een geïnstalleerde app haalt de nieuwe versie zelf op zodra er internet is.
 Zie je toch de oude versie, sluit de app dan helemaal af en open ze opnieuw.
-Bij Instellingen staat **Versie**: de datum en het uur van de laatste publicatie
-(GitHub vult dat zelf in). Zo zie je of je klasgenoten de nieuwste versie hebben.
+Bij Instellingen staat **Versie**: het nummer van de publicatie, met de datum en het uur
+(GitHub vult dat zelf in, bv. `57 (04-12-2026 21:30)`). Zo zie je of je klasgenoten de nieuwste versie hebben.
 Lokaal geopend staat er *lokaal (nog niet gepubliceerd)*.
 Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook `hanzi-core-v1` naar `v2`.
 Verander je een bestaande opname (ander teken in `tools/speak.json`), zet die dan in

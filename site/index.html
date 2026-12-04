@@ -23,7 +23,8 @@
    COLOUR paper white ground, lacquer red #c8102e, ink black, gold #e3a417 accent for "ken ik"
    TYPE Noto Serif SC for hanzi + Figtree for text
    LAYOUT modest title + lesson chips, card centred full width, rating buttons beneath, list of all cards below */
-:root{color-scheme:light dark;--bg:light-dark(#fbf7f2,#17110f);--ink:light-dark(#1b1414,#f4ece6);--mut:light-dark(#6d5f5a,#b9aaa3);--red:light-dark(#c8102e,#ff5a6a);--redsoft:light-dark(#f6d7d9,#4a1f24);--card:light-dark(#ffffff,#231917);--line:light-dark(#ead9d4,#3c2c29);--gold:light-dark(#b97c00,#f0b43a);--goldsoft:light-dark(#fcefc9,#3d3018);--grid:light-dark(#f0a7ae,#7a2c35)}
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f2,#17110f);--ink:light-dark(#1b1414,#f4ece6);--mut:light-dark(#6d5f5a,#b9aaa3);--red:light-dark(#c8102e,#ff5a6a);--redsoft:light-dark(#f6d7d9,#4a1f24);--card:light-dark(#ffffff,#231917);--line:light-dark(#ead9d4,#3c2c29);--gold:light-dark(#b97c00,#f0b43a);--goldsoft:light-dark(#fcefc9,#3d3018);--grid:light-dark(#f0a7ae,#7a2c35);--paper:light-dark(#faf8f5,#241c19);--paperink:light-dark(#1c1917,#f4ece6);--paperline:light-dark(#ebe6dc,#3a2e2a);--pink:light-dark(#c2577a,#f08fae);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E")}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -47,11 +48,26 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .track i{display:block;height:100%}
 .track .k{background:var(--gold)}.track .b{background:var(--grid)}
 .prog b{color:var(--ink);white-space:nowrap}
-.stage{perspective:1400px;margin-top:6px}
-.card{position:relative;width:100%;min-height:520px;border:0;padding:0;background:none;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1);display:grid;text-align:left}
-.card.flip{transform:rotateY(180deg)}
-.face{position:relative;grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:2px solid var(--red);border-radius:18px;padding:22px;display:flex;flex-direction:column;box-shadow:0 10px 0 -4px var(--redsoft)}
+.stage{perspective:1200px;margin-top:6px}
+/* de kaart: dik papier dat je omdraait (wat veerkrachtig) en een beetje optilt */
+.card{position:relative;width:100%;min-height:520px;border:0;padding:0;background:none;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.34,1.35,.64,1),scale .25s ease;display:grid;text-align:left}
+.card.flip{transform:rotateY(180deg);cursor:grab;touch-action:pan-y}
+.card.flip.fits{touch-action:none}
+.card.lift{scale:1.025}
+.face{position:relative;grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--grain),var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:18px;padding:22px;display:flex;flex-direction:column;
+  box-shadow:0 10px 25px -5px light-dark(rgba(45,35,20,.08),rgba(0,0,0,.45)),0 4px 10px -2px light-dark(rgba(45,35,20,.04),rgba(0,0,0,.3));transition:box-shadow .25s ease}
+.card.lift .face,.card.drag .face{box-shadow:0 26px 45px -12px light-dark(rgba(45,35,20,.2),rgba(0,0,0,.6)),0 10px 18px -6px light-dark(rgba(45,35,20,.08),rgba(0,0,0,.35))}
 .back{transform:rotateY(180deg)}
+/* vegen: kaart volgt je vinger, met een stempel van wat je kiest */
+.card.drag{transition:none;cursor:grabbing;user-select:none;-webkit-user-select:none}
+.card.fly{transition:transform .28s ease-in}
+.card.noanim,.card.noanim .face{transition:none}
+.card.enter{animation:cardin .25s ease-out}
+@keyframes cardin{from{opacity:0;scale:.96}}
+.swt{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;z-index:5;display:grid;place-items:start center;padding-top:26px;background:color-mix(in srgb,var(--c) 13%,transparent);transition:opacity .15s}
+.swt b{border:3px solid var(--c);color:var(--c);background:var(--paper);padding:4px 16px;border-radius:10px;font-size:22px;font-weight:800;transform:rotate(-6deg) scale(.9);transition:transform .15s}
+.swt.on b{transform:rotate(-6deg) scale(1.05)}
+.swt.no{--c:var(--red)}.swt.mid{--c:var(--pink)}.swt.yes{--c:var(--gold)}
 .tag{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut);font-weight:600}
 .tag span:last-child{color:var(--red)}
 .mid{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;padding:10px 0}
@@ -59,7 +75,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .hint{color:var(--mut);font-size:15px}
 .cell{position:relative;width:min(200px,46vw);aspect-ratio:1;border:2px solid var(--red);flex:none}
 .cell svg{position:absolute;inset:0;width:100%;height:100%}
-.cell .hz{position:absolute;inset:0;display:grid;place-items:center;font-size:min(150px,34vw);line-height:1;color:var(--ink)}
+.cell .hz{position:absolute;inset:0;display:grid;place-items:center;font-size:min(150px,34vw);line-height:1;color:inherit}
 .cell.multi .hz{font-size:min(84px,19vw)}
 .cell .hw{position:absolute;inset:0}
 .cell .hw svg{position:static}
@@ -193,6 +209,44 @@ h2.sec{font-size:22px;margin:40px 0 4px}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}
 .seg button{min-height:44px;padding:0 18px;border:0;background:var(--card);font-weight:700;color:var(--mut)}
 .seg button[aria-pressed=true]{background:var(--red);color:#fff}
+/* onder Oefenen: de oefenvormen (op gsm zijwaarts scrollen) */
+.subnav{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none;margin:0 0 4px}
+.subnav button{flex:none;padding:0 14px}
+/* opbouw van tekens op de achterkant */
+.parts{display:flex;flex-direction:column;gap:4px}
+.parts > span{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.parts .pk{min-width:1.6em;color:var(--mut)}
+.parts small{color:var(--mut);font-size:13px;margin-left:4px}
+.plink{min-width:40px;min-height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;padding:0 4px}
+.plink:hover{border-color:var(--red)}
+/* Getallen en Grammatica */
+.onum .opt{font-size:clamp(20px,4.5vw,26px);text-align:center;padding:12px 12px 12px 30px}
+.gramq{letter-spacing:.04em}
+.mixtag{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--red)}
+.grams{display:grid;gap:8px;margin-top:12px}
+.gram{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:4px 14px}
+.gram summary{display:flex;gap:12px;align-items:baseline;min-height:44px;padding-top:10px;cursor:pointer;font-weight:700}
+.gram summary .hz{font-size:22px;color:var(--red);white-space:nowrap}
+.gram p{margin:4px 0 10px}
+.gline{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.gline .say{flex:none;min-height:40px;padding:0 10px}
+.gline .hz{font-size:20px}
+/* Vandaag: voortgang */
+.prog2{align-items:stretch;text-align:left}
+.prog2 h2{text-align:center}
+.psum{margin-top:8px}
+.psum h3{margin:0;font-size:17px}
+.psum h3 small{font-weight:600;color:var(--mut);font-size:14px;margin-left:6px}
+.psum .bar{margin-top:6px}
+.prow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:40px;padding:4px 8px;border:0;border-radius:10px;background:none;color:var(--ink);text-align:left;font-size:14px}
+.prow:hover{background:var(--bg)}
+.prow span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .track{height:10px}
+.cal{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;width:100%;max-width:420px;align-self:center}
+.cal i{aspect-ratio:1;border-radius:3px;background:var(--line)}
+.cal i.fut{background:none}
+.cal i.l1{background:var(--redsoft)}.cal i.l2{background:var(--grid)}.cal i.l3{background:var(--red);opacity:.75}.cal i.l4{background:var(--red)}
+.cal i.now{outline:2px solid var(--ink);outline-offset:1px}
 .klank .search{max-width:440px;margin:0}
 .klist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:12px}
 .kl{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px 10px}
@@ -294,8 +348,8 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
 .chip{padding:0 13px}
 .deck{padding:0 14px}
 /* tabbalk: rechts laten vervagen, zodat je ziet dat er nog tabs zijn */
-.tabs{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
-.tabs.end{-webkit-mask-image:none;mask-image:none}
+.tabs,.subnav{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.tabs.end,.subnav.end{-webkit-mask-image:none;mask-image:none}
 }
 @media(max-width:600px){.backgrid{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:12px}.facts dl{text-align:left}.keys{display:none}}
 /* jezelf opnemen */
@@ -376,7 +430,7 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
 .rpres{font-size:13px;font-weight:700}.rpres.yes{color:#1d9b4a}.rpres.nope{color:var(--red)}
 #rpgo svg{width:20px;height:20px;fill:currentColor;vertical-align:-4px;margin-right:6px}
 #rpgo.listen{animation:recp 1.2s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.card{transition:none}.say.rec.on,.dsay.on,#rpgo.listen{animation:none}}
+@media(prefers-reduced-motion:reduce){.card,.card.fly,.face{transition:none}.card.enter{animation:none}.card.lift{scale:none}.say.rec.on,.dsay.on,#rpgo.listen{animation:none}}
 </style>
 </head>
 <body>
@@ -390,6 +444,7 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
 </header>
 <nav class="tabs" id="tabs" aria-label="Oefenvorm"></nav>
 <main class="wrap">
+  <div id="subnav"></div>
   <div id="selbar">
   <div class="bar" id="decks"></div>
   <div class="bar scr" id="lessons"></div>
@@ -437,7 +492,7 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
       <b>iPhone (Safari):</b> tik op de deelknop (vierkantje met pijl omhoog) en dan <i>Zet op beginscherm</i>.</p>
       <p>De kaarten werken daarna ook zonder internet. Het geluid wordt bewaard zodra je het één keer hebt afgespeeld, of meteen allemaal: <button class="inl" id="offline" type="button">Alle audio offline bewaren</button> <span id="appmsg" aria-live="polite"></span></p>
     </div>
-    <p class="ver">Versie: <span id="ver">__VERSION__</span>. Vergelijk met je klasgenoten: heb jij een oudere datum, sluit de app dan helemaal af en open ze opnieuw (met internet).</p>
+    <p class="ver">Versie: <span id="ver">__VERSION__</span></p>
     </section>
   </div>
 </dialog>
@@ -475,7 +530,8 @@ const isDue = d => !!due[d.id] && due[d.id].d<=dayNo();
 const GOALS = [5,10,20,30];
 const goal = () => GOALS.includes(+st.goal) ? +st.goal : 10;
 let days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0});
-const ST_DEF = {deck:"c",les:"all",mode:"nl",view:"cards",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",goal:10,autoplay:0,tmix:false,gview:"mem",gpair:"nl",ppy:true,zview:"read",rpd:0,rpr:"B",rpl:"text"};
+let hist = store.get("hz-hist",{});   // per dag: hoeveel kaarten of antwoorden (voor de kalender bij Vandaag)
+const ST_DEF = {deck:"c",les:"all",mode:"nl",view:"today",lastOef:"cards",numc:"mix",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",goal:10,autoplay:0,tmix:false,gview:"mem",gpair:"nl",ppy:true,zview:"read",rpd:0,rpr:"B",rpl:"text"};
 let st = Object.assign({}, ST_DEF, store.get("hz-pref",{}));
 if(!DK[st.deck]) st.deck="c"; D = DK[st.deck];
 if(st.les!=="all" && !(st.les==="hard" ? D.some(d=>hard.has(d.id)) : st.les==="due" ? D.some(isDue) : D.some(d=>d.les===st.les))) st.les="all";
@@ -507,7 +563,7 @@ function chips(){
 // reeks bijhouden: elke beoordeelde kaart of elk antwoord telt
 function practiced(){
   const t=dayNo(); if(days.day!==t){ days.day=t; days.n=0; }
-  days.n++;
+  days.n++; hist[t] = (hist[t]||0) + 1; store.set("hz-hist", hist);
   if(days.n>=goal() && days.last!==t){ days.streak = days.last===t-1 ? days.streak+1 : 1; days.last=t; }
   store.set("hz-days",days); showStreak();
 }
@@ -604,8 +660,8 @@ function render(){
   const ctrl = c ? `<div class="swb"><button class="mini" id="play" type="button">Trekvolgorde</button><button class="mini" id="quiz" type="button" aria-pressed="false">Zelf tekenen</button><button class="mini" id="blind" type="button" aria-pressed="${!!st.blind}" title="Tekenen zonder grijs voorbeeld">Zonder voorbeeld</button></div><div class="swmsg" id="swmsg">${!w&&c!==d.hz?"Trekvolgorde van "+esc(c):""}</div>` : "";
   const cell = c ? `<div class="cell" id="bcell">${grid}<div class="hz">${esc(c)}</div><div class="hw" id="hw"></div></div>` : "";
   const facts = w
-    ? `<div class="facts">${one?"":`<div class="hz hzw${long?" long":""}">${esc(d.hz)}</div>`}<div class="big">${pinC(d.py)}</div>${tonesHtml(d.py)}${sandhiHtml(d)}${sayBtns()}<div class="mean">${esc(d.nl)}</div>${d.ex?`<dl><dt>Let op</dt><dd class="hz">${esc(d.ex)}</dd></dl>`:""}${d.add?`<div class="addn">Pinyin en betekenis aangevuld, stonden niet op je lijst.</div>`:""}</div>`
-    : `<div class="facts"><div class="big">${pinC(d.py)}</div>${tonesHtml(d.py)}${sandhiHtml(d)}${sayBtns()}<div class="mean">${esc(d.nl)}</div><dl>${d.key?`<dt>Opbouw</dt><dd class="hz">${esc(d.key)}</dd>`:""}<dt>Trekjes</dt><dd>${d.n}</dd>${d.ex?`<dt>Voorbeeld</dt><dd class="hz">${esc(d.ex)}</dd>`:""}${relHtml(d)}</dl></div>`;
+    ? `<div class="facts">${one?"":`<div class="hz hzw${long?" long":""}">${esc(d.hz)}</div>`}<div class="big">${pinC(d.py)}</div>${tonesHtml(d.py)}${sandhiHtml(d)}${sayBtns()}<div class="mean">${esc(d.nl)}</div>${d.ex?`<dl><dt>Let op</dt><dd class="hz">${esc(d.ex)}</dd></dl>`:""}${wordPartsHtml(d)}${d.add?`<div class="addn">Pinyin en betekenis aangevuld, stonden niet op je lijst.</div>`:""}</div>`
+    : `<div class="facts"><div class="big">${pinC(d.py)}</div>${tonesHtml(d.py)}${sandhiHtml(d)}${sayBtns()}<div class="mean">${esc(d.nl)}</div><dl>${d.key?`<dt>Opbouw</dt><dd class="hz">${esc(d.key)}</dd>`:""}${sameHtml(d)}<dt>Trekjes</dt><dd>${d.n}</dd>${d.ex?`<dt>Voorbeeld</dt><dd class="hz">${esc(d.ex)}</dd>`:""}${relHtml(d)}</dl></div>`;
   $("back").innerHTML = head+`<div class="backgrid"><div class="sw">${cell}${pick}${ctrl}</div>${facts}</div>`;
   mkWriter();
 }
@@ -700,7 +756,7 @@ function msg(t){const m=$("swmsg"); if(m) m.textContent=t}
 function mkWriter(){
   W=null; const c=cur&&sc(cur); if(!c||!window.HanziWriter) return;
   $("hw").innerHTML="";
-  const cell=$("bcell"), size=cell.clientWidth-4, ink=getComputedStyle(document.body).color, red=getComputedStyle(cell).borderTopColor;
+  const cell=$("bcell"), size=cell.clientWidth-4, ink=getComputedStyle(cell).color, red=getComputedStyle(cell).borderTopColor;
   try{
     W=HanziWriter.create($("hw"),c,{width:size,height:size,padding:Math.round(size*.07),showOutline:true,showCharacter:true,strokeColor:ink,radicalColor:red,outlineColor:"rgba(140,120,115,.28)",highlightColor:red,drawingColor:ink,drawingWidth:Math.max(6,size/22),strokeAnimationSpeed:1.1,delayBetweenStrokes:220,charDataLoader:(ch,done)=>done(S[ch])});
     cell.classList.add("live");
@@ -740,18 +796,18 @@ function toggleBlind(btn){
   st.blind = !st.blind; store.set("hz-pref",st); btn.setAttribute("aria-pressed", String(st.blind));
   if($("quiz")?.getAttribute("aria-pressed")==="true"){ $("quiz").setAttribute("aria-pressed","false"); quiz(); }
 }
-function flip(){ if(!cur) return; flipped=!flipped; $("card").classList.toggle("flip",flipped); rateState();
+function flip(){ if(!cur) return; flipped=!flipped; const c=$("card"); c.classList.toggle("flip",flipped); rateState();
+  // even optillen tijdens het draaien
+  c.classList.add("lift"); clearTimeout(flip.t); flip.t=setTimeout(()=>{ c.classList.remove("lift"); swFits(); },250); swFits();
   // instelling: uitspraak meteen afspelen als je omdraait
   if(flipped && +st.autoplay){ const sb = $("back").querySelector("[data-say]"); say(+st.autoplay, sb, cur); }
   if(W){ if(flipped){ setTimeout(()=>{ if(flipped&&W&&$("quiz")?.getAttribute("aria-pressed")!=="true") W.animateCharacter(); },450); } else endQuiz(); } }
 function rateState(){ ["r1","r2","r3"].forEach(id=>$(id).disabled=!flipped); $("flipbtn").textContent = flipped?"Terug naar de vraag":"Draai om"; }
 function rate(r){
   if(!cur||!flipped) return;
-  const b=box[cur.id]||0, t=dayNo();
-  if(r===1){box[cur.id]=0; queue.splice(Math.min(3,queue.length),0,cur); hard.add(cur.id); due[cur.id]={d:t,iv:0};}
-  if(r===2){box[cur.id]=1; queue.splice(Math.min(8,queue.length),0,cur); due[cur.id]={d:t+1,iv:1};}
-  if(r===3){box[cur.id]=Math.min(3,Math.max(2,b+1)); hard.delete(cur.id); const p=(due[cur.id]&&due[cur.id].iv)||0, iv=IV.find(x=>x>p)||IV[IV.length-1]; due[cur.id]={d:t+iv,iv};}
-  store.set("hz-box",box); saveHard(); store.set("hz-due",due); practiced();
+  if(r===1) queue.splice(Math.min(3,queue.length),0,cur);
+  if(r===2) queue.splice(Math.min(8,queue.length),0,cur);
+  srsSet(cur, r); practiced();
   const was=st.les; chips(); if(was!==st.les){ build(); return; }
   next(); cardInView();
 }
@@ -761,6 +817,14 @@ function cardInView(){
   const p = $("track")?.closest(".prog"), tb = $("tabs"); if(!p) return;
   const top = p.getBoundingClientRect().top - (tb ? tb.offsetHeight : 0) - 6;
   if(Math.abs(top) > 4) window.scrollTo({top: window.scrollY + top, behavior: "smooth"});
+}
+// herhaling: 1 = nog niet (moeilijk, vandaag terug), 2 = bijna (morgen), 3 = ken ik (steeds later terug)
+function srsSet(d, r){
+  const b=box[d.id]||0, t=dayNo();
+  if(r===1){box[d.id]=0; hard.add(d.id); due[d.id]={d:t,iv:0};}
+  if(r===2){box[d.id]=1; due[d.id]={d:t+1,iv:1};}
+  if(r===3){box[d.id]=Math.min(3,Math.max(2,b+1)); hard.delete(d.id); const p=(due[d.id]&&due[d.id].iv)||0, iv=IV.find(x=>x>p)||IV[IV.length-1]; due[d.id]={d:t+iv,iv};}
+  store.set("hz-box",box); saveHard(); store.set("hz-due",due);
 }
 function progress(){
   const sel=D.filter(inSel), n=sel.length;
@@ -792,7 +856,8 @@ document.addEventListener("click",e=>{
   if(t.dataset.rec){ e.stopPropagation(); recToggle(t, t.dataset.ref ? REF.get(t.dataset.ref) : cur); return; }
   if(t.dataset.cmp){ e.stopPropagation(); compare(t.dataset.ref ? REF.get(t.dataset.ref) : cur, t); return; }
   if(t.dataset.say){ e.stopPropagation(); dlgTok++; say(+t.dataset.say, t, t.dataset.ref ? REF.get(t.dataset.ref) : cur); return; }
-  if(t.dataset.view){ st.view=t.dataset.view; savePref(); show(); window.scrollTo({top:0}); return; }
+  if(t.dataset.tab){ const g = TABS.find(x=>x[0]===t.dataset.tab); if(g){ st.view = g[2].length>1 ? (g[2].includes(st.lastOef) ? st.lastOef : g[2][0]) : g[2][0]; savePref(); show(); window.scrollTo({top:0}); } return; }
+  if(t.dataset.view){ st.view=t.dataset.view; savePref(); show(); if(!t.closest(".subnav")) window.scrollTo({top:0}); return; }
   if(exClick(t)) return;
   if(t.dataset.deck){st.deck=t.dataset.deck; D=DK[st.deck]; st.les="all"; savePref(); chips(); refresh();}
   else if(t.dataset.ci){ci=+t.dataset.ci; render(); if(flipped&&W) W.animateCharacter();}
@@ -816,7 +881,58 @@ function openCard(id){
 }
 $("q").addEventListener("input", list);
 $("q").addEventListener("keydown", e=>{ if(e.key==="Escape"){ e.target.value=""; list(); } });
-$("card").addEventListener("click",e=>{ if(e.target.closest(".sw,.sayrow")) return; flip(); });
+// knoppen op de kaart (luisteren, opnemen, trekvolgorde ...) draaien hem niet om; na vegen ook niet
+$("card").addEventListener("click",e=>{ if(swBusy(e.target)||e.target.closest(".sw,.sayrow")||Date.now()-swClick<400) return; e.stopPropagation(); flip(); });
+// ===== vegen om te beoordelen (gsm en muis), alleen als de kaart omgedraaid is =====
+// links = Nog niet, omhoog = Bijna, rechts = Ken ik. Omhoog lukt op een gsm alleen als de hele kaart
+// in beeld staat (anders is omhoog vegen gewoon scrollen).
+const SWIPE = 100, SWL = {1:"Nog niet",2:"Bijna",3:"Ken ik"}, SWC = {1:"no",2:"mid",3:"yes"};
+let sw = null, swClick = 0;
+function swBusy(t){ return !!t.closest("button,a,input,select,textarea,label,.plink") || ($("card").classList.contains("drawing") && !!t.closest(".cell")); }
+function swFits(){ const c=$("card"); if(!c||!flipped) return; const r=c.getBoundingClientRect(); c.classList.toggle("fits", r.top>=0 && r.bottom<=innerHeight); }
+addEventListener("scroll", swFits, {passive:true}); addEventListener("resize", swFits);
+function swDir(dx,dy){ if(-dy>SWIPE && -dy>Math.abs(dx)) return 2; if(dx>SWIPE) return 3; if(dx<-SWIPE) return 1; return 0; }
+function swPos(dx,dy){ return `translate3d(${dx}px,${dy}px,0) rotate(${Math.max(-25,Math.min(25,dx/18))}deg) rotateY(180deg)`; }
+function swHint(dx,dy){
+  const b=$("back"); let t=b.querySelector(".swt");
+  if(!t){ t=document.createElement("div"); t.innerHTML="<b></b>"; b.appendChild(t); }
+  const up = -dy>Math.abs(dx), r = up?2:dx>0?3:1, p = Math.min(1,(up?-dy:Math.abs(dx))/SWIPE);
+  t.className = "swt "+SWC[r]+(p>=1?" on":""); t.firstChild.textContent = SWL[r]; t.style.opacity = p<.15?0:p;
+}
+(()=>{
+  const card=$("card");
+  card.addEventListener("pointerdown", e=>{
+    if(!cur||!flipped||sw||e.button>0||!e.isPrimary||swBusy(e.target)||card.classList.contains("fly")) return;
+    sw={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,on:false};
+    if(e.pointerType==="mouse") e.preventDefault(); // geen tekst selecteren tijdens het slepen
+  });
+  card.addEventListener("pointermove", e=>{
+    if(!sw||e.pointerId!==sw.id) return;
+    let dx=e.clientX-sw.x, dy=e.clientY-sw.y;
+    if(!sw.on){ if(Math.hypot(dx,dy)<8) return; sw.on=true; card.classList.remove("lift"); card.classList.add("drag"); try{ card.setPointerCapture(e.pointerId); }catch(_){} }
+    if(dy>0) dy*=.25; // naar beneden betekent niks: een beetje tegenhouden
+    sw.dx=dx; sw.dy=dy; card.style.transform=swPos(dx,dy); swHint(dx,dy);
+  });
+  const end = e=>{
+    if(!sw||e.pointerId!==sw.id) return;
+    const s=sw; sw=null; if(!s.on) return;
+    swClick=Date.now(); card.classList.remove("drag");
+    const r = e.type==="pointerup" ? swDir(s.dx,s.dy) : 0, t=$("back").querySelector(".swt");
+    if(!r){ // te kort: terugveren naar het midden
+      card.style.transform=swPos(0,0); if(t) t.style.opacity=0;
+      setTimeout(()=>{ if(!sw) card.style.transform=""; },520); return;
+    }
+    // weg laten vliegen in die richting, dan de volgende kaart
+    const fx = r===2 ? s.dx : (r===3?1:-1)*innerWidth*1.1, fy = r===2 ? -innerHeight : s.dy;
+    card.classList.add("fly"); card.style.transform=swPos(fx,fy);
+    setTimeout(()=>{
+      card.classList.add("noanim"); card.classList.remove("fly","fits"); card.style.transform="";
+      rate(r); void card.offsetWidth; card.classList.remove("noanim");
+      card.classList.add("enter"); setTimeout(()=>card.classList.remove("enter"),260);
+    },280);
+  };
+  card.addEventListener("pointerup", end); card.addEventListener("pointercancel", end);
+})();
 document.addEventListener("keydown",e=>{
   if(e.target.closest&&e.target.closest("input,textarea,select")) return;
   if(e.target.closest&&e.target.closest("button")&&(e.key===" "||e.key==="Enter")) return;
@@ -829,11 +945,15 @@ document.addEventListener("keydown",e=>{
 });
 // ================= oefenvormen =================
 const savePref = () => store.set("hz-pref", st);
-const VIEWS = [["cards","Kaarten"],["test","Toets"],["listen","Luisteren"],["tones","Tonen"],["type","Typen"],["zin","Zinnen"],["spel","Spelen"],["dict","Opzoeken"],["print","Oefenblad"]];
+const VIEWS = [["today","Vandaag"],["cards","Kaarten"],["test","Toets"],["listen","Luisteren"],["tones","Tonen"],["type","Typen"],["num","Getallen"],["print","Oefenblad"],["zin","Zinnen"],["spel","Spelen"],["dict","Opzoeken"]];
+// bovenaan maar 5 tabs; onder Oefenen kies je de oefenvorm
+const TABS = [["today","Vandaag",["today"]],["oef","Oefenen",["cards","test","listen","tones","type","num","print"]],["zin","Zinnen",["zin"]],["spel","Spelen",["spel"]],["dict","Opzoeken",["dict"]]];
+const tabOf = v => TABS.find(x=>x[2].includes(v)) || TABS[0];
+const vname = v => (VIEWS.find(x=>x[0]===v)||[v,v])[1];
 const USESEL = {cards:1, test:1, listen:1, type:1, print:1};
 // memory gebruikt de gekozen les, de zinpuzzel de zinnen uit Zinnen
 const usesSel = () => !!USESEL[st.view] || (st.view==="spel" && st.gview!=="puz");
-if(!VIEWS.some(v=>v[0]===st.view)) st.view = "cards";
+if(!VIEWS.some(v=>v[0]===st.view)) st.view = "today";
 const EXV = $("v-ex");
 let ex = null, dlgTok = 0;
 const pool = () => D.filter(inSel);
@@ -844,11 +964,15 @@ function selName(){
 }
 function show(){
   stopEx();
-  const tb = $("tabs"), tsx = tb.scrollLeft;
-  tb.innerHTML = VIEWS.map(([k,n])=>`<button type="button" data-view="${k}" aria-pressed="${st.view===k}">${n}</button>`).join("");
-  // gsm: de tabbalk niet terug naar links laten springen, en de gekozen tab in beeld houden
-  tb.scrollLeft = tsx; const ab = tb.querySelector("[aria-pressed=true]");
-  if(ab && (ab.offsetLeft < tb.scrollLeft || ab.offsetLeft + ab.offsetWidth > tb.scrollLeft + tb.clientWidth)) tb.scrollLeft = ab.offsetLeft - 12;
+  const tb = $("tabs"), tsx = tb.scrollLeft, osn = $("subnav").querySelector(".subnav"), ssx = osn ? osn.scrollLeft : 0;
+  const tab = tabOf(st.view);
+  if(tab[0]==="oef"){ st.lastOef = st.view; savePref(); }
+  tb.innerHTML = TABS.map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${tab[0]===k}">${n}</button>`).join("");
+  $("subnav").innerHTML = tab[2].length>1 ? `<div class="seg subnav" role="group" aria-label="${tab[1]}">${tab[2].map(v=>`<button type="button" data-view="${v}" aria-pressed="${st.view===v}">${vname(v)}</button>`).join("")}</div>` : "";
+  // gsm: de balken niet terug naar links laten springen, en de gekozen knop in beeld houden
+  const sn = $("subnav").querySelector(".subnav");
+  tb.scrollLeft = tsx; inView(tb);
+  if(sn){ sn.scrollLeft = ssx; inView(sn); sn.addEventListener("scroll", tabsEnd, {passive:true}); }
   tabsEnd();
   $("selbar").hidden = !usesSel();
   $("v-cards").hidden = st.view!=="cards";
@@ -856,10 +980,13 @@ function show(){
   if(st.view==="cards") build(); else startView();
 }
 // tabbalk helemaal naar rechts gescrold: niet meer laten vervagen
-function tabsEnd(){ const tb = $("tabs"); if(tb) tb.classList.toggle("end", tb.scrollLeft + tb.clientWidth >= tb.scrollWidth - 4); }
+function inView(bar){ const b = bar.querySelector("[aria-pressed=true]"); if(!b) return;
+  const r = b.getBoundingClientRect(), br = bar.getBoundingClientRect();
+  if(r.left < br.left || r.right > br.right) bar.scrollLeft += r.left - br.left - 12; }
+function tabsEnd(){ for(const b of [$("tabs"), document.querySelector("#subnav .subnav")]) if(b) b.classList.toggle("end", b.scrollLeft + b.clientWidth >= b.scrollWidth - 4); }
 $("tabs").addEventListener("scroll", tabsEnd, {passive:true}); addEventListener("resize", tabsEnd);
 function refresh(){ if(st.view==="cards") build(); else { stopEx(); startView(); } }
-function startView(){ ({test:testIntro, listen:listenIntro, tones:()=>st.tview==="table"?klankView():tonesStart(), type:typeIntro, zin:zinView, spel:()=>st.gview==="puz"?puzIntro():memIntro(), dict:dictView, print:sheetView})[st.view](); }
+function startView(){ ({today:todayView, num:numIntro, test:testIntro, listen:listenIntro, tones:()=>st.tview==="table"?klankView():tonesStart(), type:typeIntro, zin:zinView, spel:()=>st.gview==="puz"?puzIntro():memIntro(), dict:dictView, print:sheetView})[st.view](); }
 function stopEx(){ if(ex){ clearInterval(ex.tick); clearTimeout(ex.auto); } ex = null; dlgTok++; recReset(); srStop(); stopSound(); }
 // 3 foute antwoorden: liefst uit dezelfde les en even lang, nooit hetzelfde teken
 function distract(d, n, key, skip){
@@ -886,11 +1013,13 @@ function answer(k){
   practiced();
   EXV.querySelectorAll(".opt").forEach((b,j)=>{ b.disabled=true; if(q.opts[j]===q.ans) b.classList.add("ok"); else if(j===k) b.classList.add("bad"); });
   if(good) ex.ok++;
-  else if(ex.kind!=="tones"){ ex.wrong.push({d:q.d, got: k===-1 ? "geen antwoord (tijd om)" : q.gotText(q.opts[k])}); hard.add(q.d.id); saveHard(); }
+  else if(ex.kind!=="tones"){ ex.wrong.push({d:q.d, got: k===-1 ? "geen antwoord (tijd om)" : q.gotText(q.opts[k])}); if(!q.nocard){ hard.add(q.d.id); saveHard(); } }
+  // Vandaag: een kaart die je juist hebt, schuift op; fout = moeilijk en vandaag terug
+  if(ex.kind==="mix" && !q.nocard) srsSet(q.d, good ? 3 : 1);
   if(ex.kind==="tones") toneStats(good, q);
   const d = q.d;
-  $("fb").innerHTML = `<span class="${good?"yes":"nope"}">${good?"Juist!":k===-1?"Tijd om!":"Niet juist."}</span>${q.msg?`<span>${q.msg}</span>`:""}<span><span class="hz">${esc(d.hz)}</span> ${pinC(d.py)}</span>${ex.kind==="tones"?tonesHtml(d.py):""}${ex.kind==="tones"&&!good&&q.chosen&&q.ans.length===1?cmpHtml(q.chosen,q.ans):""}<span>${esc(d.nl)}</span>${ex.kind==="test"||ex.kind==="type"?sayPair(d):""}`;
-  if(ex.kind==="type" || (ex.kind==="test" && !good)) say(1, null, d);
+  $("fb").innerHTML = `<span class="${good?"yes":"nope"}">${good?"Juist!":k===-1?"Tijd om!":"Niet juist."}</span>${q.msg?`<span>${q.msg}</span>`:""}<span><span class="hz">${esc(d.hz)}</span> ${pinC(d.py)}</span>${ex.kind==="tones"?tonesHtml(d.py):""}${ex.kind==="tones"&&!good&&q.chosen&&q.ans.length===1?cmpHtml(q.chosen,q.ans):""}<span>${esc(d.nl)}</span>${ex.kind==="test"||ex.kind==="type"||q.sayFb||ex.kind==="mix"?sayPair(d):""}`;
+  if(ex.kind==="type" || (ex.kind==="test" && !good) || q.sayFb || (ex.kind==="mix" && !good && !q.nocard)) say(1, null, d);
   const nx = $("exnext"); nx.hidden = false;
   if(good) ex.auto = setTimeout(nextQ, ex.kind==="test" ? 800 : ex.kind==="type" ? 1600 : 1300);
   else nx.focus({preventScroll:true});
@@ -900,21 +1029,22 @@ function nextQ(){
   clearTimeout(ex.auto);
   if(ex.kind==="tones"){ tonesQ(); return; }
   ex.i++;
-  if(ex.i>=ex.items.length) results(); else ({test:testQ, listen:listenQ, type:typeQ, puz:puzQ})[ex.kind]();
+  if(ex.i>=ex.items.length) results(); else ({test:testQ, listen:listenQ, type:typeQ, puz:puzQ, mix:mixQ, num:numQ, gram:gramQ})[ex.kind]();
 }
 function results(){
-  const n = ex.items.length, p = Math.round(ex.ok/n*100), s = Math.round((Date.now()-ex.t0)/1000), w = ex.wrong, toHard = ex.kind!=="puz";
+  const n = ex.items.length, p = Math.round(ex.ok/n*100), s = Math.round((Date.now()-ex.t0)/1000), w = ex.wrong, toHard = !["puz","num","gram"].includes(ex.kind);
   const tm = ex.kind==="test" ? ` in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}` : "";
   const msg = p>=90 ? "Klaar voor de toets!" : p>=70 ? "Goed bezig. Herhaal je fouten nog eens." : "Oefen nog wat met de kaarten en probeer opnieuw.";
-  EXV.innerHTML = (toHard ? "" : gnav()) + `<div class="exbox res"><h2>${ex.ok} / ${n}</h2><p><b>${p}% juist${tm}.</b> ${msg}</p>`
-    + (w.length ? `<h3>Fouten (${w.length})</h3><ul class="wl">${w.map(x=>`<li><span class="hz">${esc(x.d.hz)}</span><b>${pinC(x.d.py)}</b><span>${esc(x.d.nl)}</span><small>jij: ${esc(x.got)}</small></li>`).join("")}</ul>${toHard?`<p class="hint">Je fouten staan nu ook bij <b>Moeilijk</b>.</p>`:`<p class="hint">Deze zinnen komen terug bij <b>Moeilijke zinnen</b>, en bij Zinnen staat er een rode streep naast.</p>`}` : "<p>Geen enkele fout. Knap!</p>")
+  const note = ex.kind==="puz" ? `<p class="hint">Deze zinnen komen terug bij <b>Moeilijke zinnen</b>, en bij Zinnen staat er een rode streep naast.</p>` : toHard ? `<p class="hint">Je fouten staan nu ook bij <b>Moeilijk</b>.</p>` : "";
+  EXV.innerHTML = (ex.kind==="puz" ? gnav() : ex.kind==="gram" ? znav() : "") + `<div class="exbox res"><h2>${ex.ok} / ${n}</h2><p><b>${p}% juist${tm}.</b> ${msg}</p>`
+    + (w.length ? `<h3>Fouten (${w.length})</h3><ul class="wl">${w.map(x=>`<li><span class="hz">${esc(x.d.hz)}</span><b>${pinC(x.d.py)}</b><span>${esc(x.d.nl)}</span><small>jij: ${esc(x.got)}</small></li>`).join("")}</ul>${note}` : "<p>Geen enkele fout. Knap!</p>")
     + `<div class="exnav"><button class="go" type="button" id="exstart">Nog een keer</button>${w.length&&toHard?`<button class="chip" type="button" id="exhard">Fouten oefenen als kaarten</button>`:""}</div></div>`;
   ex = null; chips();
 }
 function exClick(t){
   const id = t.id;
   if(t.dataset.opt!=null && t.closest("#v-ex")){ answer(+t.dataset.opt); return true; }
-  if(id==="exstart"){ const f={test:testStart, listen:listenStart, type:typeStart, spel:st.gview==="puz"?puzStart:memStart, zin:rpStart}[st.view]; if(f) f(); return true; }
+  if(id==="exstart"){ const f={today:mixStart, num:numStart, test:testStart, listen:listenStart, type:typeStart, spel:st.gview==="puz"?puzStart:memStart, zin:st.zview==="gram"?gramStart:rpStart}[st.view]; if(f) f(); return true; }
   if(t.dataset.zview){ st.zview = t.dataset.zview; savePref(); stopEx(); zinView(); return true; }
   if(t.dataset.rpd!=null){ st.rpd = +t.dataset.rpd; savePref(); rpIntro(); return true; }
   if(t.dataset.rpr){ st.rpr = t.dataset.rpr; savePref(); rpIntro(); return true; }
@@ -941,6 +1071,8 @@ function exClick(t){
   if(id==="exnext"){ nextQ(); return true; }
   if(id==="exstop"){ stopEx(); startView(); return true; }
   if(id==="exhard"){ st.view="cards"; st.les="hard"; savePref(); chips(); show(); window.scrollTo({top:0}); return true; }
+  if(t.dataset.numc){ st.numc = t.dataset.numc; savePref(); numIntro(); return true; }
+  if(t.dataset.ples){ st.deck = t.dataset.pdeck; D = DK[st.deck]; st.les = t.dataset.ples; st.view = "cards"; savePref(); chips(); show(); window.scrollTo({top:0}); return true; }
   if(t.dataset.tview){ st.tview = t.dataset.tview; savePref(); stopEx(); startView(); return true; }
   if(t.dataset.kall){ playKlank(t.dataset.kall); return true; }
   if(t.dataset.tmix){ st.tmix = t.dataset.tmix==="1"; savePref(); testIntro(); return true; }
@@ -1247,6 +1379,7 @@ ZIN.forEach((g,i)=>{ g.items = g.l.map((l,j)=>({sid:`s${i+1}-${j+1}`, who:l[0], 
 const ZINL = ZIN.flatMap(g=>g.items);
 function zinView(){
   if(st.zview==="role"){ rpIntro(); return; }
+  if(st.zview==="gram"){ gramView(); return; }
   EXV.innerHTML = znav() + `<div class="exhead"><span class="bar"><span class="lbl">Toon</span><button class="chip" type="button" data-zt="zpy" aria-pressed="${st.zpy}">Pinyin</button><button class="chip" type="button" data-zt="znl" aria-pressed="${st.znl}">Vertaling</button></span></div>`
     + `<p class="hint">Korte dialogen met woorden uit je lijst. Ze zijn zelf samengesteld, niet uit de cursus. Verberg pinyin en vertaling om jezelf te testen, en speel A of B hardop mee.${canRec?" Met de microfoonknop neem je jezelf op; daarna hoor je het voorbeeld en jezelf na elkaar.":""} <i>Klinkt als</i>: zo verandert de toon als je de zin uitspreekt.${zhard.size?` Een <span class="zhk">rode streep</span>: die zin lukte nog niet in de Zinpuzzel of het Rollenspel (${zhard.size}).`:""}</p>`
     + `<div class="zins${st.zpy?"":" nopy"}${st.znl?"":" nonl"}">${ZIN.map((g,i)=>`<div class="dlg"><h3>${esc(g.t)}<button class="mini" type="button" data-dlg="${i}">${SPK}Hele dialoog</button></h3>`
@@ -1287,7 +1420,7 @@ document.addEventListener("click", e => { if(!e.target || e.target.id!=="dtitle"
   const on = localStorage.getItem("hz-test")!=="1"; try{ localStorage.setItem("hz-test", on ? "1" : "0"); }catch(x){}
   const g = document.getElementById("ddiag"); if(g) g.hidden = !on; });
 function srStop(){ if(srObj){ const r = srObj; srObj = null; try{ r.onresult = r.onerror = r.onend = null; r.abort(); }catch(e){} } }
-const znav = () => `<div class="seg" role="group" aria-label="Zinnen">${[["read","Lezen"],["role","Rollenspel"]].map(([k,n])=>`<button type="button" data-zview="${k}" aria-pressed="${(st.zview==="role"?"role":"read")===k}">${n}</button>`).join("")}</div>`;
+const znav = () => `<div class="seg" role="group" aria-label="Zinnen">${[["read","Lezen"],["role","Rollenspel"],["gram","Grammatica"]].map(([k,n])=>`<button type="button" data-zview="${k}" aria-pressed="${(["role","gram"].includes(st.zview)?st.zview:"read")===k}">${n}</button>`).join("")}</div>`;
 // Tekens met dezelfde klank tellen als goed (再见/在见, 小美/小妹, 他/她): je zegt het, je schrijft het niet.
 // De herkenning kiest tussen klankgelijke tekens op basis van de context, niet op je toon, dus tonen tellen hier niet mee.
 // HZPY: de ~3800 meest gebruikte tekens (Unicode Unihan, kHanyuPinlu) per lettergreep+toon (0 = neutraal), bij hun
@@ -2246,7 +2379,249 @@ function sheetView(){
 }
 
 // ---- Back-up van de voortgang (alles staat in localStorage) ----
-const BK_KEYS = ["hz-box","hz-hard","hz-pref","hz-tbest","hz-thist","hz-due","hz-days","hz-gbest","hz-zhard"];
+// ================= Opbouw van tekens (uit de cursus) =================
+// De delen staan bij elk teken in "key" (bv. "亻 mens + 尔 ěr (klank)"). Elk teken is ook zelf een deel
+// van tekens die het bevatten (也 zit in 他 en 她). Varianten tellen als hetzelfde deel (亻 = 人).
+const PVAR = {"亻":"人","扌":"手","忄":"心","讠":"言"}, PSHOW = {"人":"亻","手":"扌","心":"忄","言":"讠"};
+const pnorm = c => PVAR[c] || c;
+function partsOf(d){
+  const out = new Set(), own = cjk(d)[0];
+  if(own) out.add(pnorm(own));
+  for(const seg of String(d.key||"").split("+")){
+    const m = seg.trim().match(/^([㐀-鿿](?:\/[㐀-鿿])*)/u);
+    if(m) m[1].split("/").forEach(c=>out.add(pnorm(c)));
+  }
+  return [...out];
+}
+let PARTS = null;
+const partsMap = () => PARTS || (PARTS = new Map(DK.c.map(e=>[e, partsOf(e)])));
+const plink = e => `<button type="button" class="plink hz" data-id="${esc(e.id)}" title="${esc(e.nl)}">${esc(cjk(e)[0])}</button>`;
+// achterkant van een tekenkaart: andere tekens uit je lessen met hetzelfde deel
+function sameHtml(d){
+  const M = partsMap(), mine = M.get(d) || [];
+  const g = mine.map(p=>[p, DK.c.filter(e=>e!==d && (M.get(e)||[]).includes(p))]).filter(x=>x[1].length);
+  return g.length ? `<dt>Zelfde deel</dt><dd class="parts">${g.map(([p,l])=>`<span><span class="hz pk">${esc(PSHOW[p]||p)}</span>${l.map(plink).join("")}</span>`).join("")}</dd>` : "";
+}
+// achterkant van een woordkaart: de tekens van het woord die je als teken leert, met hun opbouw
+function wordPartsHtml(d){
+  const seen = new Set(), l = [];
+  for(const ch of cjk(d)){ if(seen.has(ch)) continue; seen.add(ch); const e = DK.c.find(x=>cjk(x)[0]===ch); if(e) l.push(e); }
+  return l.length ? `<dl><dt>Tekens</dt><dd class="parts">${l.map(e=>`<span>${plink(e)}<small>${esc(e.key && !/sleutel/.test(e.key) ? e.key : e.nl)}</small></span>`).join("")}</dd></dl>` : "";
+}
+
+// ================= Getallen: getallen, klok, datum, geld =================
+// De app maakt de vragen zelf; de uitspraak komt van de Chinese stem van je toestel.
+const NUMD = ["零","一","二","三","四","五","六","七","八","九"];
+const NUMP = ["líng","yī","èr","sān","sì","wǔ","liù","qī","bā","jiǔ"];
+// getal 0-999 als [tekens, pinyin]; liang: 2 vooraan als 两 (两点, 两块, 两百)
+function numZh(n, liang){
+  if(n<10) return liang && n===2 ? ["两","liǎng"] : [NUMD[n], NUMP[n]];
+  if(n<20) return ["十"+(n>10?NUMD[n-10]:""), "shí"+(n>10?" "+NUMP[n-10]:"")];
+  if(n<100){ const a=Math.floor(n/10), b=n%10; return [NUMD[a]+"十"+(b?NUMD[b]:""), NUMP[a]+" shí"+(b?" "+NUMP[b]:"")]; }
+  const a=Math.floor(n/100), r=n%100, h = a===2 ? ["两","liǎng"] : [NUMD[a],NUMP[a]];
+  const z = [h[0]+"百", h[1]+" bǎi"];
+  if(!r) return z;
+  if(r<10) return [z[0]+"零"+NUMD[r], z[1]+" líng "+NUMP[r]];
+  const t = r<20 ? ["一十"+(r>10?NUMD[r-10]:""), "yī shí"+(r>10?" "+NUMP[r-10]:"")] : numZh(r);
+  return [z[0]+t[0], z[1]+" "+t[1]];
+}
+const NUMC = [["mix","Alles"],["getal","Getallen"],["klok","Klok"],["datum","Dagen en maanden"],["geld","Geld"]];
+const DAGEN = ["maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag","zondag"];
+const MAANDEN = ["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
+const rnd = n => Math.floor(Math.random()*n);
+// één waarde: {hz, py, nl (het antwoord in cijfers of woorden)}
+function numVal(c){
+  if(c==="getal"){ const n = Math.random()<.75 ? rnd(100) : 100+rnd(900), z = numZh(n); return {hz:z[0], py:z[1], nl:String(n), k:"getal", v:n}; }
+  if(c==="klok"){ const h = 1+rnd(12), m = [0,0,30,30,5,10,15,20,25,35,40,45,50,55][rnd(14)];
+    const H = numZh(h,true), M = m===0 ? ["",""] : m===30 ? ["半"," bàn"] : m<10 ? ["零"+NUMD[m]+"分", " líng "+NUMP[m]+" fēn"] : [numZh(m)[0]+"分", " "+numZh(m)[1]+" fēn"];
+    return {hz:H[0]+"点"+M[0], py:H[1]+" diǎn"+M[1], nl:`${h}:${String(m).padStart(2,"0")}`, k:"klok", v:h*60+m}; }
+  if(c==="datum"){ const r = Math.random();
+    if(r<.4){ const i = rnd(7); return {hz:"星期"+(i===6?"天":NUMD[i+1]), py:"xīngqī"+(i===6?"tiān":NUMP[i+1]), nl:DAGEN[i], k:"dag", v:i}; }
+    if(r<.7){ const i = rnd(12), z = numZh(i+1); return {hz:z[0]+"月", py:z[1]+" yuè", nl:MAANDEN[i], k:"maand", v:i}; }
+    const mo = rnd(12), dd = 1+rnd(31), a = numZh(mo+1), b = numZh(dd);
+    return {hz:a[0]+"月"+b[0]+"号", py:a[1]+" yuè "+b[1]+" hào", nl:`${dd} ${MAANDEN[mo]}`, k:"datum", v:mo*100+dd}; }
+  // geld: 块 = yuan; een cijfer erachter = tientallen cent (二十五块五 = 25,50)
+  const k = 1+rnd(99), j = Math.random()<.4 ? 1+rnd(9) : 0, K = numZh(k,true);
+  return {hz:K[0]+"块"+(j?NUMD[j]:""), py:K[1]+" kuài"+(j?" "+NUMP[j]:""), nl:`¥${k}${j?","+j+"0":""}`, k:"geld", v:k*10+j};
+}
+// 3 foute antwoorden die erop lijken (四/十, omgedraaide cijfers, een uur of een dag ernaast)
+function numAlts(x){
+  const out = new Map(), add = y => { if(y && y.nl!==x.nl && !out.has(y.nl)) out.set(y.nl, y); };
+  const n = x.v;
+  if(x.k==="getal"){
+    const s = String(n), rev = +s.split("").reverse().join("");
+    const near = [rev, n+10, n-10, n+1, n-1, +s.replace(/4/g,"1"), n%10===4 ? n+6 : n%10===0 && n>=10 ? n-6 : n+2, 10*Math.floor(n/10)===n && n<100 ? n/10 : n*10];
+    for(const m of near) if(m>=0 && m<1000 && m!==n){ const z = numZh(m); add({hz:z[0], py:z[1], nl:String(m), k:"getal", v:m}); }
+  } else if(x.k==="dag"){ for(const i of [1,6,2,5,3]){ const j=(n+i)%7; add({hz:"星期"+(j===6?"天":NUMD[j+1]), py:"", nl:DAGEN[j], k:"dag", v:j}); } }
+  else if(x.k==="maand"){ for(const i of [1,11,2,10,3]){ const j=(n+i)%12, z=numZh(j+1); add({hz:z[0]+"月", py:"", nl:MAANDEN[j], k:"maand", v:j}); } }
+  for(let tries=0; out.size<3 && tries<60; tries++){
+    const y = numVal(x.k==="dag"||x.k==="maand"||x.k==="datum" ? "datum" : x.k);
+    if(x.k==="datum" && y.k!=="datum") continue; if((x.k==="dag"||x.k==="maand") && y.k!==x.k) continue;
+    add(y);
+  }
+  return shuffle([...out.values()]).slice(0,3);
+}
+// vraag: luisteren -> cijfers, lezen (tekens) -> cijfers, of cijfers -> tekens
+function numItem(c){
+  const cat = c==="mix" ? ["getal","getal","klok","datum","geld"][rnd(5)] : c;
+  const x = numVal(cat), alts = numAlts(x);
+  const modes = speech ? ["listen","read","write"] : ["read","write"], m = modes[rnd(modes.length)];
+  const d = {hz:x.hz, py:x.py, nl:x.nl, tts:true};
+  const opts = shuffle([x, ...alts]).map(y => m==="write" ? y.hz : y.nl);
+  return {t:"num", m, d, ans: m==="write" ? x.hz : x.nl, opts, gotText:o=>o, nocard:true, sayFb:true, play: m==="listen"};
+}
+function numHtml(q){
+  const d = q.d;
+  const pr = q.m==="listen" ? `<div class="hint">Luister. Wat hoor je?</div>${sayPair(d,"Nog eens")}`
+    : q.m==="read" ? `<div class="hz exhz">${esc(d.hz)}</div><div class="hint">Wat staat er?</div>`
+    : `<div class="prompt">${esc(d.nl)}</div><div class="hint">Hoe schrijf je dit in het Chinees?</div>`;
+  return pr + optsHtml(q, o => q.m==="write" ? `<span class="hz">${esc(o)}</span>` : esc(o), q.m==="write" ? "onum" : "");
+}
+const NUM_N = 10;
+function numIntro(){
+  const extra = `<div class="bar">${NUMC.map(([k,n])=>`<button class="chip" type="button" data-numc="${k}" aria-pressed="${st.numc===k}">${n}</button>`).join("")}</div>`;
+  intro("Getallen", `${NUM_N} vragen over getallen, de klok, dagen en maanden, of geld. Je hoort of ziet het in het Chinees en kiest wat het is, of omgekeerd. Elke keer andere vragen.`, 1, extra,
+    `De uitspraak komt van de stem van je toestel.${speech ? "" : " Je browser kan geen Chinees uitspreken, dus je krijgt alleen lees- en schrijfvragen."}`);
+}
+function numStart(){ ex = {kind:"num", items: Array.from({length:NUM_N}, ()=>numItem(st.numc)), i:0, ok:0, wrong:[], t0:Date.now()}; numQ(); }
+function numQ(){
+  const q = ex.items[ex.i]; ex.answered = false;
+  EXV.innerHTML = exHead() + `<div class="exbox">${numHtml(q)}<div class="fb" id="fb" aria-live="polite"></div>${nextBtn}<div class="saymsg"></div></div>`;
+  if(q.play) say(1, null, q.d);
+}
+
+// ================= Grammatica: zinspatronen met de zinnen uit Zinnen =================
+// Uitleg zelf geschreven; de voorbeelden en oefenzinnen komen uit de dialogen bij Zinnen (met opname).
+// Bij elke oefenzin staat de vertaling, zodat maar één woord past.
+const GRAM = [
+  {h:"吗", t:"ja/nee-vraag", e:"Zet 吗 <i>ma</i> achter een gewone zin en het is een ja/nee-vraag. De woorden blijven op hun plaats.",
+    s:["你累吗？","你说荷兰语吗？","那是你哥哥吗？","你明天有时间吗？"], w:"吗", alt:["也","很","是"]},
+  {h:"呢", t:"en jij?", e:"Met 你呢？ <i>nǐ ne?</i> stel je dezelfde vraag terug: \"en jij?\". Je hoeft de vraag niet te herhalen.",
+    s:["我叫小美。你呢？","很忙。你呢？","我姓马。你呢？","我是比利时人。你呢？"], w:"呢", alt:["吗","很","不"]},
+  {h:"很", t:"zijn + bijvoeglijk naamwoord", e:"Voor een bijvoeglijk naamwoord (moe, druk, knap) gebruik je geen 是, maar meestal 很 <i>hěn</i>. 很 betekent dan vaak gewoon \"zijn\", niet echt \"heel\".",
+    s:["他很帅！","饺子很好吃！","很饿！我要吃饺子。"], w:"很", alt:["是","吗","的"]},
+  {h:"不", t:"niet", e:"不 <i>bù</i> staat vóór het werkwoord of het bijvoeglijk naamwoord. Voor een 4e toon wordt het <i>bú</i>: 不是 <i>bú shì</i>.",
+    s:["我不太忙。","不说。我说汉语。","不是，那是我弟弟。"], w:"不", alt:["很","吗","是"]},
+  {h:"也", t:"ook", e:"也 <i>yě</i> staat vóór het werkwoord (of vóór 很), nooit achteraan zoals \"ook\" in het Nederlands.",
+    s:["我也很高兴！"], w:"也", alt:["吗","的","几"]},
+  {h:"是", t:"zijn (tussen twee dingen)", e:"是 <i>shì</i> zet je tussen twee zelfstandige naamwoorden: ik ben Belg, dit is mijn mama.",
+    s:["我是比利时人。你呢？","这是我妈妈。","我的生日是五月八号。你呢？"], w:"是", alt:["很","吗","的"]},
+  {h:"的", t:"van (bezit)", e:"的 <i>de</i> betekent \"van\": 我的 = mijn, 你的 = jouw. Bij familie laat je het vaak weg: 我妈妈.",
+    s:["我的生日是五月八号。你呢？","你的生日是几月几号？","我的生日是十月三号。"], w:"的", alt:["是","吗","很"]},
+  {h:"什么 谁 哪 几", t:"vraagwoorden", e:"Een vraagwoord staat op de plaats waar het antwoord komt: 你叫什么名字？ → 我叫小美。 Achteraan komt dan géén 吗.",
+    s:["你叫什么名字？","这是谁？","你是哪国人？","今天星期几？","你要喝什么？"], w:["什么","谁","哪","几"],
+    alt2:{"哪":["谁","几","吗"], "谁":["几","吗","呢"]}},
+  {h:"要", t:"willen", e:"要 <i>yào</i> + iets = dat wil je (hebben): 我要咖啡. 要 + werkwoord = dat wil je doen: 我要吃饺子.",
+    s:["我要一杯茶。你呢？","我要咖啡。","很饿！我要吃饺子。"], w:"要", alt:["很","吗","呢"]},
+  {h:"请", t:"beleefd vragen", e:"请 <i>qǐng</i> vóór een werkwoord is een beleefd verzoek: 请进！请坐！ 请问 = mag ik iets vragen.",
+    s:["请问，您贵姓？"], w:"请", alt:["吗","很","是"], ex:["请进！请坐！"]}
+];
+// oefenzinnen: [zin uit Zinnen, het woord dat weg is, de foute keuzes]
+let GQ = null;
+function gramQs(){
+  if(GQ) return GQ;
+  GQ = [];
+  for(const g of GRAM) for(const s of g.s){
+    const d = ZINL.find(x=>x.hz===s); if(!d) continue;
+    const ws = Array.isArray(g.w) ? g.w : [g.w], w = ws.find(x=>s.includes(x)); if(!w) continue;
+    const alt = (g.alt2 && g.alt2[w]) || (Array.isArray(g.w) ? ws.filter(x=>x!==w) : g.alt);
+    GQ.push({g, d, w, alt, blank: s.replace(w, "＿＿")});
+  }
+  return GQ;
+}
+function gramItem(x){ return {t:"gram", d:x.d, ans:x.w, opts:shuffle([x.w, ...x.alt]), blank:x.blank, g:x.g, gotText:o=>o, nocard:true, sayFb:true, msg:`${esc(x.g.h)}: ${esc(x.g.t)}`}; }
+function gramHtml(q){
+  return `<div class="hint">Welk woord past?</div><div class="hz exhz gramq">${esc(q.blank)}</div><div class="hint">${esc(q.d.nl)}</div>` + optsHtml(q, o=>`<span class="hz">${esc(o)}</span>`, "onum");
+}
+const zline = x => `<div class="gline"><button class="say" type="button" data-say="1" data-ref="${ref(x)}" aria-label="Zin afspelen">${SPK}</button><div><div class="hz">${esc(x.hz)}</div><div class="zpy">${pinC(x.py)}</div><div class="znl">${esc(x.nl)}</div></div></div>`;
+const GRAM_N = 10;
+function gramView(){
+  EXV.innerHTML = znav() + `<div class="exbox"><h2>Grammatica</h2><p>${GRAM.length} zinspatronen met de zinnen uit Zinnen. Tik op een patroon voor de uitleg, of oefen meteen: je kiest welk woord in de zin past.</p><button class="go" type="button" id="exstart">Oefen ${GRAM_N} zinnen</button></div>`
+    + `<div class="grams">${GRAM.map(g=>{ const xs = [...(g.ex||[]), ...g.s.slice(0,2)].map(s=>ZINL.find(x=>x.hz===s)).filter(Boolean);
+        return `<details class="gram"><summary><span class="hz">${esc(g.h)}</span><span>${esc(g.t)}</span></summary><p>${g.e}</p>${xs.map(zline).join("")}</details>`; }).join("")}</div>`
+    + `<p class="hint">De uitleg is zelf geschreven, niet uit de cursus. Kijk bij twijfel in je cursus of vraag het aan je leerkracht.</p><div class="saymsg" aria-live="polite"></div>`;
+}
+function gramStart(){ ex = {kind:"gram", items: shuffle(gramQs().slice()).slice(0,GRAM_N).map(gramItem), i:0, ok:0, wrong:[], t0:Date.now()}; gramQ(); }
+function gramQ(){
+  const q = ex.items[ex.i]; ex.answered = false;
+  EXV.innerHTML = znav() + exHead() + `<div class="exbox">${gramHtml(q)}<div class="fb" id="fb" aria-live="polite"></div>${nextBtn}<div class="saymsg"></div></div>`;
+}
+
+// ================= Vandaag: één knop voor een gemengde oefening, en je voortgang =================
+const MIX_N = 12;
+function mixStart(){
+  const all = [...DK.c, ...DK.w], isNew = d => !box[d.id] && !due[d.id];
+  // eerst wat vandaag terugkomt, dan moeilijke kaarten, dan nieuwe (tekens en woorden om beurten, in de volgorde van je lessen)
+  const nc = DK.c.filter(isNew), nw = DK.w.filter(isNew), fresh = [];
+  for(let i=0; i<Math.max(nc.length, nw.length); i++){ if(nc[i]) fresh.push(nc[i]); if(nw[i]) fresh.push(nw[i]); }
+  const order = [...shuffle(all.filter(isDue)), ...shuffle(all.filter(d=>hard.has(d.id) && !isDue(d))), ...fresh.slice(0,6), ...shuffle(all.slice())];
+  const cards = []; for(const d of order){ if(cards.length>=7) break; if(!cards.includes(d)) cards.push(d); }
+  const T = ["nl2hz","hz2nl","hz2py","listen"];
+  const items = cards.map(d=>({t:"card", d, ans:d, type:T[rnd(4)]}));
+  const tp = tonePools()[1] || [], extra = [];
+  for(const x of shuffle(tp.slice()).slice(0,2)) extra.push({t:"tone", d:x.d, ans:x.ans, opts:["1","2","3","4"], gotText:o=>o+"e toon", nocard:true, play:true});
+  extra.push(numItem("mix"), numItem("mix"));
+  const gq = shuffle(gramQs().slice())[0]; if(gq) extra.push(gramItem(gq));
+  // de andere vragen tussen de kaarten zetten
+  shuffle(extra).forEach((x,i)=>items.splice(Math.min(items.length, 2+i*2), 0, x));
+  ex = {kind:"mix", items: items.slice(0,MIX_N), i:0, ok:0, wrong:[], t0:Date.now()};
+  mixQ();
+}
+function mixQ(){
+  const q = ex.items[ex.i]; ex.answered = false; let h;
+  if(q.t==="card"){
+    const d = q.d;
+    if(q.type==="listen"){
+      q.opts = shuffle([d, ...distract(d, 3, "hz", x=>pyKey(x)===pyKey(d))]); q.gotText = o=>`${o.hz} ${o.py}`; q.play = true;
+      h = `<div class="hint">Luister en kies wat je hoort.</div>${sayPair(d,"Nog eens")}${optsHtml(q, o=>`<span class="hz">${esc(o.hz)}</span>`, "ohz")}`;
+    } else {
+      const key = {hz2nl:"nl", nl2hz:"hz", hz2py:"py"}[q.type];
+      q.opts = shuffle([d, ...distract(d, 3, key)]); q.gotText = o=>o[key];
+      const lab = o => key==="hz" ? `<span class="hz">${esc(o.hz)}</span>` : key==="py" ? pinC(o.py) : esc(o.nl);
+      h = (q.type==="nl2hz" ? `<div class="hint">Welk ${isW(d)?"woord":"teken"} betekent</div><div class="prompt">${esc(d.nl)}</div>`
+        : `<div class="hz exhz${[...d.hz].length>4?" long":""}">${esc(d.hz)}</div><div class="hint">${q.type==="hz2nl"?"Wat betekent dit?":"Hoe spreek je dit uit?"}</div>`) + optsHtml(q, lab, key==="hz"?"ohz":"");
+    }
+  } else if(q.t==="tone") h = `<div class="hint">Welke toon hoor je?</div>${sayPair(q.d,"Nog eens")}${optsHtml(q, o=>toneSvg(+o), "otn")}`;
+  else if(q.t==="num") h = numHtml(q);
+  else h = gramHtml(q);
+  const tag = {card:"Kaarten", tone:"Tonen", num:"Getallen", gram:"Grammatica"}[q.t];
+  EXV.innerHTML = exHead() + `<div class="exbox"><div class="mixtag">${tag}</div>${h}<div class="fb" id="fb" aria-live="polite"></div>${nextBtn}<div class="saymsg"></div></div>`;
+  if(q.play) say(1, null, q.d);
+}
+// voortgang per les en per thema, en een kalender van de laatste 12 weken
+function progRows(deck, LES){
+  return LES.slice(1).map(([k,name])=>{
+    const l = DK[deck].filter(d=>d.les===k), n = l.length; if(!n) return "";
+    const kn = l.filter(d=>(box[d.id]||0)>=2).length, b = l.filter(d=>(box[d.id]||0)===1).length;
+    return `<button type="button" class="prow" data-pdeck="${deck}" data-ples="${esc(k)}"><span>${esc(name)}</span><span class="track"><i class="k" style="width:${kn/n*100}%"></i><i class="b" style="width:${b/n*100}%"></i></span><b>${kn}/${n}</b></button>`;
+  }).join("");
+}
+function calHtml(){
+  const t = dayNo(), wd = (t+3)%7, W = 12, start = t - wd - (W-1)*7, g = goal();
+  let cells = "", days7 = 0, total = 0;
+  for(let i=0; i<W*7; i++){
+    const day = start+i, n = hist[day]||0;
+    if(day>t){ cells += `<i class="fut"></i>`; continue; }
+    if(n){ total++; if(day>t-7) days7++; }
+    const lv = !n ? 0 : n<g/2 ? 1 : n<g ? 2 : n<2*g ? 3 : 4;
+    cells += `<i class="l${lv}${day===t?" now":""}" title="${n} ${n===1?"kaart":"kaarten"}"></i>`;
+  }
+  return `<div class="cal" aria-label="Kalender: elke dag dat je oefende">${cells}</div><p class="hint">${days7} van de laatste 7 dagen geoefend. Hoe donkerder, hoe meer (je dagdoel is ${g}).${Object.keys(hist).length<3 ? " De kalender houdt bij vanaf nu." : ""}</p>`;
+}
+function deckSum(deck, name){
+  const L = DK[deck], kn = L.filter(d=>(box[d.id]||0)>=2).length, nh = L.filter(d=>hard.has(d.id)).length, nd = L.filter(isDue).length;
+  return `<div class="psum"><h3>${name} <small>${kn} van ${L.length} gekend</small></h3><div class="bar">`
+    + (nd ? `<button class="chip duec" type="button" data-pdeck="${deck}" data-ples="due">Vandaag herhalen ${nd}</button>` : "")
+    + (nh ? `<button class="chip hardc" type="button" data-pdeck="${deck}" data-ples="hard">Moeilijk ${nh}</button>` : "") + `</div></div>`;
+}
+function todayView(){
+  const t = dayNo(), n = days.day===t ? days.n : 0, g = goal(), alive = days.last>=t-1 ? days.streak : 0;
+  const nd = [...DK.c, ...DK.w].filter(isDue).length;
+  EXV.innerHTML = `<div class="exbox"><h2>Vandaag</h2><p>${n>=g ? `Dagdoel gehaald (${n}/${g}). Nog een ronde mag altijd.` : `Nog ${g-n} om je dagdoel te halen (${n}/${g}).`}${alive ? ` Je reeks: ${alive} ${alive===1?"dag":"dagen"} op rij.` : ""}</p>`
+    + `<button class="go" type="button" id="exstart">Start</button><p class="hint">${MIX_N} vragen, een paar minuten: ${nd ? `kaarten die vandaag terugkomen (${nd}), ` : ""}kaarten die je nog niet kent, tonen, getallen en een zinnetje. Wat je juist hebt, komt later terug; wat fout is, morgen weer.</p></div>`
+    + `<div class="exbox prog2"><h2>Voortgang</h2>${calHtml()}${deckSum("c","Tekens")}${progRows("c", LESC)}${deckSum("w","Woorden")}${progRows("w", LESW)}<p class="hint">Goud = ken je, roze = bijna. Tik op een les om die kaarten te oefenen.</p></div>`;
+}
+const BK_KEYS = ["hz-box","hz-hard","hz-pref","hz-tbest","hz-thist","hz-due","hz-days","hz-gbest","hz-zhard","hz-hist"];
 async function backupOut(){
   const m = $("bkmsg"), data = {app:"hanzi-flashcards", v:1, saved:new Date().toISOString(), data:{}};
   for(const k of BK_KEYS){ const v = store.get(k, null); if(v!==null) data.data[k] = v; }
@@ -2274,12 +2649,12 @@ $("bkfile").addEventListener("change", async e=>{
   if(!confirm(`Back-up van ${String(j.saved||"").slice(0,10)} terugzetten (${n} gekende kaarten)? Je huidige voortgang op dit toestel wordt vervangen.`)) return;
   for(const k of BK_KEYS){ if(k in j.data) store.set(k, j.data[k]); else try{ localStorage.removeItem(k); }catch(err){} }
   box = store.get("hz-box",{}); hard = new Set(store.get("hz-hard",[])); TH = store.get("hz-thist",{});
-  due = store.get("hz-due",{}); days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0}); zhard = new Set(store.get("hz-zhard",[]));
+  due = store.get("hz-due",{}); days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0}); hist = store.get("hz-hist",{}); zhard = new Set(store.get("hz-zhard",[]));
   st = Object.assign({}, ST_DEF, store.get("hz-pref",{})); gbest = store.get("hz-gbest",{});
   applyTheme(); showStreak();
   if(!DK[st.deck]) st.deck = "c"; D = DK[st.deck];
   if(st.les!=="all" && st.les!=="hard" && st.les!=="due" && !D.some(d=>d.les===st.les)) st.les = "all";
-  if(!VIEWS.some(v=>v[0]===st.view)) st.view = "cards";
+  if(!VIEWS.some(v=>v[0]===st.view)) st.view = "today";
   chips(); show(); window.scrollTo({top:0});
   m.textContent = "Back-up teruggezet.";
 });
