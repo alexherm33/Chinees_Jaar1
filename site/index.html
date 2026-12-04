@@ -176,6 +176,18 @@ h2.sec{font-size:22px;margin:40px 0 4px}
 .otn .opt span{display:flex;gap:2px}
 .otn svg{width:52px;height:38px;overflow:visible}
 @media(min-width:640px){.otn{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.otn.o2{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:440px}
+.trefs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.trefs .lbl{width:100%;text-align:center;margin:0;font-size:13px}
+.say.tref{background:var(--card);border:1.5px solid currentColor;min-height:40px;padding:0 10px 0 4px;gap:2px;font-size:15px}
+.say.tref svg{width:34px;height:26px;overflow:visible}
+.say.tref svg path{fill:none}
+.say.tref.t4{color:var(--red)}
+.cmp{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;align-items:center;font-size:14px;color:var(--mut);margin-top:4px}
+.cmp .pair{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.ttips{width:100%;max-width:600px;text-align:left;font-size:15px;border-top:1px solid var(--line);padding-top:8px}
+.ttips summary{cursor:pointer;font-weight:700;color:var(--red);min-height:32px}
+.ttips ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
 .mini svg{width:18px;height:18px;fill:currentColor;vertical-align:-4px;margin-right:4px}
 .exhead .bar .chip{min-height:40px}
 .fb{min-height:1.6em;font-size:17px;display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -316,7 +328,7 @@ const isDue = d => !!due[d.id] && due[d.id].d<=dayNo();
 // Reeks: elke dag minstens GOAL kaarten of antwoorden
 const GOAL = 10;
 let days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0});
-let st = Object.assign({deck:"c",les:"all",mode:"nl",view:"cards",zpy:true,znl:true,pfaint:4,porder:true,tmode:1,theme:"auto",tmix:false}, store.get("hz-pref",{}));
+let st = Object.assign({deck:"c",les:"all",mode:"nl",view:"cards",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",tmix:false}, store.get("hz-pref",{}));
 if(!DK[st.deck]) st.deck="c"; D = DK[st.deck];
 if(st.les!=="all" && !(st.les==="hard" ? D.some(d=>hard.has(d.id)) : st.les==="due" ? D.some(isDue) : D.some(d=>d.les===st.les))) st.les="all";
 let queue = [], cur = null, flipped = false, W = null;
@@ -356,7 +368,7 @@ function showStreak(){
   let txt, tip;
   if(days.last===t){ txt=`🔥 ${alive}`; tip=`${alive} ${alive===1?"dag":"dagen"} op rij geoefend. Goed bezig!`; }
   else if(alive){ txt=`🔥 ${alive} · ${n}/${GOAL}`; tip=`Oefen vandaag nog ${GOAL-n} kaarten om je reeks van ${alive} ${alive===1?"dag":"dagen"} te houden.`; }
-  else { txt=`${n}/${GOAL} vandaag`; tip=`Oefen ${GOAL} kaarten per dag om een reeks te starten.`; }
+  else { txt=`${n}/${GOAL}`; tip=`Oefen ${GOAL} kaarten per dag om een reeks te starten.`; }
   el.textContent=txt; el.title=tip; el.setAttribute("aria-label",tip);
 }
 // thema: automatisch (volgt je toestel), licht of donker
@@ -654,7 +666,7 @@ function intro(title, text, n=pool().length, extra="", selTxt=null){
   EXV.innerHTML = `<div class="exbox"><h2>${title}</h2><p>${text}</p>${extra}<p class="hint">${selTxt ?? `Selectie: ${esc(selName())} (${n} ${n===1?"kaart":"kaarten"}). Kies hierboven een les of thema.`}</p><button class="go" type="button" id="exstart"${n?"":" disabled"}>Start</button></div>`;
 }
 const exHead = () => `<div class="exhead"><span>Vraag ${ex.i+1} / ${ex.items.length}</span><span>${ex.ok} goed</span><button class="link" type="button" id="exstop">Stoppen</button></div>`;
-const optsHtml = (q, lab, cls) => `<div class="opts ${cls}">${q.opts.map((o,k)=>`<button type="button" class="opt${cls==="ohz"&&[...o.hz].length>3?" lw":""}" data-opt="${k}"><b>${k+1}</b>${lab(o)}</button>`).join("")}</div>`;
+const optsHtml = (q, lab, cls) => `<div class="opts ${cls}">${q.opts.map((o,k)=>`<button type="button" class="opt${cls==="ohz"&&[...o.hz].length>3?" lw":""}" data-opt="${k}"><b>${cls.startsWith("otn")&&o.length===1?o:k+1}</b>${lab(o)}</button>`).join("")}</div>`;
 const sayPair = (d, a="Luister") => { const r=ref(d); return `<div class="sayrow big"><button class="say" type="button" data-say="1" data-ref="${r}">${SPK}${a}</button><button class="say slow" type="button" data-say="0.6" data-ref="${r}">Langzaam</button></div>`; };
 const nextBtn = `<div class="exnav"><button class="go" type="button" id="exnext" hidden>Volgende</button></div>`;
 function answer(k){
@@ -668,7 +680,7 @@ function answer(k){
   else if(ex.kind!=="tones"){ ex.wrong.push({d:q.d, got: k===-1 ? "geen antwoord (tijd om)" : q.gotText(q.opts[k])}); hard.add(q.d.id); saveHard(); }
   if(ex.kind==="tones") toneStats(good, q);
   const d = q.d;
-  $("fb").innerHTML = `<span class="${good?"yes":"nope"}">${good?"Juist!":k===-1?"Tijd om!":"Niet juist."}</span>${q.msg?`<span>${q.msg}</span>`:""}<span><span class="hz">${esc(d.hz)}</span> ${pinC(d.py)}</span>${ex.kind==="tones"?tonesHtml(d.py):""}<span>${esc(d.nl)}</span>${ex.kind==="test"||ex.kind==="type"?sayPair(d):""}`;
+  $("fb").innerHTML = `<span class="${good?"yes":"nope"}">${good?"Juist!":k===-1?"Tijd om!":"Niet juist."}</span>${q.msg?`<span>${q.msg}</span>`:""}<span><span class="hz">${esc(d.hz)}</span> ${pinC(d.py)}</span>${ex.kind==="tones"?tonesHtml(d.py):""}${ex.kind==="tones"&&!good&&q.chosen&&q.ans.length===1?cmpHtml(q.chosen,q.ans):""}<span>${esc(d.nl)}</span>${ex.kind==="test"||ex.kind==="type"?sayPair(d):""}`;
   if(ex.kind==="type" || (ex.kind==="test" && !good)) say(1, null, d);
   const nx = $("exnext"); nx.hidden = false;
   if(good) ex.auto = setTimeout(nextQ, ex.kind==="test" ? 800 : ex.kind==="type" ? 1600 : 1300);
@@ -712,7 +724,10 @@ function exClick(t){
 }
 function exKey(e){
   if(!ex) return;
-  if(/^[1-4]$/.test(e.key) && !ex.answered){ const b=EXV.querySelector(`[data-opt="${+e.key-1}"]`); if(b){ e.preventDefault(); b.click(); } }
+  if(/^[1-4]$/.test(e.key) && !ex.answered){
+    // toonoefening met 1 lettergreep: de toets is het toonnummer (bij "2 of 3" kies je 3 met de 3)
+    const q=ex.items[ex.i], k = ex.kind==="tones" && q && q.ans.length===1 ? q.opts.indexOf(e.key) : +e.key-1;
+    const b=EXV.querySelector(`[data-opt="${k}"]`); if(b){ e.preventDefault(); b.click(); } }
   else if(e.key==="Enter" && ex.answered){ e.preventDefault(); nextQ(); }
   else if((e.key==="l"||e.key==="L") && ex.kind!=="test" && ex.items[ex.i]) say(1, null, ex.items[ex.i].d);
 }
@@ -779,10 +794,25 @@ function tonePools(){
     // 3+3 klinkt als 2+3 (toonsandhi): die slaan we over om niet te verwarren
     else if(ss.length===2 && !(ts[0]===3 && ts[1]===3) && !two.has(d.hz)) two.set(d.hz, {d, ans:ts.join("")});
   }
-  return TP = {1:[...one.values()], 2:[...two.values()]};
+  const o = [...one.values()];
+  return TP = {14:o.filter(x=>"14".includes(x.ans)), 23:o.filter(x=>"23".includes(x.ans)), 1:o, 2:[...two.values()]};
 }
+// stappen: eerst 1 of 4 (makkelijk), dan 2 of 3 (moeilijkst), dan alle 4, dan 2 lettergrepen
+const TSTEPS = [[14,"1 of 4"],[23,"2 of 3"],[1,"Alle 4"],[2,"2 lettergrepen"]];
+const TOPTS = {14:["1","4"], 23:["2","3"], 1:["1","2","3","4"]};
+// voorbeeld: dezelfde lettergreep ma in de 4 tonen (audio/t1.mp3 ... t4.mp3)
+const TREF = ["妈","麻","马","骂"].map((hz,i)=>({sid:"t"+(i+1), hz, py:["mā","má","mǎ","mà"][i], nl:""}));
+const tref = t => { const x=TREF[t-1]; return `<button class="say tref t${t}" type="button" data-say="1" data-ref="${ref(x)}" aria-label="Voorbeeld ${t}e toon: ${x.py}">${toneSvg(t)}<span>${x.py}</span></button>`; };
+const cmpHtml = (got, ans) => `<span class="cmp"><span>Vergelijk:</span><span class="pair">jij koos ${tref(+got)}</span><span class="pair">juist is ${tref(+ans)}</span></span>`;
+const TTIPS = `<details class="ttips"><summary>Hoe hoor je het verschil?</summary><ul>
+  <li><b class="t1">1e toon</b>: hoog en vlak, alsof je één lange noot zingt: <i>mmaaaa</i>.</li>
+  <li><b class="t2">2e toon</b>: gaat omhoog, zoals een verbaasde vraag: <i>Hè?</i> of <i>Ja?</i></li>
+  <li><b class="t3">3e toon</b>: zakt laag en komt (alleen of aan het einde) weer wat omhoog. Klinkt laag, soms een beetje krakerig.</li>
+  <li><b class="t4">4e toon</b>: valt kort en hard naar beneden, zoals een bevel: <i>Nee!</i> of <i>Stop!</i></li>
+  <li><b>2 of 3?</b> Die lijken het meest op elkaar. De 2e gaat meteen omhoog. De 3e duikt eerst naar beneden en is vooral <i>laag</i>.</li>
+  <li><b>Tip:</b> zeg het hardop na en beweeg je hand mee met de toon. Gebruik <i>Langzaam</i> en de voorbeelden hierboven.</li></ul></details>`;
 function tonesStart(){
-  if(st.tmode!==1 && st.tmode!==2) st.tmode = 1;
+  if(!TSTEPS.some(s=>s[0]===st.tmode)) st.tmode = 14;
   ex = {kind:"tones", items:[], i:0, ok:0, n:0, streak:0, best:(store.get("hz-tbest",{})[st.tmode]||0), per:{}, wrong:[], last:null};
   tonesQ();
 }
@@ -794,17 +824,21 @@ function tonesQ(){
   for(let i=0;i<P.length;i++){ r -= w[i]; if(r<0){ b = P[i]; break; } }
   ex.last = b;
   const q = {d:b.d, ans:b.ans};
-  if(st.tmode===1) q.opts = ["1","2","3","4"];
+  if(st.tmode!==2) q.opts = TOPTS[st.tmode].slice();
   else {
     const all = []; for(let x=1;x<5;x++) for(let y=1;y<5;y++) if(!(x===3&&y===3)) all.push(""+x+y);
     const s = new Set([q.ans]); for(const x of shuffle(all)){ if(s.size>=4) break; s.add(x); }
     q.opts = shuffle([...s]);
   }
   ex.items = [q]; ex.i = 0; ex.answered = false;
-  const lab = o => `<span>${[...o].map(t=>`<span class="t${t}">${toneSvg(+t)}</span>`).join("")}</span>${st.tmode===1 ? o+"e toon" : [...o].join(" + ")}`;
-  EXV.innerHTML = `<div class="exhead"><span class="bar">${[[1,"1 lettergreep"],[2,"2 lettergrepen"]].map(([k,n])=>`<button class="chip" type="button" data-tmode="${k}" aria-pressed="${st.tmode===k}">${n}</button>`).join("")}</span></div>`
-    + `<div class="exbox"><div class="hint">Welke ${st.tmode===1?"toon":"tonen"} hoor je?</div>${sayPair(q.d,"Nog eens")}<div class="saymsg" aria-live="polite"></div>${optsHtml(q, lab, "otn")}<div class="fb" id="fb" aria-live="polite"></div>${nextBtn}<div class="stats" id="tstats">${toneStatsHtml()}</div></div>`
-    + `<p class="hint">1 = hoog en vlak · 2 = stijgend · 3 = dalend en weer stijgend · 4 = scherp dalend. Tonen die je vaak mist, komen vaker terug. Toetsen: 1 tot 4 = kiezen, L = nog eens, Enter = volgende.</p>`;
+  const one = st.tmode!==2;
+  const lab = o => `<span>${[...o].map(t=>`<span class="t${t}">${toneSvg(+t)}</span>`).join("")}</span>${one ? o+"e toon" : [...o].join(" + ")}`;
+  const refs = (TOPTS[st.tmode]||TOPTS[1]).map(t=>tref(+t)).join("");
+  EXV.innerHTML = `<div class="exhead"><span class="bar"><span class="lbl">Stap</span>${TSTEPS.map(([k,n])=>`<button class="chip" type="button" data-tmode="${k}" aria-pressed="${st.tmode===k}">${n}</button>`).join("")}</span></div>`
+    + `<div class="exbox"><div class="hint">Welke ${one?"toon":"tonen"} hoor je?</div>${sayPair(q.d,"Nog eens")}<div class="saymsg" aria-live="polite"></div>`
+    + `<div class="trefs"><span class="lbl">Voorbeelden</span>${refs}</div>`
+    + `${optsHtml(q, lab, "otn"+(q.opts.length===2?" o2":""))}<div class="fb" id="fb" aria-live="polite"></div>${nextBtn}<div class="stats" id="tstats">${toneStatsHtml()}</div>${TTIPS}</div>`
+    + `<p class="hint">${st.tmode===14?"Begin hier: hoog en vlak (1) of scherp dalend (4). Gaat het goed, ga dan naar 2 of 3.":st.tmode===23?"Stijgend (2) of laag en dalend (3): het moeilijkste paar. Vergelijk met mǎ en má.":""} Tonen die je vaak mist, komen vaker terug. Toetsen: ${one?"het toonnummer":"1 tot 4"} = kiezen, L = nog eens, Enter = volgende.</p>`;
   say(1, null, q.d);
 }
 // laatste 20 antwoorden per toon (true = goed), bewaard tussen sessies
@@ -815,13 +849,13 @@ function toneStats(good, q){
   store.set("hz-thist",TH);
   ex.n++; ex.streak = good ? ex.streak+1 : 0;
   if(ex.streak>ex.best){ ex.best = ex.streak; const b=store.get("hz-tbest",{}); b[st.tmode]=ex.best; store.set("hz-tbest",b); }
-  if(st.tmode===1){ const p = ex.per[q.ans] || (ex.per[q.ans]=[0,0]); p[1]++; if(good) p[0]++; }
+  if(st.tmode!==2){ const p = ex.per[q.ans] || (ex.per[q.ans]=[0,0]); p[1]++; if(good) p[0]++; }
   $("tstats").innerHTML = toneStatsHtml();
 }
 function toneStatsHtml(){
   if(!ex) return "";
   return `<span>Goed <b>${ex.ok} / ${ex.n}</b></span><span>Reeks <b>${ex.streak}</b></span><span>Record <b>${ex.best}</b></span>`
-    + (st.tmode===1 ? ["1","2","3","4"].filter(t=>ex.per[t]).map(t=>`<span class="t${t}">${t}e toon: <b>${ex.per[t][0]}/${ex.per[t][1]}</b></span>`).join("") : "");
+    + (st.tmode!==2 ? ["1","2","3","4"].filter(t=>ex.per[t]).map(t=>`<span class="t${t}">${t}e toon: <b>${ex.per[t][0]}/${ex.per[t][1]}</b></span>`).join("") : "");
 }
 
 // ---- 4. Pinyin typen met toonnummers ----
@@ -1003,7 +1037,7 @@ $("bkfile").addEventListener("change", async e=>{
   for(const k of BK_KEYS){ if(k in j.data) store.set(k, j.data[k]); else try{ localStorage.removeItem(k); }catch(err){} }
   box = store.get("hz-box",{}); hard = new Set(store.get("hz-hard",[])); TH = store.get("hz-thist",{});
   due = store.get("hz-due",{}); days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0});
-  st = Object.assign({deck:"c",les:"all",mode:"nl",view:"cards",zpy:true,znl:true,pfaint:4,porder:true,tmode:1,theme:"auto",tmix:false}, store.get("hz-pref",{}));
+  st = Object.assign({deck:"c",les:"all",mode:"nl",view:"cards",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",tmix:false}, store.get("hz-pref",{}));
   applyTheme(); showStreak();
   if(!DK[st.deck]) st.deck = "c"; D = DK[st.deck];
   if(st.les!=="all" && st.les!=="hard" && st.les!=="due" && !D.some(d=>d.les===st.les)) st.les = "all";
@@ -1031,7 +1065,7 @@ async function installApp(){
 async function saveOffline(){
   if(!window.caches) return;
   const b = $("offline"), m = $("appmsg"); b.disabled = true;
-  const ids = [...DK.c.map(d=>"c"+d.id), ...DK.w.map(d=>d.id), ...ZINL.map(x=>x.sid)];
+  const ids = [...DK.c.map(d=>"c"+d.id), ...DK.w.map(d=>d.id), ...ZINL.map(x=>x.sid), ...TREF.map(x=>x.sid)];
   const urls = ids.flatMap(i=>[`audio/${i}.mp3`, `audio/${i}-slow.mp3`]);
   let k = 0, done = 0, bad = 0;
   try{

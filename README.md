@@ -8,7 +8,8 @@ Tabbladen bovenaan de pagina:
   fout hebt in een oefening komen in de stapel **Moeilijk**.
 - **Toets**: 20 vragen, 15 seconden per vraag, met score en een lijst van je fouten.
 - **Luisteren**: je hoort een teken of woord en kiest het juiste uit 4.
-- **Tonen**: je hoort een lettergreep (of twee) en kiest de toon.
+- **Tonen**: je hoort een lettergreep (of twee) en kiest de toon. In stappen: eerst
+  1 of 4, dan 2 of 3, dan alle tonen. Met voorbeelden (mā má mǎ mà) om te vergelijken.
 - **Typen**: pinyin typen met toonnummers (`ni3 hao3`, `v` = ü).
 - **Zinnen**: korte dialogen met audio (zelf samengesteld, niet uit de cursus).
 - **Oefenblad**: afdrukbaar blad met vakjes om over te trekken en trekvolgorde.
