@@ -65,8 +65,11 @@ Tabbladen bovenaan de pagina:
      (duurt een paar minuten)
 - **Oefenblad**: afdrukbaar blad met vakjes om over te trekken en trekvolgorde.
 
-Voortgang staat alleen in de browser. Onderaan de pagina kun je een **back-up**
-maken (een klein `.json`-bestand) en die op een ander toestel terugzetten.
+Met het tandwieltje bovenaan open je de **Instellingen**: licht of donker, het dagdoel
+(5, 10, 20 of 30 kaarten), de uitspraak meteen laten afspelen als je een kaart omdraait,
+en op een iPhone hoe het inspreken gaat. Daar staan ook de **back-up** (een klein
+`.json`-bestand dat je op een ander toestel terugzet), alle audio offline bewaren,
+voortgang wissen en de versie. Voortgang staat alleen in de browser.
 
 De site is ook als app te installeren (Android: menu > *App installeren*,
 iPhone: Safari > Deel > *Zet op beginscherm*) en werkt dan offline.
@@ -104,7 +107,7 @@ Dubbelklikken op `site/index.html` werkt niet helemaal (de browser blokkeert
 
 Een geïnstalleerde app haalt de nieuwe versie zelf op zodra er internet is.
 Zie je toch de oude versie, sluit de app dan helemaal af en open ze opnieuw.
-Onderaan de pagina staat **Versie**: de datum en het uur van de laatste publicatie
+Bij Instellingen staat **Versie**: de datum en het uur van de laatste publicatie
 (GitHub vult dat zelf in). Zo zie je of je klasgenoten de nieuwste versie hebben.
 Lokaal geopend staat er *lokaal (nog niet gepubliceerd)*.
 Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook `hanzi-core-v1` naar `v2`.

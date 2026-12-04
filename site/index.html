@@ -145,6 +145,20 @@ h2.sec{font-size:22px;margin:40px 0 4px}
 .foot .app{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .foot .app h2{font-size:15px;margin:0 0 4px;color:var(--ink)}
 .foot .inl{font-weight:700;color:var(--red);min-height:32px}
+/* instellingen */
+.setdlg{border:0;border-radius:18px;padding:0;width:min(560px,calc(100% - 20px));max-height:calc(100% - 20px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.setdlg::backdrop{background:rgba(0,0,0,.45)}
+.sethead{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1.5px solid var(--line)}
+.sethead h2{margin:0;font-size:22px}
+.setbody{padding:4px 18px 18px}
+.setsec{border-bottom:1px solid var(--line);padding:12px 0 14px}
+.setsec:last-child{border-bottom:0}
+.setsec h3{margin:0 0 4px;font-size:16px;color:var(--ink)}
+.setsec > p{margin:0 0 8px;font-size:14px;color:var(--mut)}
+.setsec .bar{margin:6px 0 4px}
+.setdlg .foot{margin-top:0}
+.footmini{margin-top:28px}
+@media(max-width:600px){.setdlg{width:100%;max-width:100%;max-height:100%;height:100%;border-radius:0;margin:0}}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;background:var(--card);border-bottom:1.5px solid var(--line);padding:0 max(12px,calc((100% - 860px)/2))}
 .tabs button{flex:none;min-height:50px;padding:0 13px;border:0;border-bottom:3px solid transparent;background:none;font-weight:700;color:var(--mut)}
 .tabs button[aria-pressed=true]{color:var(--red);border-bottom-color:var(--red)}
@@ -369,7 +383,7 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
 <header class="top">
   <div class="toprow">
   <h1><span class="hz">汉字</span> Flashcards</h1>
-  <div class="topr"><span class="streak" id="streak" role="status"></span><button class="themebtn" id="theme" type="button"></button></div>
+  <div class="topr"><span class="streak" id="streak" role="status"></span><button class="themebtn" id="theme" type="button"></button><button class="themebtn" id="setbtn" type="button" aria-label="Instellingen" title="Instellingen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3.3h-4l-.4 2.7a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button></div>
   </div>
   <p>48 tekens en 215 woorden uit je lessen Chinees. Draai de kaart om, bekijk de trekvolgorde en zeg eerlijk hoe goed je hem kent.</p>
   <p class="note">Gemaakt door Alexander, met hulp van AI en GitHub. De audio is computergegenereerd.</p>
@@ -407,7 +421,13 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
   <div class="list" id="list"></div>
   </div>
   <section id="v-ex" hidden></section>
-  <div class="foot">
+  <p class="foot footmini">Back-up, offline audio en de versie staan bij <button type="button" class="inl" data-openset="1">Instellingen</button> (het tandwieltje bovenaan).</p>
+</main>
+<dialog class="setdlg" id="setdlg" aria-labelledby="settitle">
+  <div class="sethead"><h2 id="settitle">Instellingen</h2><button type="button" class="chip" id="setclose">Sluiten</button></div>
+  <div class="setbody">
+  <div id="setdyn"></div>
+  <section class="setsec foot"><h3>Gegevens</h3>
     <p>Je voortgang wordt alleen in deze browser bewaard. Nieuwe gsm of browser? Maak eerst een back-up.</p>
     <p class="bk"><button id="bkout" type="button">Back-up maken</button> · <button id="bkin" type="button">Back-up terugzetten</button> · <button id="reset" type="button">Voortgang wissen</button>
       <input type="file" id="bkfile" accept=".json,application/json" hidden> <span id="bkmsg" aria-live="polite"></span></p>
@@ -418,8 +438,9 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
       <p>De kaarten werken daarna ook zonder internet. Het geluid wordt bewaard zodra je het één keer hebt afgespeeld, of meteen allemaal: <button class="inl" id="offline" type="button">Alle audio offline bewaren</button> <span id="appmsg" aria-live="polite"></span></p>
     </div>
     <p class="ver">Versie: <span id="ver">__VERSION__</span>. Vergelijk met je klasgenoten: heb jij een oudere datum, sluit de app dan helemaal af en open ze opnieuw (met internet).</p>
+    </section>
   </div>
-</main>
+</dialog>
 <script>/**
  * Hanzi Writer v3.7.2 | https://chanind.github.io/hanzi-writer
  */
@@ -450,9 +471,11 @@ let due = store.get("hz-due",{});
 { const t=dayNo(); let ch=false; for(const id in box){ if(box[id]>=2 && !due[id]){ due[id]={d:t+3,iv:3}; ch=true; } } if(ch) store.set("hz-due",due); }
 const isDue = d => !!due[d.id] && due[d.id].d<=dayNo();
 // Reeks: elke dag minstens GOAL kaarten of antwoorden
-const GOAL = 10;
+// dagdoel: in te stellen bij Instellingen (5, 10, 20 of 30)
+const GOALS = [5,10,20,30];
+const goal = () => GOALS.includes(+st.goal) ? +st.goal : 10;
 let days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0});
-const ST_DEF = {deck:"c",les:"all",mode:"nl",view:"cards",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",tmix:false,gview:"mem",gpair:"nl",ppy:true,zview:"read",rpd:0,rpr:"B",rpl:"text"};
+const ST_DEF = {deck:"c",les:"all",mode:"nl",view:"cards",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",goal:10,autoplay:0,tmix:false,gview:"mem",gpair:"nl",ppy:true,zview:"read",rpd:0,rpr:"B",rpl:"text"};
 let st = Object.assign({}, ST_DEF, store.get("hz-pref",{}));
 if(!DK[st.deck]) st.deck="c"; D = DK[st.deck];
 if(st.les!=="all" && !(st.les==="hard" ? D.some(d=>hard.has(d.id)) : st.les==="due" ? D.some(isDue) : D.some(d=>d.les===st.les))) st.les="all";
@@ -485,15 +508,15 @@ function chips(){
 function practiced(){
   const t=dayNo(); if(days.day!==t){ days.day=t; days.n=0; }
   days.n++;
-  if(days.n>=GOAL && days.last!==t){ days.streak = days.last===t-1 ? days.streak+1 : 1; days.last=t; }
+  if(days.n>=goal() && days.last!==t){ days.streak = days.last===t-1 ? days.streak+1 : 1; days.last=t; }
   store.set("hz-days",days); showStreak();
 }
 function showStreak(){
   const t=dayNo(), el=$("streak"), alive = days.last>=t-1 ? days.streak : 0, n = days.day===t ? days.n : 0;
   let txt, tip;
   if(days.last===t){ txt=`🔥 ${alive}`; tip=`${alive} ${alive===1?"dag":"dagen"} op rij geoefend. Goed bezig!`; }
-  else if(alive){ txt=`🔥 ${alive} · ${n}/${GOAL}`; tip=`Oefen vandaag nog ${GOAL-n} kaarten om je reeks van ${alive} ${alive===1?"dag":"dagen"} te houden.`; }
-  else { txt=`${n}/${GOAL}`; tip=`Oefen ${GOAL} kaarten per dag om een reeks te starten.`; }
+  else if(alive){ txt=`🔥 ${alive} · ${Math.min(n,goal())}/${goal()}`; tip=`Oefen vandaag nog ${Math.max(0,goal()-n)} kaarten om je reeks van ${alive} ${alive===1?"dag":"dagen"} te houden.`; }
+  else { txt=`${Math.min(n,goal())}/${goal()}`; tip=`Oefen ${goal()} kaarten per dag om een reeks te starten.`; }
   el.textContent=txt; el.title=tip; el.setAttribute("aria-label",tip);
 }
 // thema: automatisch (volgt je toestel), licht of donker
@@ -503,8 +526,38 @@ function applyTheme(){
   if(st.theme==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",st.theme);
   const [ic,nm]=THEMES[st.theme], b=$("theme"); b.textContent=ic; b.title=`Thema: ${nm} (tik om te wisselen)`; b.setAttribute("aria-label",`Thema: ${nm}. Tik om te wisselen.`);
 }
-function cycleTheme(){
-  st.theme = {auto:"light", light:"dark", dark:"auto"}[st.theme] || "auto";
+function cycleTheme(){ setTheme({auto:"light", light:"dark", dark:"auto"}[st.theme] || "auto"); }
+// Instellingen (tandwieltje bovenaan): thema, dagdoel, uitspraak, iPhone-spraak; daaronder back-up en versie
+function openSettings(){ setRender(); const d = $("setdlg"); if(d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+function setRender(){
+  const c = (k, v, label, on) => `<button class="chip" type="button" data-set="${k}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
+  let h = `<section class="setsec"><h3>Weergave</h3><p>Automatisch doet hetzelfde als je gsm of computer.</p><div class="bar">`
+    + [["auto","Automatisch"],["light","Licht"],["dark","Donker"]].map(([k,n])=>c("theme", k, n, st.theme===k)).join("") + `</div></section>`;
+  h += `<section class="setsec"><h3>Dagdoel</h3><p>Zoveel kaarten of antwoorden per dag. Haal je het elke dag, dan groeit je reeks bovenaan.</p><div class="bar">`
+    + GOALS.map(n=>c("goal", n, n, goal()===n)).join("") + `</div></section>`;
+  h += `<section class="setsec"><h3>Uitspraak</h3><p>Meteen afspelen als je een kaart omdraait.</p><div class="bar">`
+    + [["0","Uit"],["1","Normaal"],["0.6","Langzaam"]].map(([v,n])=>c("auto", v, n, String(+st.autoplay||0)===v)).join("") + `</div></section>`;
+  if(IOS && SR){
+    let kb = false, test = false; try{ kb = localStorage.getItem("hz-reload")==="no"; test = localStorage.getItem("hz-test")==="1"; }catch(e){}
+    h += `<section class="setsec"><h3>Inspreken op iPhone</h3><p>${kb ? "Na de eerste keer spreek je in via het microfoontje van je toetsenbord. Heeft Apple de bug opgelost? Probeer dan opnieuw met de knop."
+        : "Bij een tweede keer inspreken start de app even opnieuw op, zodat hij weer kan luisteren."}</p>`
+      + (kb ? `<div class="bar">${c("iosreset", 1, "Weer met de knop proberen", false)}</div>` : "")
+      + `<p>Testregel in Opzoeken (wat de spraakherkenning doet).</p><div class="bar">${c("test", 0, "Uit", !test)}${c("test", 1, "Aan", test)}</div></section>`;
+  }
+  $("setdyn").innerHTML = h;
+}
+function setApply(k, v){
+  if(k==="theme") setTheme(v);
+  else if(k==="goal"){ st.goal = +v; store.set("hz-pref",st); showStreak(); }
+  else if(k==="auto"){ st.autoplay = +v; store.set("hz-pref",st); }
+  else if(k==="iosreset"){ try{ localStorage.removeItem("hz-reload"); localStorage.removeItem("hz-kbtip"); }catch(e){} if($("dsay") && !srObj) setDictBtn(false); }
+  else if(k==="test"){ try{ localStorage.setItem("hz-test", v); }catch(e){} const g = $("ddiag"); if(g) g.hidden = v!=="1"; }
+  setRender();
+}
+// tik naast het venster = sluiten
+$("setdlg").addEventListener("click", e => { if(e.target.id==="setdlg") e.target.close(); });
+function setTheme(v){
+  st.theme = THEMES[v] ? v : "auto";
   store.set("hz-pref",st); applyTheme();
   if(st.view==="cards" && cur){ const f=flipped; render(); if(f && W) W.showCharacter(); }
 }
@@ -688,6 +741,8 @@ function toggleBlind(btn){
   if($("quiz")?.getAttribute("aria-pressed")==="true"){ $("quiz").setAttribute("aria-pressed","false"); quiz(); }
 }
 function flip(){ if(!cur) return; flipped=!flipped; $("card").classList.toggle("flip",flipped); rateState();
+  // instelling: uitspraak meteen afspelen als je omdraait
+  if(flipped && +st.autoplay){ const sb = $("back").querySelector("[data-say]"); say(+st.autoplay, sb, cur); }
   if(W){ if(flipped){ setTimeout(()=>{ if(flipped&&W&&$("quiz")?.getAttribute("aria-pressed")!=="true") W.animateCharacter(); },450); } else endQuiz(); } }
 function rateState(){ ["r1","r2","r3"].forEach(id=>$(id).disabled=!flipped); $("flipbtn").textContent = flipped?"Terug naar de vraag":"Draai om"; }
 function rate(r){
@@ -745,6 +800,9 @@ document.addEventListener("click",e=>{
   else if(t.dataset.mode){st.mode=t.dataset.mode; store.set("hz-pref",st); chips(); if(cur){flipped=false;$("card").classList.remove("flip");render();rateState();}}
   else if(t.dataset.id) openCard(t.dataset.id);
   else if(t.id==="theme") cycleTheme();
+  else if(t.id==="setbtn" || t.dataset.openset) openSettings();
+  else if(t.id==="setclose") $("setdlg").close();
+  else if(t.dataset.set) setApply(t.dataset.set, t.dataset.v);
   else if(t.id==="flipbtn") flip();
   else if(t.id==="play") play(); else if(t.id==="quiz") quiz(); else if(t.id==="blind") toggleBlind(t);
   else if(t.id==="r1") rate(1); else if(t.id==="r2") rate(2); else if(t.id==="r3") rate(3);
