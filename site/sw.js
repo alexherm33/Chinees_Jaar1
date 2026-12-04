@@ -3,8 +3,9 @@
 // - Audio: meteen de bewaarde versie afspelen, en op de achtergrond kijken of er een nieuwe opname is
 //   (hoogstens één keer per uur per bestand). Een verbeterde opname komt zo één keer afspelen later binnen.
 // - strokes.json, iconen en lettertypes: bewaarde versie meteen, op de achtergrond bijwerken.
+// - Woordenboek (dict/*.json): pas bewaard als je een woord opzoekt, daarna werkt dat stukje ook offline.
 // Verander CORE_CACHE (v1 -> v2) als je de lijst CORE aanpast.
-const CORE_CACHE = "hanzi-core-v1", AUDIO = "hanzi-audio", FONTS = "hanzi-fonts";
+const CORE_CACHE = "hanzi-core-v1", AUDIO = "hanzi-audio", FONTS = "hanzi-fonts", DICT = "hanzi-dict";
 const CORE = ["./", "strokes.json", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -34,6 +35,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     if (url.pathname.includes("/audio/")) e.respondWith(audio(req, e));
+    else if (url.pathname.includes("/dict/")) e.respondWith(fresh(req, DICT));   // woordenboek: per stukje bewaard zodra je het gebruikt
     else if (req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")) e.respondWith(page(req));
     else e.respondWith(fresh(req, CORE_CACHE));
   } else if (/(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {

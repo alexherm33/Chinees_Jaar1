@@ -1,0 +1,5 @@
+Woordenboek voor het tabblad Opzoeken.
+Bron: CC-CEDICT, https://cc-cedict.org/ (gepubliceerd door MDBG, https://www.mdbg.net/).
+Licentie: Creative Commons Attribution-ShareAlike 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Deze bestanden zijn omgezet met tools/make_dict.ps1 en vallen onder dezelfde licentie.
+Versie: CC-CEDICT van 2026-12-04.

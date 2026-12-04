@@ -30,6 +30,15 @@ Tabbladen bovenaan de pagina:
   Zinnen die in de Zinpuzzel of het Rollenspel niet in één keer lukken, krijgen bij
   Zinnen een rode streep en komen terug bij **Moeilijke zinnen** (Zinpuzzel) en als
   rood getal bij de dialoog (Rollenspel). Lukt de zin later wel, dan verdwijnt de markering.
+- **Opzoeken**: zeg een Chinees woord of zinnetje (of typ/plak tekens) en je krijgt de
+  tekens, de pinyin en de betekenis, met een knop om het te horen. Betekenissen in het Engels
+  uit het vrije woordenboek [CC-CEDICT](https://cc-cedict.org/) (CC BY-SA 4.0, zie
+  `site/dict/LICENSE.txt`); staat het woord in je lessen, dan ook de Nederlandse betekenis
+  en een knop naar de kaart. Het woordenboek staat in `site/dict` (64 stukjes, verdeeld op het
+  eerste teken): de app haalt alleen op wat hij nodig heeft (± 50 kB per stukje) en bewaart
+  het daarna voor offline gebruik. Bijwerken: download `cedict_1_0_ts_utf-8_mdbg.zip` van
+  mdbg.net, pak uit en draai
+  `powershell -File tools/make_dict.ps1 -Src cedict_ts.u8 -Out site/dict`.
 - **Oefenblad**: afdrukbaar blad met vakjes om over te trekken en trekvolgorde.
 
 Voortgang staat alleen in de browser. Onderaan de pagina kun je een **back-up**

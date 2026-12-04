@@ -317,12 +317,29 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
 .rpc small{font-size:13px;font-weight:600}
 .rpc.bad{border-bottom:2px solid var(--red)}
 .rpc.same{border-bottom:2px dotted var(--mut)}
+.dres{align-items:stretch;text-align:left;gap:0}
+.dhead{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding-bottom:12px}
+.dbig{font-size:30px}
+.ditem{border-top:1px solid var(--line);padding:12px 2px}
+.dhead+.ditem,.ditem:first-child{border-top:0}
+.dhead+.ditem{border-top:1px solid var(--line)}
+.dtop{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.dtop .say{margin-left:auto}
+.dhz{font-size:34px;line-height:1.1}
+.dpy{font-size:20px;font-weight:700}
+.dpy2{font-weight:700}
+.dnl{margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dmine{color:var(--mut);font-size:13px}
+.ddefs{margin:6px 0 0;padding-left:22px}
+.ddefs li{margin:3px 0}
+.dsay svg{width:22px;height:22px;fill:currentColor;vertical-align:-5px;margin-right:6px}
+.dsay.on{animation:recp 1.2s ease-in-out infinite}
 .rpc.bad .hz,.rpc.bad small{color:var(--red)}
 .rph{color:#1d9b4a}.rpm{color:var(--red);text-decoration:underline wavy}
 .rpres{font-size:13px;font-weight:700}.rpres.yes{color:#1d9b4a}.rpres.nope{color:var(--red)}
 #rpgo svg{width:20px;height:20px;fill:currentColor;vertical-align:-4px;margin-right:6px}
 #rpgo.listen{animation:recp 1.2s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.card{transition:none}.say.rec.on,#rpgo.listen{animation:none}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.say.rec.on,.dsay.on,#rpgo.listen{animation:none}}
 </style>
 </head>
 <body>
@@ -537,6 +554,7 @@ function say(rate, btn, d=cur, onend){
   const m = (btn ? btn.closest(".face,.exbox,.dlg") : $("v-ex"))?.querySelector(".saymsg") || null;
   if(m) m.textContent="";
   stopSound();
+  if(d.tts){ tts(rate, m, d, onend); return; }   // woord uit het woordenboek: geen opname, de stem van je toestel
   const base = "audio/"+audioId(d), slow = rate<1;
   let done=false;
   const fallback=()=>{ if(done) return; done=true; tts(rate,m,d,onend); };
@@ -695,9 +713,7 @@ document.addEventListener("click",e=>{
   else if(t.dataset.ci){ci=+t.dataset.ci; render(); if(flipped&&W) W.animateCharacter();}
   else if(t.dataset.les){st.les=t.dataset.les; savePref(); chips(); refresh();}
   else if(t.dataset.mode){st.mode=t.dataset.mode; store.set("hz-pref",st); chips(); if(cur){flipped=false;$("card").classList.remove("flip");render();rateState();}}
-  else if(t.dataset.id){let d=D.find(x=>x.id==t.dataset.id);
-    if(!d){ const o=st.deck==="c"?"w":"c", x=DK[o].find(y=>y.id==t.dataset.id); if(!x) return; st.deck=o; D=DK[o]; st.les="all"; savePref(); chips(); build(); d=x; }
-    if(cur) queue.unshift(cur); queue=queue.filter(x=>x!==d); queue.unshift(d); next(); $("stage").scrollIntoView({behavior:"smooth",block:"center"});}
+  else if(t.dataset.id) openCard(t.dataset.id);
   else if(t.id==="theme") cycleTheme();
   else if(t.id==="flipbtn") flip();
   else if(t.id==="play") play(); else if(t.id==="quiz") quiz(); else if(t.id==="blind") toggleBlind(t);
@@ -705,6 +721,11 @@ document.addEventListener("click",e=>{
   else if(t.id==="again") build();
   else if(t.id==="reset"){ if(!confirm("Al je voortgang en je lijst met moeilijke kaarten wissen?")) return; box={}; store.set("hz-box",box); hard.clear(); saveHard(); TH={}; store.set("hz-thist",TH); due={}; store.set("hz-due",due); zhard.clear(); saveZhard(); chips(); refresh();}
 });
+function openCard(id){
+  let d=D.find(x=>x.id==id);
+  if(!d){ const o=st.deck==="c"?"w":"c", x=DK[o].find(y=>y.id==id); if(!x) return; st.deck=o; D=DK[o]; st.les="all"; savePref(); chips(); build(); d=x; }
+  if(cur) queue.unshift(cur); queue=queue.filter(x=>x!==d); queue.unshift(d); next(); $("stage").scrollIntoView({behavior:"smooth",block:"center"});
+}
 $("q").addEventListener("input", list);
 $("q").addEventListener("keydown", e=>{ if(e.key==="Escape"){ e.target.value=""; list(); } });
 $("card").addEventListener("click",e=>{ if(e.target.closest(".sw,.sayrow")) return; flip(); });
@@ -720,7 +741,7 @@ document.addEventListener("keydown",e=>{
 });
 // ================= oefenvormen =================
 const savePref = () => store.set("hz-pref", st);
-const VIEWS = [["cards","Kaarten"],["test","Toets"],["listen","Luisteren"],["tones","Tonen"],["type","Typen"],["zin","Zinnen"],["spel","Spelen"],["print","Oefenblad"]];
+const VIEWS = [["cards","Kaarten"],["test","Toets"],["listen","Luisteren"],["tones","Tonen"],["type","Typen"],["zin","Zinnen"],["spel","Spelen"],["dict","Opzoeken"],["print","Oefenblad"]];
 const USESEL = {cards:1, test:1, listen:1, type:1, print:1};
 // memory gebruikt de gekozen les, de zinpuzzel de zinnen uit Zinnen
 const usesSel = () => !!USESEL[st.view] || (st.view==="spel" && st.gview!=="puz");
@@ -742,7 +763,7 @@ function show(){
   if(st.view==="cards") build(); else startView();
 }
 function refresh(){ if(st.view==="cards") build(); else { stopEx(); startView(); } }
-function startView(){ ({test:testIntro, listen:listenIntro, tones:()=>st.tview==="table"?klankView():tonesStart(), type:typeIntro, zin:zinView, spel:()=>st.gview==="puz"?puzIntro():memIntro(), print:sheetView})[st.view](); }
+function startView(){ ({test:testIntro, listen:listenIntro, tones:()=>st.tview==="table"?klankView():tonesStart(), type:typeIntro, zin:zinView, spel:()=>st.gview==="puz"?puzIntro():memIntro(), dict:dictView, print:sheetView})[st.view](); }
 function stopEx(){ if(ex){ clearInterval(ex.tick); clearTimeout(ex.auto); } ex = null; dlgTok++; recReset(); srStop(); stopSound(); }
 // 3 foute antwoorden: liefst uit dezelfde les en even lang, nooit hetzelfde teken
 function distract(d, n, key, skip){
@@ -811,6 +832,8 @@ function exClick(t){
   if(t.dataset.gview){ st.gview = t.dataset.gview; savePref(); stopEx(); $("selbar").hidden = !usesSel(); startView(); return true; }
   if(t.dataset.gpair){ st.gpair = t.dataset.gpair; savePref(); memIntro(); return true; }
   if(t.dataset.pz){ st.pz = t.dataset.pz; savePref(); puzIntro(); return true; }
+  if(t.id==="dsay"){ dictListen(); return true; }
+  if(t.dataset.dcard){ const id = t.dataset.dcard; st.view = "cards"; savePref(); show(); openCard(id); return true; }
   if(t.dataset.ppy){ st.ppy = t.dataset.ppy==="1"; savePref(); if(ex && ex.kind==="puz") puzRender(); else puzIntro(); return true; }
   if(t.dataset.mc!=null){ memFlip(+t.dataset.mc); return true; }
   if(t.dataset.tok!=null){ puzPlace(+t.dataset.tok); return true; }
@@ -1016,6 +1039,7 @@ function playKlank(s){
   step();
 }
 document.addEventListener("input", e=>{ if(e.target.id==="kq"){ st.kq = e.target.value; klankList(); } });
+document.addEventListener("input", e=>{ if(e.target.id==="dq"){ clearTimeout(dDeb); const v = e.target.value; dDeb = setTimeout(()=>{ st.dq = v; savePref(); dictLookup(v); }, 350); } });
 
 // ---- 4. Pinyin typen met toonnummers ----
 const TYPE_N = 10;
@@ -1389,6 +1413,96 @@ function rpDone(){
     + `<div class="zins" style="width:100%"><div class="dlg">${ex.shown.map(rpBubble).join("")}</div></div><div class="saymsg" aria-live="polite"></div>`
     + `<div class="exnav"><button class="go" type="button" id="exstart">Nog eens</button><button class="chip" type="button" data-rpswap="1">Speel ${other}</button><button class="chip" type="button" data-zview="role">Andere dialoog</button></div></div>`;
   ex = null;
+}
+
+// ---- Opzoeken: zeg (of typ) een Chinees woord en krijg tekens, pinyin en betekenis ----
+// Woordenboek: CC-CEDICT (cc-cedict.org, CC BY-SA 4.0), Engels. In dict/0.json .. dict/63.json, verdeeld op het
+// eerste teken (codepunt mod 64): de app haalt alleen de stukjes op die hij nodig heeft (gemaakt met tools/make_dict.ps1).
+const DSH = new Map(), DN = 64;
+let OWNM = null, dTok = 0, dDeb = 0;
+const OWN = () => OWNM || (OWNM = new Map([...DK.c, ...DK.w].map(d=>[d.hz, d])));   // eigen lijst: woorden gaan voor
+const dget = w => DSH.get(w.codePointAt(0) % DN)?.[w] || null;
+async function dload(cs){
+  const need = [...new Set(cs.map(c=>c.codePointAt(0) % DN))].filter(n=>!DSH.has(n));
+  await Promise.all(need.map(n=>fetch(`dict/${n}.json`).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(j=>DSH.set(n, j))));
+}
+// "ming2 zi5" -> "míngzi", "Xi1 an1" -> "Xī'ān"
+function cedPy(s){
+  let out = "";
+  for(const t of s.split(" ")){
+    const m = t.match(/^([A-Za-z:]+?)([1-5])$/);
+    if(!m){ out += t==="," ? ", " : t==="·" ? " " : t; continue; }
+    const cap = /^[A-Z]/.test(m[1]), b = m[1].toLowerCase().replace(/u:/g,"v"), n = +m[2];
+    let x = n<5 ? markTone(b, n) : b.replace(/v/g,"ü");
+    if(cap){ x = x[0].toUpperCase() + x.slice(1); if(out && !/\s$/.test(out)) out += " "; }
+    else if(out && /^[aeoāáǎàēéěèōóǒò]/.test(x)) out += "'";
+    out += x;
+  }
+  return out;
+}
+// verwijzingen als 個|个[ge4] -> 个 gè; "CL:" = maatwoord
+const cedDef = s => esc(s).replace(/\bCL:/g, "maatwoord: ").replace(/(\p{Script=Han}+)(?:\|(\p{Script=Han}+))?\[([^\]]+)\]/gu, (_, a, b, p)=>`<span class="hz">${b||a}</span> ${cedPy(p)}`);
+const ownPy = d => d.py.split("/")[0].trim();
+function dictView(){
+  EXV.innerHTML = `<div class="exbox"><h2>Opzoeken</h2><p>Zeg een Chinees woord of zinnetje: je krijgt de tekens, de pinyin en wat het betekent. Je kunt ook tekens typen of plakken.</p>`
+    + (SR ? `<button class="go dsay" type="button" id="dsay" aria-pressed="false">${MIC}Zeg een woord</button>` : `<p class="hint">Je browser heeft geen spraakherkenning (die zit in Chrome, Edge en Safari). Typ of plak hieronder Chinese tekens.</p>`)
+    + `<input class="search" id="dq" type="search" placeholder="Of typ tekens, bv. 名字" aria-label="Chinese tekens opzoeken" autocomplete="off" spellcheck="false" value="${esc(st.dq||"")}">`
+    + `<div class="saymsg" id="dmsg" aria-live="polite"></div></div><div id="dres" aria-live="polite"></div>`
+    + `<p class="hint">Betekenissen in het Engels, uit het vrije woordenboek <a href="https://cc-cedict.org/" target="_blank" rel="noopener">CC-CEDICT</a> (CC BY-SA 4.0). Staat het woord in je lessen, dan zie je ook de Nederlandse betekenis. De herkenning kiest tussen tekens met dezelfde klank op basis van de context: klopt het teken niet, zeg dan een heel woord of zinnetje.</p>`;
+  if(st.dq) dictLookup(st.dq);
+}
+const dMsg = t => { const m = $("dmsg"); if(m) m.textContent = t; };
+function setDictBtn(on){ const b = $("dsay"); if(!b) return; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); b.innerHTML = (on ? STOPI + "Klaar" : MIC + "Zeg een woord"); }
+const DICT_ERR = {"no-speech":"Ik hoorde niets. Tik nog eens en zeg het iets luider.", "aborted":"",
+  "not-allowed":"Geen toegang tot de microfoon. Sta de microfoon toe voor deze site (slotje of instellingen van je browser).",
+  "network":"Spraakherkenning heeft internet nodig."};
+function dictListen(){
+  if(!SR) return;
+  if(srObj && srObj.dict){ srObj.stop(); return; }   // nog eens tikken = klaar met praten
+  stopSound(); dlgTok++; srStop(); recReset();
+  let r; try{ r = new SR(); }catch(e){ dMsg("Spraakherkenning starten lukte niet."); return; }
+  srObj = r; r.dict = true; r.lang = "zh-CN"; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
+  let heard = "", err = "";
+  r.onresult = e => { heard = [...e.results].map(x=>x[0].transcript).join(""); const q = $("dq"); if(q) q.value = heard; };
+  r.onerror = e => { err = e.error || "x"; };
+  r.onend = () => {
+    if(srObj!==r) return; srObj = null; setDictBtn(false);
+    if(heard){ dMsg(""); st.dq = heard; savePref(); dictLookup(heard); return; }
+    dMsg(err in DICT_ERR ? DICT_ERR[err] : err ? "Spraakherkenning lukte niet in deze browser. Typ of plak de tekens hieronder." : "Ik heb je niet verstaan. Probeer opnieuw.");
+  };
+  try{ r.start(); }catch(e){ srObj = null; dMsg("Spraakherkenning starten lukte niet. Probeer opnieuw."); return; }
+  setDictBtn(true); dMsg("Ik luister… zeg een Chinees woord.");
+}
+async function dictLookup(text){
+  const tok = ++dTok, box = $("dres"); if(!box) return;
+  const s = numHan(String(text||"")).trim(), han = [...s].filter(isHan);
+  if(!han.length){ box.innerHTML = s ? `<p class="hint">Typ of zeg Chinese tekens. Een woord zoeken op pinyin of in het Nederlands kan met de zoekbalk bij Kaarten (alleen je eigen lijst).</p>` : ""; return; }
+  box.innerHTML = `<p class="hint">Even opzoeken…</p>`;
+  try{ await dload(han); }
+  catch(e){ if(tok===dTok) box.innerHTML = `<p class="hint">Opzoeken lukte niet. Het woordenboek heeft de eerste keer internet nodig; wat je al eens opzocht, werkt daarna ook offline.</p>`; return; }
+  if(tok!==dTok || !box.isConnected) return;
+  // in woorden knippen: telkens het langste woord dat in het woordenboek of je lijst staat
+  const segs = [];
+  for(const run of s.match(/\p{Script=Han}+/gu) || []){
+    const cs = [...run]; let i = 0;
+    while(i<cs.length){ let L = Math.min(8, cs.length-i); for(; L>1; L--){ const w = cs.slice(i,i+L).join(""); if(OWN().has(w) || dget(w)) break; } segs.push(cs.slice(i,i+L).join("")); i += L; }
+  }
+  // los teken met meer uitspraken (号 háo/hào): de meest gebruikte eerst (zelfde gegevens als de spraakcontrole)
+  pyMap();
+  const order = (w, e) => { if([...w].length!==1 || e.length<2) return e; const k = PYONE.get(w); if(!k) return e;
+    const m = p => p.toLowerCase().replace(/u:/g,"v").replace(/5$/,"0")===k;
+    return [...e.filter(x=>m(x[0])), ...e.filter(x=>!m(x[0]))]; };
+  const items = segs.map(w=>{ const own = OWN().get(w), e = order(w, dget(w) || []);
+    return {w, own, e, py: own ? ownPy(own) : e.length ? cedPy(e[0][0]) : [...w].map(pyOf).join("")}; });
+  const all = han.join(""), dd = w => ({hz:w, py:"", nl:"", sid:"dict:"+w, tts:true});
+  box.innerHTML = `<div class="exbox dres">`
+    + (items.length>1 ? `<div class="dhead"><div class="hz dbig">${esc(all)}</div><div class="dpy">${pinC(items.map(x=>x.py).join(" "))}</div><button class="say" type="button" data-say="1" data-ref="${ref(dd(all))}">${SPK}Alles</button></div>` : "")
+    + items.map(x=>`<div class="ditem"><div class="dtop"><span class="hz dhz">${esc(x.w)}</span><span class="dpy">${pinC(x.py)}</span><button class="say" type="button" data-say="1" data-ref="${ref(x.own || dd(x.w))}" aria-label="${esc(x.w)} afspelen">${SPK}Luister</button></div>`
+      + (x.own ? `<div class="dnl"><b>${esc(x.own.nl)}</b> <span class="dmine">in je lijst</span> <button class="mini" type="button" data-dcard="${esc(String(x.own.id))}">Oefen deze kaart</button></div>` : "")
+      + (x.e.length ? `<ol class="ddefs">${x.e.slice(0,4).map(([p,df])=>`<li>${x.e.length>1 ? `<span class="dpy2">${pinC(cedPy(p))}</span> ` : ""}${df.split("/").slice(0,6).map(cedDef).join("; ")}</li>`).join("")}</ol>`
+        : x.own ? "" : `<p class="hint">Niet gevonden in het woordenboek.</p>`)
+      + `</div>`).join("")
+    + `<div class="saymsg" aria-live="polite"></div></div>`;
 }
 
 // ---- Jezelf opnemen: eerst het voorbeeld, dan je eigen stem ----
