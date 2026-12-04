@@ -1480,8 +1480,10 @@ const DICT_ERR = {"no-speech":"Ik hoorde niets. Tik nog eens en zeg het iets lui
 // komt geen geluid binnen en geen resultaat (WebKit-fout 321436, ook in Chrome op iPhone). Getest op iOS 27.2.1:
 // alleen de eerste herkenning na het openen van de app werkt. Een zinnetje vooraf, het audio-element vrijgeven,
 // navigator.audioSession en de microfoon open houden hielpen allemaal niet.
-// Daarom: één doorlopende herkenning (continuous) die blijft lopen zolang de app open is. Elke tik op
-// "Zeg een woord" neemt alleen wat je daarna zegt; wat je tussendoor zegt, telt niet.
+// Ook één doorlopende herkenning (continuous) hoort na het eerste resultaat niets meer, zonder te eindigen.
+// Daarom: alleen de eerste keer spraakherkenning; daarna opent de knop het toetsenbord, om met de microfoon
+// van het toetsenbord te dicteren (dat is van iOS zelf en heeft deze fout niet). Zolang er nog niets
+// gehoord is (bv. je zei niets), mag de lopende herkenning nog een beurt doen.
 let iosSR = null;   // {r, lang, full (alle tekst tot nu), n, pre, base, win (huidige beurt), ended, err, t}
 function dictListenIOS(){
   if(srObj && srObj.dict){ srObj.finish(); return; }   // nog eens tikken = klaar met praten
@@ -1498,20 +1500,23 @@ function dictListenIOS(){
   const live = () => srObj===h && !done;
   const end = msg => { if(!live()) return;
     done = true; clearTimeout(wd); clearTimeout(quiet); if(S && S.win===h) S.win = null; srObj = null; setDictBtn(false);
-    if(heard){ dMsg(""); st.dq = heard; savePref(); dictLookup(heard); return; }
+    if(heard){ dMsg(""); st.dq = heard; savePref(); dictLookup(heard);
+      // na een resultaat hoort ook deze herkenning niets meer (getest): stoppen, dan gaat de microfoon uit
+      if(S){ S.used = true; if(!S.ended){ try{ S.r.stop(); }catch(e){} } }
+      return; }
     dMsg(msg || "Ik heb je niet verstaan. Probeer opnieuw."); };
   // tekst van deze beurt; een eindresultaat zoekt meteen op, anders na 1,5 s stilte
   h.got = (t, fin) => { if(!live() || !t) return; heard = t; const q = $("dq"); if(q) q.value = heard;
     clearTimeout(quiet); if(fin) end(); else quiet = setTimeout(()=>end(), 1500); };
   srObj = h; setDictBtn(true);
-  if(S && !S.ended && S.lang===lang){
+  if(S && !S.ended && !S.used && S.lang===lang){
     // de herkenning loopt nog: vanaf hier tellen
     S.pre = S.full; S.base = S.n; S.win = h; S.k++;
     D(`beurt ${S.k} (loopt al ${Math.round((Date.now()-S.t)/1000)} s)`); dMsg(lsn);
   } else if(S){
     // een tweede herkenning hoort op de iPhone niets: dan het dicteren van het toetsenbord gebruiken
     // (het toetsenbord gaat alleen open als dit meteen bij de tik gebeurt)
-    D(S.ended ? `vorige stopte na ${Math.round((S.endT-S.t)/1000)} s${S.err ? " (" + S.err + ")" : ""}` : "andere taal");
+    D(S.used ? "al gebruikt" : S.ended ? `vorige stopte na ${Math.round((S.endT-S.t)/1000)} s${S.err ? " (" + S.err + ")" : ""}` : "andere taal");
     srObj = null; done = true; setDictBtn(false);
     const q = $("dq"); if(q){ q.value = ""; q.focus(); }
     dMsg(`Op een iPhone lukt spraakherkenning in een app maar één keer (een fout in iOS). Tik nu op de microfoon 🎤 van je toetsenbord (rechtsonder) en spreek${L==="zh" ? "; voor Chinees kies je eerst het Chinese toetsenbord met 🌐" : ""}. Of sluit de app helemaal af en open ze opnieuw.`);
