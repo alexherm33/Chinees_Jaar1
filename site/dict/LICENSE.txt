@@ -1,5 +1,14 @@
 Woordenboek voor het tabblad Opzoeken.
-Bron: CC-CEDICT, https://cc-cedict.org/ (gepubliceerd door MDBG, https://www.mdbg.net/).
-Licentie: Creative Commons Attribution-ShareAlike 4.0, https://creativecommons.org/licenses/by-sa/4.0/
-Deze bestanden zijn omgezet met tools/make_dict.ps1 en vallen onder dezelfde licentie.
-Versie: CC-CEDICT van 2026-12-04.
+
+dict/0.json .. 63.json (Chinees -> pinyin en Engelse betekenis) en dict/en/*.json (Engels -> Chinees):
+  Bron: CC-CEDICT, https://cc-cedict.org/ (gepubliceerd door MDBG, https://www.mdbg.net/), versie van 2026-12-04.
+  Omgezet met tools/make_dict.ps1 en tools/make_en.ps1. De volgorde in dict/en is mee bepaald door
+  de woordfrequenties van jieba (https://github.com/fxsjy/jieba, MIT-licentie, Copyright (c) 2013 Sun Junyi)
+  en Unicode Unihan (kHanyuPinlu).
+
+dict/nl/*.json (Nederlands -> Chinees, via de Engelse betekenis):
+  Bron: Wiktionary (https://en.wiktionary.org/), via kaikki.org / wiktextract (https://kaikki.org/).
+  Omgezet met tools/make_nl.ps1 en gekoppeld aan dict/en.
+
+Licentie van al deze bestanden: Creative Commons Attribution-ShareAlike 4.0,
+https://creativecommons.org/licenses/by-sa/4.0/

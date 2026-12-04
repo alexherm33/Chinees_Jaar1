@@ -30,15 +30,29 @@ Tabbladen bovenaan de pagina:
   Zinnen die in de Zinpuzzel of het Rollenspel niet in één keer lukken, krijgen bij
   Zinnen een rode streep en komen terug bij **Moeilijke zinnen** (Zinpuzzel) en als
   rood getal bij de dialoog (Rollenspel). Lukt de zin later wel, dan verdwijnt de markering.
-- **Opzoeken**: zeg een Chinees woord of zinnetje (of typ/plak tekens) en je krijgt de
-  tekens, de pinyin en de betekenis, met een knop om het te horen. Betekenissen in het Engels
-  uit het vrije woordenboek [CC-CEDICT](https://cc-cedict.org/) (CC BY-SA 4.0, zie
-  `site/dict/LICENSE.txt`); staat het woord in je lessen, dan ook de Nederlandse betekenis
-  en een knop naar de kaart. Het woordenboek staat in `site/dict` (64 stukjes, verdeeld op het
-  eerste teken): de app haalt alleen op wat hij nodig heeft (± 50 kB per stukje) en bewaart
-  het daarna voor offline gebruik. Bijwerken: download `cedict_1_0_ts_utf-8_mdbg.zip` van
-  mdbg.net, pak uit en draai
-  `powershell -File tools/make_dict.ps1 -Src cedict_ts.u8 -Out site/dict`.
+- **Opzoeken**: kies de taal waarin je zoekt.
+  - *Chinees*: zeg een woord of zinnetje (of typ/plak tekens) en je krijgt de tekens, de
+    pinyin en de betekenis (Engels), met een knop om het te horen.
+  - *Nederlands* of *Engels*: zeg of typ een woord en je krijgt de Chinese woorden met
+    tekens en pinyin. Het Nederlands gaat via de Engelse betekenis (uit Wiktionary), dus kijk
+    of die klopt met wat je bedoelt. Woorden uit je lessen staan altijd bovenaan, met de
+    Nederlandse betekenis en een knop naar de kaart.
+
+  Alles werkt zonder externe dienst: de woordenboeken staan als kleine bestanden in
+  `site/dict` en de app haalt alleen op wat hij nodig heeft (± 50 kB per keer), en bewaart
+  dat voor offline gebruik. Bronnen en licenties: `site/dict/LICENSE.txt`
+  ([CC-CEDICT](https://cc-cedict.org/) en [Wiktionary](https://en.wiktionary.org/), allebei
+  CC BY-SA 4.0; volgorde mee bepaald door de woordfrequenties van
+  [jieba](https://github.com/fxsjy/jieba), MIT).
+
+  Bijwerken (Windows PowerShell, in de hoofdmap):
+  1. `cedict_1_0_ts_utf-8_mdbg.zip` van mdbg.net uitpakken, dan
+     `powershell -File tools/make_dict.ps1 -Src cedict_ts.u8 -Out site/dict`
+  2. `dict.txt` van jieba downloaden, `Unihan.zip` van unicode.org uitpakken, dan
+     `powershell -File tools/make_en.ps1 -Cedict cedict_ts.u8 -Unihan Unihan_Readings.txt -Words dict.txt -Out site/dict/en`
+  3. `kaikki.org-dictionary-Dutch.jsonl` van kaikki.org downloaden, dan
+     `powershell -File tools/make_nl.ps1 -Src kaikki.org-dictionary-Dutch.jsonl -En site/dict/en -Out site/dict/nl`
+     (duurt een paar minuten)
 - **Oefenblad**: afdrukbaar blad met vakjes om over te trekken en trekvolgorde.
 
 Voortgang staat alleen in de browser. Onderaan de pagina kun je een **back-up**

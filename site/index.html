@@ -322,7 +322,8 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
 .dbig{font-size:30px}
 .ditem{border-top:1px solid var(--line);padding:12px 2px}
 .dhead+.ditem,.ditem:first-child{border-top:0}
-.dhead+.ditem{border-top:1px solid var(--line)}
+.dhead+.ditem,.dq2+.ditem{border-top:1px solid var(--line)}
+.dq2{font-size:18px;text-align:center;padding-bottom:10px}
 .dtop{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
 .dtop .say{margin-left:auto}
 .dhz{font-size:34px;line-height:1.1}
@@ -349,7 +350,7 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
   <div class="topr"><span class="streak" id="streak" role="status"></span><button class="themebtn" id="theme" type="button"></button></div>
   </div>
   <p>48 tekens en 215 woorden uit je lessen Chinees. Draai de kaart om, bekijk de trekvolgorde en zeg eerlijk hoe goed je hem kent.</p>
-  <p class="note">Gemaakt door Alexander, met hulp van codeertools. De audio is computergegenereerd.</p>
+  <p class="note">Gemaakt door Alexander, met hulp van AI en GitHub. De audio is computergegenereerd.</p>
 </header>
 <nav class="tabs" id="tabs" aria-label="Oefenvorm"></nav>
 <main class="wrap">
@@ -833,6 +834,7 @@ function exClick(t){
   if(t.dataset.gpair){ st.gpair = t.dataset.gpair; savePref(); memIntro(); return true; }
   if(t.dataset.pz){ st.pz = t.dataset.pz; savePref(); puzIntro(); return true; }
   if(t.id==="dsay"){ dictListen(); return true; }
+  if(t.dataset.dlang){ if(st.dlang!==t.dataset.dlang) st.dq = ""; st.dlang = t.dataset.dlang; savePref(); srStop(); dictView(); return true; }
   if(t.dataset.dcard){ const id = t.dataset.dcard; st.view = "cards"; savePref(); show(); openCard(id); return true; }
   if(t.dataset.ppy){ st.ppy = t.dataset.ppy==="1"; savePref(); if(ex && ex.kind==="puz") puzRender(); else puzIntro(); return true; }
   if(t.dataset.mc!=null){ memFlip(+t.dataset.mc); return true; }
@@ -1443,12 +1445,23 @@ function cedPy(s){
 // verwijzingen als 個|个[ge4] -> 个 gè; "CL:" = maatwoord
 const cedDef = s => esc(s).replace(/\bCL:/g, "maatwoord: ").replace(/(\p{Script=Han}+)(?:\|(\p{Script=Han}+))?\[([^\]]+)\]/gu, (_, a, b, p)=>`<span class="hz">${b||a}</span> ${cedPy(p)}`);
 const ownPy = d => d.py.split("/")[0].trim();
+// Je kiest de taal waarin je zoekt: Chinees (tekens -> pinyin en betekenis), Nederlands of Engels (-> Chinees woord).
+// Chinese tekens worden altijd als Chinees opgezocht, welke taal je ook koos.
+const DLANG = [["zh","Chinees"],["nl","Nederlands"],["en","Engels"]], SRLANG = {zh:"zh-CN", nl:"nl-NL", en:"en-US"};
+const dlang = () => DLANG.some(l=>l[0]===st.dlang) ? st.dlang : "zh";
 function dictView(){
-  EXV.innerHTML = `<div class="exbox"><h2>Opzoeken</h2><p>Zeg een Chinees woord of zinnetje: je krijgt de tekens, de pinyin en wat het betekent. Je kunt ook tekens typen of plakken.</p>`
-    + (SR ? `<button class="go dsay" type="button" id="dsay" aria-pressed="false">${MIC}Zeg een woord</button>` : `<p class="hint">Je browser heeft geen spraakherkenning (die zit in Chrome, Edge en Safari). Typ of plak hieronder Chinese tekens.</p>`)
-    + `<input class="search" id="dq" type="search" placeholder="Of typ tekens, bv. 名字" aria-label="Chinese tekens opzoeken" autocomplete="off" spellcheck="false" value="${esc(st.dq||"")}">`
+  const L = dlang(), naam = {zh:"Chinees", nl:"Nederlands", en:"Engels"}[L];
+  const intro = L==="zh" ? "Zeg een Chinees woord of zinnetje: je krijgt de tekens, de pinyin en wat het betekent. Je kunt ook tekens typen of plakken."
+    : `Zeg of typ een ${naam} woord: je krijgt het Chinees, met de tekens en de pinyin.`;
+  const ph = {zh:"Of typ tekens, bv. 名字", nl:"Of typ een woord, bv. fiets", en:"Of typ een woord, bv. bicycle"}[L];
+  EXV.innerHTML = `<div class="exbox"><h2>Opzoeken</h2><div class="bar"><span class="lbl">Ik zoek in het</span>${DLANG.map(([k,n])=>`<button class="chip" type="button" data-dlang="${k}" aria-pressed="${k===L}">${n}</button>`).join("")}</div><p>${intro}</p>`
+    + (SR ? `<button class="go dsay" type="button" id="dsay" aria-pressed="false">${MIC}Zeg een woord</button>` : `<p class="hint">Je browser heeft geen spraakherkenning (die zit in Chrome, Edge en Safari). Typ hieronder.</p>`)
+    + `<input class="search" id="dq" type="search" placeholder="${esc(ph)}" aria-label="Woord opzoeken" autocomplete="off" spellcheck="false" lang="${SRLANG[L].slice(0,2)}" value="${esc(st.dq||"")}">`
     + `<div class="saymsg" id="dmsg" aria-live="polite"></div></div><div id="dres" aria-live="polite"></div>`
-    + `<p class="hint">Betekenissen in het Engels, uit het vrije woordenboek <a href="https://cc-cedict.org/" target="_blank" rel="noopener">CC-CEDICT</a> (CC BY-SA 4.0). Staat het woord in je lessen, dan zie je ook de Nederlandse betekenis. De herkenning kiest tussen tekens met dezelfde klank op basis van de context: klopt het teken niet, zeg dan een heel woord of zinnetje.</p>`;
+    + `<p class="hint">Woordenboek: <a href="https://cc-cedict.org/" target="_blank" rel="noopener">CC-CEDICT</a> (Chinees-Engels)${L==="nl" ? `, en voor het Nederlands de Engelse vertalingen uit <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a> (via kaikki.org)` : ""}, allebei CC BY-SA 4.0. `
+    + (L==="zh" ? "Staat het woord in je lessen, dan zie je ook de Nederlandse betekenis. De herkenning kiest tussen tekens met dezelfde klank op basis van de context: klopt het teken niet, zeg dan een heel woord of zinnetje."
+      : L==="nl" ? "Het Nederlands gaat via het Engels naar het Chinees: kijk bij elk woord of de Engelse betekenis klopt met wat je bedoelt. Woorden uit je lessen staan bovenaan."
+      : "Kijk bij elk woord of de betekenis klopt met wat je bedoelt: een Engels woord kan meer betekenissen hebben.") + `</p>`;
   if(st.dq) dictLookup(st.dq);
 }
 const dMsg = t => { const m = $("dmsg"); if(m) m.textContent = t; };
@@ -1461,7 +1474,7 @@ function dictListen(){
   if(srObj && srObj.dict){ srObj.stop(); return; }   // nog eens tikken = klaar met praten
   stopSound(); dlgTok++; srStop(); recReset();
   let r; try{ r = new SR(); }catch(e){ dMsg("Spraakherkenning starten lukte niet."); return; }
-  srObj = r; r.dict = true; r.lang = "zh-CN"; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
+  srObj = r; r.dict = true; r.lang = SRLANG[dlang()]; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
   let heard = "", err = "";
   r.onresult = e => { heard = [...e.results].map(x=>x[0].transcript).join(""); const q = $("dq"); if(q) q.value = heard; };
   r.onerror = e => { err = e.error || "x"; };
@@ -1471,37 +1484,95 @@ function dictListen(){
     dMsg(err in DICT_ERR ? DICT_ERR[err] : err ? "Spraakherkenning lukte niet in deze browser. Typ of plak de tekens hieronder." : "Ik heb je niet verstaan. Probeer opnieuw.");
   };
   try{ r.start(); }catch(e){ srObj = null; dMsg("Spraakherkenning starten lukte niet. Probeer opnieuw."); return; }
-  setDictBtn(true); dMsg("Ik luister… zeg een Chinees woord.");
+  setDictBtn(true); dMsg(`Ik luister… zeg een ${{zh:"Chinees", nl:"Nederlands", en:"Engels"}[dlang()]} woord.`);
 }
 async function dictLookup(text){
   const tok = ++dTok, box = $("dres"); if(!box) return;
-  const s = numHan(String(text||"")).trim(), han = [...s].filter(isHan);
-  if(!han.length){ box.innerHTML = s ? `<p class="hint">Typ of zeg Chinese tekens. Een woord zoeken op pinyin of in het Nederlands kan met de zoekbalk bij Kaarten (alleen je eigen lijst).</p>` : ""; return; }
+  const raw = String(text||"").trim();
+  if(!raw){ box.innerHTML = ""; return; }
+  const s = numHan(raw), han = [...s].filter(isHan);
   box.innerHTML = `<p class="hint">Even opzoeken…</p>`;
-  try{ await dload(han); }
-  catch(e){ if(tok===dTok) box.innerHTML = `<p class="hint">Opzoeken lukte niet. Het woordenboek heeft de eerste keer internet nodig; wat je al eens opzocht, werkt daarna ook offline.</p>`; return; }
+  let html;
+  try{ html = han.length ? await zhHtml(s, han) : await revHtml(raw, dlang()==="zh" ? null : dlang()); }
+  catch(e){ if(tok===dTok && box.isConnected) box.innerHTML = `<p class="hint">Opzoeken lukte niet. Het woordenboek heeft de eerste keer internet nodig; wat je al eens opzocht, werkt daarna ook offline.</p>`; return; }
   if(tok!==dTok || !box.isConnected) return;
-  // in woorden knippen: telkens het langste woord dat in het woordenboek of je lijst staat
+  box.innerHTML = html;
+}
+// los teken met meer uitspraken (号 háo/hào): de meest gebruikte eerst (zelfde gegevens als de spraakcontrole)
+function dOrder(w, e){
+  if([...w].length!==1 || e.length<2) return e;
+  pyMap(); const k = PYONE.get(w); if(!k) return e;
+  const m = p => p.toLowerCase().replace(/u:/g,"v").replace(/5$/,"0")===k;
+  return [...e.filter(x=>m(x[0])), ...e.filter(x=>!m(x[0]))];
+}
+function dItem(w){ const own = OWN().get(w), e = dOrder(w, dget(w) || []);
+  return {w, own, e, py: own ? ownPy(own) : e.length ? cedPy(e[0][0]) : [...w].map(pyOf).join("")}; }
+const ddObj = w => ({hz:w, py:"", nl:"", sid:"dict:"+w, tts:true});
+const dItemHtml = (x, nDef=4) => `<div class="ditem"><div class="dtop"><span class="hz dhz">${esc(x.w)}</span><span class="dpy">${pinC(x.py)}</span><button class="say" type="button" data-say="1" data-ref="${ref(x.own || ddObj(x.w))}" aria-label="${esc(x.w)} afspelen">${SPK}Luister</button></div>`
+  + (x.own ? `<div class="dnl"><b>${esc(x.own.nl)}</b> <span class="dmine">in je lijst</span> <button class="mini" type="button" data-dcard="${esc(String(x.own.id))}">Oefen deze kaart</button></div>` : "")
+  + (x.e.length ? `<ol class="ddefs">${x.e.slice(0,nDef).map(([p,df])=>`<li>${x.e.length>1 ? `<span class="dpy2">${pinC(cedPy(p))}</span> ` : ""}${df.split("/").slice(0,6).map(cedDef).join("; ")}</li>`).join("")}</ol>`
+    : x.own ? "" : `<p class="hint">Niet gevonden in het woordenboek.</p>`)
+  + `</div>`;
+// Chinees: in woorden knippen (telkens het langste woord dat in het woordenboek of je lijst staat)
+async function zhHtml(s, han){
+  await dload(han);
   const segs = [];
   for(const run of s.match(/\p{Script=Han}+/gu) || []){
     const cs = [...run]; let i = 0;
     while(i<cs.length){ let L = Math.min(8, cs.length-i); for(; L>1; L--){ const w = cs.slice(i,i+L).join(""); if(OWN().has(w) || dget(w)) break; } segs.push(cs.slice(i,i+L).join("")); i += L; }
   }
-  // los teken met meer uitspraken (号 háo/hào): de meest gebruikte eerst (zelfde gegevens als de spraakcontrole)
-  pyMap();
-  const order = (w, e) => { if([...w].length!==1 || e.length<2) return e; const k = PYONE.get(w); if(!k) return e;
-    const m = p => p.toLowerCase().replace(/u:/g,"v").replace(/5$/,"0")===k;
-    return [...e.filter(x=>m(x[0])), ...e.filter(x=>!m(x[0]))]; };
-  const items = segs.map(w=>{ const own = OWN().get(w), e = order(w, dget(w) || []);
-    return {w, own, e, py: own ? ownPy(own) : e.length ? cedPy(e[0][0]) : [...w].map(pyOf).join("")}; });
-  const all = han.join(""), dd = w => ({hz:w, py:"", nl:"", sid:"dict:"+w, tts:true});
-  box.innerHTML = `<div class="exbox dres">`
-    + (items.length>1 ? `<div class="dhead"><div class="hz dbig">${esc(all)}</div><div class="dpy">${pinC(items.map(x=>x.py).join(" "))}</div><button class="say" type="button" data-say="1" data-ref="${ref(dd(all))}">${SPK}Alles</button></div>` : "")
-    + items.map(x=>`<div class="ditem"><div class="dtop"><span class="hz dhz">${esc(x.w)}</span><span class="dpy">${pinC(x.py)}</span><button class="say" type="button" data-say="1" data-ref="${ref(x.own || dd(x.w))}" aria-label="${esc(x.w)} afspelen">${SPK}Luister</button></div>`
-      + (x.own ? `<div class="dnl"><b>${esc(x.own.nl)}</b> <span class="dmine">in je lijst</span> <button class="mini" type="button" data-dcard="${esc(String(x.own.id))}">Oefen deze kaart</button></div>` : "")
-      + (x.e.length ? `<ol class="ddefs">${x.e.slice(0,4).map(([p,df])=>`<li>${x.e.length>1 ? `<span class="dpy2">${pinC(cedPy(p))}</span> ` : ""}${df.split("/").slice(0,6).map(cedDef).join("; ")}</li>`).join("")}</ol>`
-        : x.own ? "" : `<p class="hint">Niet gevonden in het woordenboek.</p>`)
-      + `</div>`).join("")
+  const items = segs.map(dItem), all = han.join("");
+  return `<div class="exbox dres">`
+    + (items.length>1 ? `<div class="dhead"><div class="hz dbig">${esc(all)}</div><div class="dpy">${pinC(items.map(x=>x.py).join(" "))}</div><button class="say" type="button" data-say="1" data-ref="${ref(ddObj(all))}">${SPK}Alles</button></div>` : "")
+    + items.map(x=>dItemHtml(x)).join("") + `<div class="saymsg" aria-live="polite"></div></div>`;
+}
+// ---- Nederlands / Engels -> Chinees ----
+// dict/en/<letter>.json: Engelse betekenis -> Chinese woorden (omgekeerde CC-CEDICT, tools/make_en.ps1)
+// dict/nl/<letter>.json: Nederlands woord -> [Engelse betekenissen, Chinese woorden], of "=basiswoord" (tools/make_nl.ps1)
+const RSH = new Map();
+const rkey = k => /[a-z]/.test(k[0]) ? k[0] : "_";
+async function rload(lang, k){
+  const f = `${lang}/${rkey(k)}`;
+  if(!RSH.has(f)) RSH.set(f, await fetch(`dict/${f}.json`).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }));
+  return RSH.get(f);
+}
+// zelfde als Norm in tools/make_en.ps1
+const enNorm = s => s.toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g," ").replace(/\s+/g," ").replace(/^[ .,!?;:'"]+|[ .,!?;:'"]+$/g,"").replace(/^(to|a|an|the) /,"").trim();
+const nlNorm = s => s.toLowerCase().replace(/[.,!?;:"“”()]/g," ").replace(/\s+/g," ").trim().replace(/^(de|het|een|te|om te) /,"");
+let OWNNL = null;
+const ownNl = () => OWNNL || (OWNNL = [...DK.w, ...DK.c].map(d=>({d, t: d.nl.toLowerCase().split(/[,;/]/).map(x=>nlNorm(x.replace(/\([^)]*\)/g," "))).filter(Boolean)})));
+// eigen lijst op Nederlandse betekenis: eerst precies, dan als los woord in de betekenis (bv. "naam" in "naam, voornaam")
+function ownFind(q){
+  if(!q) return [];
+  const re = new RegExp(`(^|[^\\p{L}])${q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}($|[^\\p{L}])`, "u"), a = [], b = [];
+  for(const o of ownNl()){ if(o.t.includes(q)) a.push(o.d); else if(q.length>=4 && o.t.some(t=>t.split(" ").length<=3 && re.test(t))) b.push(o.d); }
+  return [...a, ...b];
+}
+async function nlFind(q){
+  let v = (await rload("nl", q))[q], base = q;
+  if(typeof v==="string" && v[0]==="="){ base = v.slice(1); v = (await rload("nl", base))[base]; }
+  return Array.isArray(v) ? {hz: v[1], gloss: v[0], base} : {hz: [], gloss: "", base};
+}
+async function enFind(k){ return {hz: k ? [...((await rload("en", k))[k] || [])] : [], gloss: "", base: k}; }
+async function revHtml(raw, lang){
+  // Chinees gekozen maar letters getypt: eerst Nederlands, dan Engels proberen
+  let found = null;
+  for(const L of lang ? [lang] : ["nl","en"]){
+    const q = L==="nl" ? nlNorm(raw) : enNorm(raw);
+    const own = L==="nl" ? ownFind(q) : [];
+    const r = L==="nl" ? await nlFind(q) : await enFind(q);
+    if(own.length || r.hz.length){ found = {L, q, own, ...r}; break; }
+  }
+  if(!found) return `<p class="hint">Niets gevonden voor “${esc(raw)}”. Zoek één woord zonder lidwoord (fiets, niet de fiets), een werkwoord in het hele werkwoord (drinken), of kies hierboven een andere taal.</p>`;
+  // woorden uit je lessen eerst, dan de rest in de volgorde van het woordenboek
+  const all = [...new Set([...found.own.map(d=>d.hz), ...found.hz])];
+  const hzs = [...all.filter(h=>OWN().has(h)), ...all.filter(h=>!OWN().has(h))].slice(0, 8);
+  await dload(hzs.map(h=>[...h][0]));
+  const items = hzs.map(dItem);
+  const head = found.L==="nl"
+    ? `<div class="dq2"><b>${esc(found.q)}</b>${found.base!==found.q ? ` → ${esc(found.base)}` : ""}${found.gloss ? ` <span class="dmine">(Engels: ${esc(found.gloss)})</span>` : ""}</div>`
+    : `<div class="dq2"><b>${esc(found.q)}</b>${lang ? "" : ` <span class="dmine">(Engels)</span>`}</div>`;
+  return `<div class="exbox dres">${head}` + items.map(x=>dItemHtml(x, 2)).join("")
     + `<div class="saymsg" aria-live="polite"></div></div>`;
 }
 
