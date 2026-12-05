@@ -4,15 +4,22 @@
 
 Er zijn 5 tabbladen: **Vandaag**, **Oefenen**, **Zinnen**, **Spelen** en **Opzoeken**
 (op de computer bovenaan, op een gsm onderaan met icoontjes, zoals in een gewone app).
-Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen of Oefenblad.
+Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen, Oefenblad of Examen.
 
-- **Vandaag**: één knop voor een gemengde oefening van 12 vragen: kaarten die je moet
-  herhalen of nog niet kent, 2 tonen, 2 getallen en een grammaticazinnetje. Daaronder je
+- **Vandaag**: één knop voor een gemengde oefening: eerst de kaarten die vandaag terugkomen (de
+  oudste eerst), dan nieuwe kaarten tot je dagdoel (minstens 7), met daartussen 2 tonen, 2 getallen
+  en een grammaticazinnetje. Daaronder je
   **Voortgang**: een kalender van 12 weken (hoe donkerder, hoe meer je die dag oefende; hij
   begint te tellen vanaf deze versie) en per les hoeveel kaarten je kent. Tik op een les om
   die kaarten te openen.
-- **Kaarten**: flashcards per les of thema. Kaarten die je op *Nog niet* zet of
-  fout hebt in een oefening komen in de stapel **Moeilijk**. Met **Opnemen** neem je
+- **Kaarten**: flashcards per les of thema. Na het omdraaien kies je *Nog niet*, *Bijna*, *Ken ik*
+  of *Makkelijk* (toetsen 1 tot 4); onder elke knop staat wanneer de kaart dan terugkomt
+  (bv. 10 min, 3 d, 16 d). Het herhalen werkt met **FSRS-5**: per kaart onthoudt de app hoe stabiel
+  je hem kent en hoe moeilijk hij is, en plant hem opnieuw net voor je hem zou vergeten. Ook juiste
+  en foute antwoorden in de oefeningen tellen mee (max. 1 keer per kaart per dag). **Gekend** is een
+  kaart die je minstens 21 dagen onthoudt; kaarten die je 2 keer vergat, die erg moeilijk zijn of die
+  je fout had in een oefening, staan bij **Moeilijk**. Je oude voortgang (de vroegere dozen) is
+  bij de eerste keer omgezet. Met **Opnemen** neem je
   jezelf op en hoor je daarna het voorbeeld en jezelf na elkaar (de opname blijft op je
   toestel). Tijdens het opnemen luistert ook de spraakherkenning van je browser mee:
   daarna zie je een groen vinkje als je het juiste woord zei, of wat de app hoorde (tekens
@@ -37,6 +44,13 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen of Oefen
   (`n-....mp3`, de lijst staat in `tools/speak.json` en komt uit `numSpeak()` in de pagina);
   ontbreekt er een, dan gebruikt de app de stem van je toestel.
 - **Oefenblad**: afdrukbaar blad met vakjes om over te trekken en trekvolgorde.
+- **Examen** (`#oefenen/examen`): oefentoets met een score op 20. Kies 10 of 20 vragen en een tijdslimiet
+  (geen, 10 of 20 min). Zes soorten vragen, eerlijk verdeeld: teken schrijven (zonder voorbeeld, juist met
+  hoogstens 2 fouten), pinyin met tonen typen, vertalen NL → Chinees en Chinees → NL (4 keuzes), luisteren
+  (max. 2 keer opnieuw, geen langzame audio) en een zin ordenen. Geen uitleg per vraag; je kunt terug en je
+  antwoord veranderen. Is de tijd op, dan wordt het examen vanzelf ingeleverd. Daarna: score, percentage,
+  tijd, score per soort vraag en je fouten met het juiste antwoord. Fouten tellen bij het herhalen als
+  *Nog niet*; juiste antwoorden tellen niet mee. De laatste 5 scores staan op het startscherm (`hz-exam`).
 - **Zinnen**: korte dialogen met audio (zelf samengesteld, niet uit de cursus).
   Ook hier kun je jezelf opnemen. Bij **Rollenspel** speelt de app de ene persoon en
   zeg jij de zinnen van de andere; de spraakherkenning van je browser kijkt of je de
@@ -62,11 +76,21 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen of Oefen
   laadt de app pas als je het spel opent.
   **Bouw het teken** (`#spelen/bouw`): je ziet de betekenis en de pinyin en hoort het teken, en zet
   het in elkaar uit zijn delen (de *Opbouw* van de kaart, bv. 亻 mens + 尔). Alleen tekens met 2 of 3
-  delen uit je selectie doen mee (bij Woorden: de tekens in die woorden). Er zijn 6 tegels: de juiste
+  delen uit je selectie doen mee (bij Woorden: de tekens in die woorden; voor tekens die niet in de
+  tekenlijst staan, zoals 妈 en 姐, staat de opbouw in `BOUW_X` in de pagina). Er zijn 6 tegels: de juiste
   delen en foute uit andere tekens, liefst delen die erop lijken (亻/彳, 口/日). Tik de delen in de
   juiste volgorde (op de computer: 1 tot 6, Backspace om terug te leggen). Een fout deel schudt; na 2
   fouten kun je de oplossing tonen. Is het teken af, dan zie je het groot met de trekken en hoor je
   het. 8 tekens per ronde; wat niet in één keer lukt, komt bij Moeilijk.
+  **Jiaojiao's Restaurant** (`#spelen/restaurant`): klanten bestellen in het Chinees en jij zet de juiste
+  gerechten en drankjes in de juiste hoeveelheid op het dienblad (product aantikken, dan 1 tot 5; op de computer
+  1 tot 9, ↑ ↓, Enter, L). Een dienst duurt 3 minuten; elke klant heeft een geduldbalk. De bestelling hoor je
+  (max. 2 keer opnieuw, ook langzaam); *Hint* toont de pinyin maar kost 2 元, de tekens zie je pas na het serveren.
+  Juist = 元 plus fooi voor snelheid; na 5 juiste op rij gaat het niveau omhoog (1 product, dan meer stuks, dan
+  2 producten of “不要 …”). Fouten zie je met tekens, pinyin en Nederlands, op het einde ook in een lijst met
+  *Oefen je fouten*. Het record blijft bewaard. Producten en de 80 vaste bestellingen staan in
+  `site/data/restaurant.json` (gemaakt met `node tools/make_restaurant.js`); GitHub neemt ze op als
+  `audio/r-<id>.mp3` (en `-slow`). Die opnames bewaart de app de eerste keer dat je speelt, voor offline.
 - **Opzoeken**: kies de taal waarin je zoekt.
   - *Chinees*: zeg een woord of zinnetje (of typ/plak tekens) en je krijgt de tekens, de
     pinyin en de betekenis (Engels), met een knop om het te horen. Je kunt ook pinyin typen,
@@ -167,7 +191,9 @@ test, dan gaat er niets online en blijft de vorige versie staan. De test kijkt o
 
 - de pagina laadt zonder fouten, en elk tabblad en onderdeel inhoud toont;
 - elke oefening (Vandaag, Toets, Luisteren, Typen, Getallen, Grammatica, Memory, Zinpuzzel, Wereld,
-  Bouw het teken) tot het eindscherm loopt;
+  Bouw het teken, ook met Woorden, Restaurant) tot het eindscherm loopt;
+- het Examen elk soort vraag toont en juist rekent (ook een getekend teken), eerst vraagt of je wilt
+  inleveren als er nog vragen open zijn, 20 / 20 geeft, de score bewaart en vanzelf inlevert als de tijd op is;
 - elke opname bestaat (de ontbrekende staan met naam in het verslag);
 - Opzoeken de juiste woorden geeft (kat, appel, mingzi, 中國);
 - het Rollenspel een juiste zin goed rekent en een zin met een fout teken niet;
@@ -178,6 +204,8 @@ test, dan gaat er niets online en blijft de vorige versie staan. De test kijkt o
 - Ongedaan maken, de adressen (#oefenen/toets, Terug en Vooruit), de instellingen Pinyin verbergen,
   automatisch afspelen en Grootte tekens, Oefen je fouten, Chinese tekst aantikken en het
   overzicht met sneltoetsen werken;
+- het herhalen (FSRS): de oude dozen worden goed omgezet, een beoordeling zet een nieuwe datum, Ongedaan
+  maken zet die terug, en een oefening telt maar 1 keer per kaart per dag;
 - de kop de juiste aantallen toont, en Privacy en Versie in de voetregel (en een link naar `#privacy`)
   Instellingen openen op de juiste plaats.
 

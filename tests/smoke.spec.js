@@ -87,7 +87,7 @@ async function tapGlobe(page) {
 
 // Bouw het teken: de delen van het teken dat nu gevraagd wordt (in de juiste volgorde)
 const bouwParts = (page) => page.evaluate(() => JSON.parse(window.__hz("JSON.stringify(ex.items[ex.i].parts.map(p=>p.c))")));
-const bouwTile = (page, c) => exv(page).locator("[data-btile]").filter({ has: page.locator(".hz", { hasText: c }) });
+const bouwTile = (page, c) => exv(page).locator("[data-btile]").filter({ has: page.locator(".hz", { hasText: c }) }).first(); // .first(): 朋 = 月 + 月
 async function bouwSolve(page) {
   for (const c of await bouwParts(page)) await bouwTile(page, c).click();
   await expect(exv(page).locator("#bbig")).toBeVisible();
@@ -132,9 +132,9 @@ test("elk tabblad en onderdeel toont inhoud", async ({ page }) => {
     await expectContent(page, name);
   }
   const SUB = [
-    ["oef", "data-view", [["cards", "Kaarten"], ["test", "Toets"], ["listen", "Luisteren"], ["tones", "Tonen"], ["type", "Typen"], ["num", "Getallen"], ["print", "Oefenblad"]]],
+    ["oef", "data-view", [["cards", "Kaarten"], ["test", "Toets"], ["listen", "Luisteren"], ["tones", "Tonen"], ["type", "Typen"], ["num", "Getallen"], ["print", "Oefenblad"], ["exam", "Examen"]]],
     ["zin", "data-zview", [["read", "Lezen"], ["role", "Rollenspel"], ["gram", "Grammatica"]]],
-    ["spel", "data-gview", [["mem", "Memory"], ["puz", "Zinpuzzel"], ["geo", "Wereld"], ["bouw", "Bouw het teken"]]],
+    ["spel", "data-gview", [["mem", "Memory"], ["puz", "Zinpuzzel"], ["geo", "Wereld"], ["bouw", "Bouw het teken"], ["rest", "Restaurant"]]],
   ];
   for (const [k, attr, subs] of SUB) {
     await tab(page, k);
@@ -179,7 +179,7 @@ for (const [name, k, sub] of EXERCISES) {
 test("alle audiobestanden bestaan", async ({ page }) => {
   test.skip(!HAVE_AUDIO && !process.env.CI, "geen site/audio (die maakt GitHub)");
   await open(page);
-  const urls = await page.evaluate(() => JSON.parse(window.__hz("JSON.stringify(audioUrls())")));
+  const urls = JSON.parse(await page.evaluate(() => window.__hz("audioUrls().then(JSON.stringify)")));
   expect(urls.length, "lijst met opnames").toBeGreaterThan(1000);
   // dezelfde soorten als in de app: tekens, woorden, zinnen, klankentabel, voorbeeldtonen, getallen
   for (const re of [/^audio\/c\d+\.mp3$/, /^audio\/c\d+-slow\.mp3$/, /^audio\/s\d+-\d+\.mp3$/, /^audio\/py-/, /^audio\/t[1-4]\.mp3$/, /^audio\/n-/]) {
@@ -296,6 +296,21 @@ test.describe("gsm (375 x 812)", () => {
     expect(await page.evaluate(() => scrollY), "pagina niet gescrold").toBe(0);
   });
 
+  test("Restaurant: toonbank en Serveer zonder scrollen", async ({ page }) => {
+    await page.goto("/#spelen/restaurant");
+    await exv(page).locator("#exstart").click();
+    await expect(exv(page).locator("[data-rprod]")).toHaveCount(9);
+    const m = await page.evaluate(() => {
+      const tb = document.getElementById("tabs"), r = (s) => document.querySelector(s).getBoundingClientRect();
+      return { bottom: tb.getBoundingClientRect().top, cust: r(".rcust").top, serve: r("#rserve").bottom, qty: r(".rqty").bottom, sw: document.documentElement.scrollWidth, iw: innerWidth };
+    });
+    expect(m.cust, "klant in beeld").toBeGreaterThanOrEqual(0);
+    expect(m.serve, "Serveer niet achter de tabbalk").toBeLessThanOrEqual(m.bottom);
+    expect(m.qty, "aantallen niet achter de tabbalk").toBeLessThanOrEqual(m.bottom);
+    expect(m.sw, "pagina niet breder dan het scherm").toBeLessThanOrEqual(m.iw);
+    expect(await page.evaluate(() => scrollY), "pagina niet gescrold").toBe(0);
+  });
+
   test("Instellingen: Sluiten in beeld, paneel scrolt, pagina blijft staan, terugknop sluit", async ({ page }) => {
     await open(page);
     await page.evaluate(() => scrollTo(0, 300));
@@ -336,7 +351,7 @@ test.describe("gsm (375 x 812)", () => {
     await page.goto("/#spelen/wereld");
     await expect(page.locator("#geocv")).toBeVisible({ timeout: 20_000 });
     const over = await page.evaluate(() => [...document.querySelectorAll("#v-ex, #v-ex *")].filter((e) => {
-      const cs = getComputedStyle(e); return /auto|scroll/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 1; }).map((e) => e.className || e.tagName));
+      const cs = getComputedStyle(e); return /auto|scroll/.test(cs.overflowX) && cs.scrollbarWidth !== "none" && e.scrollWidth > e.clientWidth + 1; }).map((e) => e.className || e.tagName));
     expect(over, "elementen met een horizontale scrollbalk").toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), "pagina niet breder dan het scherm").toBeLessThanOrEqual(375);
   });
@@ -371,7 +386,7 @@ test("Kaarten: beoordeling ongedaan maken", async ({ page }) => {
   await open(page);
   await tab(page, "oef");
   await page.locator('[data-view="cards"]').click();
-  const state = () => page.evaluate(() => JSON.parse(window.__hz("JSON.stringify({id: cur && cur.id, box, due, hard: [...hard]})")));
+  const state = () => page.evaluate(() => JSON.parse(window.__hz("JSON.stringify({id: cur && cur.id, srs, hard: [...hard]})")));
   const undo = page.locator("#undo");
   await expect(undo).toBeHidden();
   for (const how of ["knop", "toets"]) {
@@ -380,6 +395,11 @@ test("Kaarten: beoordeling ongedaan maken", async ({ page }) => {
     await page.locator("#r3").click(); // Ken ik
     const after = await state();
     expect(after.id, "na beoordelen een andere kaart").not.toBe(before.id);
+    // FSRS: de kaart heeft nu een stand, en komt pas over een paar dagen terug
+    const c = after.srs[before.id];
+    expect(c, "FSRS-stand na Ken ik").toBeTruthy();
+    expect(c.due, "Ken ik: niet vandaag terug").toBeGreaterThan(Date.now() + 864e5 / 2);
+    expect(c.reps).toBe((before.srs[before.id]?.reps || 0) + 1);
     await expect(undo).toBeVisible();
     if (how === "knop") await undo.click();
     else await page.keyboard.press("ControlOrMeta+z");
@@ -547,6 +567,21 @@ test("Bouw het teken: één juist, één fout met oplossing, tot het eindscherm"
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("hz-hard") || "[]")), "fout teken bij Moeilijk").toContain(id);
 });
 
+test("Bouw het teken met Woorden: de tekens uit de woorden (Familie), tot het eindscherm", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("hz-pref", JSON.stringify({ deck: "w", les: "Familie", gview: "bouw" })));
+  await page.goto("/#spelen/bouw");
+  const ex = exv(page);
+  await expect(ex).toContainText("tekens met 2 of 3 delen");
+  await ex.locator("#exstart").click();
+  const fam = await page.evaluate(() => window.__hz("[...new Set(pool().flatMap(cjk))].join(\"\")"));
+  while (!(await ex.locator(".res").count())) {
+    const ch = await page.evaluate(() => window.__hz("cjk(ex.items[ex.i].d)[0]"));
+    expect(fam, "teken uit een woord van Familie").toContain(ch);
+    await bouwSolve(page); await ex.locator("#exnext").click();
+  }
+  await expect(ex.locator(".res h2")).toContainText("/ 8");
+});
+
 // ---------- 16. kop, voetregel en Privacy ----------
 test("kop met aantallen, voetregel met Privacy en Versie", async ({ page }) => {
   await open(page);
@@ -569,4 +604,166 @@ test("kop met aantallen, voetregel met Privacy en Versie", async ({ page }) => {
   // een link naar #privacy opent Instellingen bij Privacy
   await page.goto("/#privacy");
   await expect(page.locator("#privacy")).toBeInViewport();
+});
+
+// ---------- 17. herhalen met FSRS ----------
+test("FSRS: Leitner-dozen worden omgezet, beoordelen en oefeningen zetten de volgende datum", async ({ page }) => {
+  // voorbeeld van de oude opslag (hz-box/hz-due): 1 = doos 3, 2 = doos 1, 3 = doos 0 (nog niet), w1 = doos 2
+  await page.addInitScript(() => {
+    if (localStorage.getItem("hz-srs") || sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    const t = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
+    localStorage.setItem("hz-box", JSON.stringify({ 1: 3, 2: 1, 3: 0, w1: 2 }));
+    localStorage.setItem("hz-due", JSON.stringify({ 1: { d: t + 20, iv: 30 }, 2: { d: t + 1, iv: 1 }, w1: { d: t - 2, iv: 3 } }));
+  });
+  await open(page);
+  const ev = (s) => page.evaluate((x) => JSON.parse(window.__hz(`JSON.stringify(${x})`)), s);
+  const m = await ev(`{srs, t: dayNo(), due1: dayOf(srs[1].due), due2: dayOf(srs[2].due), dueW: isDue(DK.w.find(d=>d.id==="w1")),
+    due3: isDue(DK.c.find(d=>d.id===3)), known1: isKnown(DK.c.find(d=>d.id===1)), box: JSON.parse(localStorage.getItem("hz-box"))}`);
+  expect(m.srs[1].s, "doos 3: stabiel").toBeGreaterThanOrEqual(21);
+  expect(m.known1, "doos 3 telt als gekend").toBe(true);
+  expect(m.srs[2].s, "doos 1 minder stabiel dan doos 3").toBeLessThan(m.srs[1].s);
+  expect(m.srs[3].s, "doos 0 het minst stabiel").toBeLessThan(m.srs[2].s);
+  expect(m.due1, "datum uit hz-due overgenomen").toBe(m.t + 20);
+  expect(m.due2).toBe(m.t + 1);
+  expect(m.due3, "doos 0: vandaag terug").toBe(true);
+  expect(m.dueW, "te laat: vandaag terug").toBe(true);
+  expect(m.box, "hz-box blijft als reserve").toEqual({ 1: 3, 2: 1, 3: 0, w1: 2 });
+  // Kaarten: onder de knoppen staat wanneer de kaart terugkomt; 4 = Makkelijk
+  await tab(page, "oef");
+  await page.locator('[data-view="cards"]').click();
+  await page.locator("#flipbtn").click();
+  await expect(page.locator("#r1 small")).toHaveText("10 min");
+  await expect(page.locator("#r3 small")).toHaveText(/^\d+ (d|mnd|j)$/);
+  await expect(page.locator("#r4")).toContainText("Makkelijk");
+  const id = await ev("cur.id");
+  const before = await ev(`srs[${JSON.stringify(id)}] || null`);
+  await page.keyboard.press("4");
+  const easy = await ev(`srs[${JSON.stringify(id)}]`);
+  expect(easy.reps).toBe((before?.reps || 0) + 1);
+  expect(easy.due, "Makkelijk: pas na een paar dagen terug").toBeGreaterThan(Date.now() + 2 * 864e5);
+  // Ctrl/Cmd+Z zet de FSRS-stand terug
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await ev(`srs[${JSON.stringify(id)}] || null`), "ongedaan: oude stand").toEqual(before);
+  // oefeningen: max. 1 herhaling per kaart per dag
+  const r = await ev(`(()=>{ const d = DK.c.find(x=>x.id===5); exReview(d, true); const a = srs[5].reps; exReview(d, false); return [a, srs[5].reps, srs[5].lapses]; })()`);
+  expect(r, "tweede keer op dezelfde dag telt niet").toEqual([1, 1, 0]);
+});
+
+// ---------- 18. Jiaojiao's Restaurant ----------
+test("Restaurant: één bestelling juist, één fout, tot het eindscherm", async ({ page }) => {
+  await page.goto("/#spelen/restaurant");
+  await expect(page.locator('[data-gview="rest"]').first()).toHaveAttribute("aria-pressed", "true");
+  const ex = exv(page);
+  // pinyin onder de producten: standaard aan, uit te zetten op het startscherm
+  await ex.locator('[data-rpy="0"]').click();
+  await ex.locator("#exstart").click();
+  await expect(ex.locator('[data-pid="cha"]')).not.toContainText("chá");
+  await ex.locator("#exstop").click();
+  await ex.locator('[data-rpy="1"]').click();
+  await ex.locator("#exstart").click();
+  await expect(ex.locator('[data-pid="cha"]')).toContainText("chá");
+  await expect(ex.locator("[data-rprod]")).toHaveCount(9);
+  const order = () => page.evaluate(() => JSON.parse(window.__hz("JSON.stringify({id: ex.cur.o.id, items: ex.cur.o.items})")));
+  // 1: juist (product aantikken, dan hoeveel)
+  const o1 = await order();
+  for (const it of o1.items) { await ex.locator(`[data-pid="${it.product}"]`).click(); await ex.locator(`[data-rqty="${it.quantity}"]`).click(); }
+  await ex.locator("#rserve").click();
+  await expect(ex.locator(".rfb")).toContainText("谢谢");
+  // de volgende klant komt vanzelf
+  await expect(ex.locator(".rfb")).toHaveCount(0, { timeout: 5_000 });
+  // 2: fout (met het toetsenbord: product 1 en dan 5 stuks, dat bestelt niemand)
+  const o2 = await order();
+  await page.keyboard.press("1");
+  for (let k = 0; k < 4; k++) await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await expect(ex.locator(".rfb")).toContainText("niet besteld");
+  await expect(ex.locator(".rord .hz")).not.toBeEmpty();
+  await ex.locator("#rnext").click();
+  // dienst laten aflopen
+  await page.evaluate(() => window.__hz("ex.left = 300"));
+  await expect(ex.locator(".res h2")).toContainText("元", { timeout: 5_000 });
+  await expect(ex.locator(".res")).toContainText("1 klant geholpen");
+  await expect(ex.locator("#exredo")).toHaveText("Oefen je fouten (1)");
+  expect(Number(await page.evaluate(() => localStorage.getItem("hz-rbest"))), "record bewaard").toBeGreaterThan(0);
+  // Oefen je fouten: een dienst met alleen die bestelling
+  await ex.locator("#exredo").click();
+  await expect(ex.locator("[data-rprod]")).toHaveCount(9);
+  expect((await order()).id).toBe(o2.id);
+});
+
+// ---------- 19. Examen ----------
+// het teken tekenen met de muis, langs de middellijnen van de trekken (zoals Hanzi Writer ze plaatst)
+async function examDrawChar(page) {
+  await exv(page).locator("#xw").scrollIntoViewIfNeeded();
+  const strokes = await page.evaluate(() => window.__hz(`(()=>{ const el = $("xw"), r = el.getBoundingClientRect(), w = r.width, p = Math.round(w*.07), sc = (w-2*p)/1024;
+    return S[cjk(ex.items[ex.i].d)[0]].medians.map(m=>m.map(([X,Y])=>[r.left + p + X*sc, r.top + w - p - 124*sc - Y*sc])); })()`));
+  for (const s of strokes) {
+    await page.mouse.move(s[0][0], s[0][1]);
+    await page.mouse.down();
+    for (const [x, y] of s.slice(1)) await page.mouse.move(x, y, { steps: 3 });
+    await page.mouse.up();
+    await page.waitForTimeout(60);
+  }
+}
+test("Examen: elk soort vraag, Inleveren?, score op 20, geschiedenis en tijd op", async ({ page }) => {
+  await page.goto("/#oefenen/examen");
+  const ex = exv(page);
+  await expect(ex).toContainText("Geen hints, geen langzame audio");
+  await ex.locator('[data-exn="10"]').click();
+  await ex.locator('[data-ext="10"]').click();
+  await expect(ex.locator('[data-ext="10"]')).toHaveAttribute("aria-pressed", "true");
+  await ex.locator("#exstart").click();
+  await expect(ex.locator("#xtime")).toHaveText(/^(10:00|9:5\d)$/);
+  // nog niets beantwoord: Inleveren vraagt eerst
+  await ex.locator("#xhand").click();
+  await expect(ex.locator(".xconf")).toContainText("Nog 10 vragen zonder antwoord");
+  await ex.locator("#xhandno").click();
+  const q = (s) => page.evaluate((s) => window.__hz(s), s);
+  const seen = new Set();
+  for (let i = 0; i < 10; i++) {
+    await expect(ex.locator(".exhead")).toContainText(`Vraag ${i + 1} / 10`);
+    const t = await q("ex.items[ex.i].t"); seen.add(t);
+    if (["nl2hz", "hz2nl", "listen"].includes(t)) {
+      const k = await q("ex.items[ex.i].opts.indexOf(ex.items[ex.i].d)");
+      if (t === "listen") await expect(ex.locator("#xplay")).toContainText("Nog eens (2)");
+      if (t === "hz2nl") await page.keyboard.press(String(k + 1)); else await ex.locator(`[data-xopt="${k}"]`).click();
+      await expect(ex.locator(`[data-xopt="${k}"]`)).toHaveAttribute("aria-pressed", "true");
+      await expect(ex.locator(".opt.ok, .opt.bad")).toHaveCount(0); // geen feedback per vraag
+    } else if (t === "py") {
+      await ex.locator("#xpy").fill(await q("numbered(pyVariants(ex.items[ex.i].d.py)[0])"));
+    } else if (t === "zin") {
+      const n = await q("ex.items[ex.i].toks.toks.length");
+      for (let j = 0; j < n; j++) await ex.locator(`[data-xtok="${j}"]`).click();
+      await expect(ex.locator("[data-xback]")).toHaveCount(n);
+    } else if (t === "draw") {
+      await expect(ex.locator("#xw svg")).toBeVisible();
+      await examDrawChar(page);
+      await expect(ex.locator("#xredraw")).toBeVisible();
+    }
+    await expect(ex.locator(`[data-xgo="${i}"]`)).toHaveClass(/xok/);
+    if (i < 9) await ex.locator("#xnext").click();
+  }
+  expect([...seen].sort(), "alle soorten vragen").toEqual(["draw", "hz2nl", "listen", "nl2hz", "py", "zin"]);
+  // terug naar vraag 1: het antwoord staat er nog
+  await ex.locator('[data-xgo="0"]').click();
+  await expect(ex.locator(".exhead")).toContainText("Vraag 1 / 10");
+  await ex.locator("#xhand").click(); // alles beantwoord: meteen inleveren
+  await expect(ex.locator(".res h2")).toHaveText("20 / 20");
+  await expect(ex.locator(".res")).toContainText("100% juist");
+  await expect(ex.locator(".xtypes li")).toHaveCount(6);
+  const hist = await page.evaluate(() => JSON.parse(localStorage.getItem("hz-exam")));
+  expect(hist.length).toBe(1);
+  expect(hist[0].s).toBe(20);
+  // nieuw examen zonder antwoorden, de tijd is op: automatisch ingeleverd, alles fout
+  await ex.locator("#exstart").click();
+  await expect(ex.locator("#xtime")).toBeVisible();
+  await q("ex.lim = 1");
+  await expect(ex.locator(".res h2")).toHaveText("0 / 20");
+  await expect(ex.locator(".res .wl li")).toHaveCount(10);
+  await expect(ex.locator("#exredo")).toHaveText("Oefen je fouten (10)");
+  await ex.locator("#exredo").click();
+  await expect(ex.locator(".exhead")).toContainText("Vraag 1 / 10");
+  await ex.locator("#exstop").click();
+  await expect(ex.locator(".xh")).toHaveCount(2); // de laatste examens op het startscherm
 });

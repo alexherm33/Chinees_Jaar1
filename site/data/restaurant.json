@@ -1,0 +1,1238 @@
+{
+ "note": "Gemaakt met tools/make_restaurant.js. Audio: audio/r-<id>.mp3 en r-<id>-slow.mp3.",
+ "products": [
+  {
+   "id": "cha",
+   "word": "w71",
+   "hz": "茶",
+   "py": "chá",
+   "mw": "杯",
+   "mwpy": "bēi",
+   "nl": "thee"
+  },
+  {
+   "id": "kafei",
+   "word": "w70",
+   "hz": "咖啡",
+   "py": "kāfēi",
+   "mw": "杯",
+   "mwpy": "bēi",
+   "nl": "koffie"
+  },
+  {
+   "id": "shui",
+   "word": "w77",
+   "hz": "水",
+   "py": "shuǐ",
+   "mw": "杯",
+   "mwpy": "bēi",
+   "nl": "water"
+  },
+  {
+   "id": "kele",
+   "word": "w76",
+   "hz": "可乐",
+   "py": "kělè",
+   "mw": "瓶",
+   "mwpy": "píng",
+   "nl": "cola"
+  },
+  {
+   "id": "tang",
+   "word": "w68",
+   "hz": "汤",
+   "py": "tāng",
+   "mw": "碗",
+   "mwpy": "wǎn",
+   "nl": "soep"
+  },
+  {
+   "id": "mifan",
+   "word": "w73",
+   "hz": "米饭",
+   "py": "mǐfàn",
+   "mw": "碗",
+   "mwpy": "wǎn",
+   "nl": "rijst"
+  },
+  {
+   "id": "miantiao",
+   "word": "w80",
+   "hz": "面条",
+   "py": "miàntiáo",
+   "mw": "碗",
+   "mwpy": "wǎn",
+   "nl": "noedels"
+  },
+  {
+   "id": "jiaozi",
+   "word": "w81",
+   "hz": "饺子",
+   "py": "jiǎozi",
+   "mw": "个",
+   "mwpy": "gè",
+   "nl": "dumplings"
+  },
+  {
+   "id": "baozi",
+   "word": "w82",
+   "hz": "包子",
+   "py": "bāozi",
+   "mw": "个",
+   "mwpy": "gè",
+   "nl": "gestoomde broodjes"
+  }
+ ],
+ "orders": [
+  {
+   "id": 1,
+   "level": 1,
+   "hz": "我要一杯茶。",
+   "py": "Wǒ yào yì bēi chá.",
+   "nl": "Ik wil een kop thee.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "level": 1,
+   "hz": "请给我一杯茶。",
+   "py": "Qǐng gěi wǒ yì bēi chá.",
+   "nl": "Geef me alsjeblieft een kop thee.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "level": 1,
+   "hz": "我要一杯咖啡。",
+   "py": "Wǒ yào yì bēi kāfēi.",
+   "nl": "Ik wil een kop koffie.",
+   "items": [
+    {
+     "product": "kafei",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "level": 1,
+   "hz": "请给我一杯咖啡。",
+   "py": "Qǐng gěi wǒ yì bēi kāfēi.",
+   "nl": "Geef me alsjeblieft een kop koffie.",
+   "items": [
+    {
+     "product": "kafei",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "level": 1,
+   "hz": "我要一杯水。",
+   "py": "Wǒ yào yì bēi shuǐ.",
+   "nl": "Ik wil een glas water.",
+   "items": [
+    {
+     "product": "shui",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "level": 1,
+   "hz": "请给我一杯水。",
+   "py": "Qǐng gěi wǒ yì bēi shuǐ.",
+   "nl": "Geef me alsjeblieft een glas water.",
+   "items": [
+    {
+     "product": "shui",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "level": 1,
+   "hz": "我要一瓶可乐。",
+   "py": "Wǒ yào yì píng kělè.",
+   "nl": "Ik wil een fles cola.",
+   "items": [
+    {
+     "product": "kele",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "level": 1,
+   "hz": "请给我一瓶可乐。",
+   "py": "Qǐng gěi wǒ yì píng kělè.",
+   "nl": "Geef me alsjeblieft een fles cola.",
+   "items": [
+    {
+     "product": "kele",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "level": 1,
+   "hz": "我要一碗汤。",
+   "py": "Wǒ yào yì wǎn tāng.",
+   "nl": "Ik wil een kom soep.",
+   "items": [
+    {
+     "product": "tang",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "level": 1,
+   "hz": "请给我一碗汤。",
+   "py": "Qǐng gěi wǒ yì wǎn tāng.",
+   "nl": "Geef me alsjeblieft een kom soep.",
+   "items": [
+    {
+     "product": "tang",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "level": 1,
+   "hz": "我要一碗米饭。",
+   "py": "Wǒ yào yì wǎn mǐfàn.",
+   "nl": "Ik wil een kom rijst.",
+   "items": [
+    {
+     "product": "mifan",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "level": 1,
+   "hz": "请给我一碗米饭。",
+   "py": "Qǐng gěi wǒ yì wǎn mǐfàn.",
+   "nl": "Geef me alsjeblieft een kom rijst.",
+   "items": [
+    {
+     "product": "mifan",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "level": 1,
+   "hz": "我要一碗面条。",
+   "py": "Wǒ yào yì wǎn miàntiáo.",
+   "nl": "Ik wil een kom noedels.",
+   "items": [
+    {
+     "product": "miantiao",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "level": 1,
+   "hz": "请给我一碗面条。",
+   "py": "Qǐng gěi wǒ yì wǎn miàntiáo.",
+   "nl": "Geef me alsjeblieft een kom noedels.",
+   "items": [
+    {
+     "product": "miantiao",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "level": 1,
+   "hz": "我要一个饺子。",
+   "py": "Wǒ yào yí gè jiǎozi.",
+   "nl": "Ik wil een dumpling.",
+   "items": [
+    {
+     "product": "jiaozi",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "level": 1,
+   "hz": "请给我一个饺子。",
+   "py": "Qǐng gěi wǒ yí gè jiǎozi.",
+   "nl": "Geef me alsjeblieft een dumpling.",
+   "items": [
+    {
+     "product": "jiaozi",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "level": 1,
+   "hz": "我要一个包子。",
+   "py": "Wǒ yào yí gè bāozi.",
+   "nl": "Ik wil een gestoomd broodje.",
+   "items": [
+    {
+     "product": "baozi",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "level": 1,
+   "hz": "请给我一个包子。",
+   "py": "Qǐng gěi wǒ yí gè bāozi.",
+   "nl": "Geef me alsjeblieft een gestoomd broodje.",
+   "items": [
+    {
+     "product": "baozi",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "level": 2,
+   "hz": "我要两杯茶。",
+   "py": "Wǒ yào liǎng bēi chá.",
+   "nl": "Ik wil twee koppen thee.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "level": 2,
+   "hz": "请给我四杯茶。",
+   "py": "Qǐng gěi wǒ sì bēi chá.",
+   "nl": "Geef me alsjeblieft vier koppen thee.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 4
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "level": 2,
+   "hz": "我要三杯茶。",
+   "py": "Wǒ yào sān bēi chá.",
+   "nl": "Ik wil drie koppen thee.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "level": 2,
+   "hz": "请给我两杯咖啡。",
+   "py": "Qǐng gěi wǒ liǎng bēi kāfēi.",
+   "nl": "Geef me alsjeblieft twee koppen koffie.",
+   "items": [
+    {
+     "product": "kafei",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "level": 2,
+   "hz": "我要三杯咖啡。",
+   "py": "Wǒ yào sān bēi kāfēi.",
+   "nl": "Ik wil drie koppen koffie.",
+   "items": [
+    {
+     "product": "kafei",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "level": 2,
+   "hz": "请给我四杯咖啡。",
+   "py": "Qǐng gěi wǒ sì bēi kāfēi.",
+   "nl": "Geef me alsjeblieft vier koppen koffie.",
+   "items": [
+    {
+     "product": "kafei",
+     "quantity": 4
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "level": 2,
+   "hz": "我要两杯水。",
+   "py": "Wǒ yào liǎng bēi shuǐ.",
+   "nl": "Ik wil twee glazen water.",
+   "items": [
+    {
+     "product": "shui",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "level": 2,
+   "hz": "请给我三杯水。",
+   "py": "Qǐng gěi wǒ sān bēi shuǐ.",
+   "nl": "Geef me alsjeblieft drie glazen water.",
+   "items": [
+    {
+     "product": "shui",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "level": 2,
+   "hz": "我要四杯水。",
+   "py": "Wǒ yào sì bēi shuǐ.",
+   "nl": "Ik wil vier glazen water.",
+   "items": [
+    {
+     "product": "shui",
+     "quantity": 4
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "level": 2,
+   "hz": "请给我两瓶可乐。",
+   "py": "Qǐng gěi wǒ liǎng píng kělè.",
+   "nl": "Geef me alsjeblieft twee flessen cola.",
+   "items": [
+    {
+     "product": "kele",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "level": 2,
+   "hz": "我要三瓶可乐。",
+   "py": "Wǒ yào sān píng kělè.",
+   "nl": "Ik wil drie flessen cola.",
+   "items": [
+    {
+     "product": "kele",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "level": 2,
+   "hz": "请给我四瓶可乐。",
+   "py": "Qǐng gěi wǒ sì píng kělè.",
+   "nl": "Geef me alsjeblieft vier flessen cola.",
+   "items": [
+    {
+     "product": "kele",
+     "quantity": 4
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "level": 2,
+   "hz": "我要两碗汤。",
+   "py": "Wǒ yào liǎng wǎn tāng.",
+   "nl": "Ik wil twee kommen soep.",
+   "items": [
+    {
+     "product": "tang",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "level": 2,
+   "hz": "请给我三碗汤。",
+   "py": "Qǐng gěi wǒ sān wǎn tāng.",
+   "nl": "Geef me alsjeblieft drie kommen soep.",
+   "items": [
+    {
+     "product": "tang",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "level": 2,
+   "hz": "我要四碗汤。",
+   "py": "Wǒ yào sì wǎn tāng.",
+   "nl": "Ik wil vier kommen soep.",
+   "items": [
+    {
+     "product": "tang",
+     "quantity": 4
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "level": 2,
+   "hz": "请给我两碗米饭。",
+   "py": "Qǐng gěi wǒ liǎng wǎn mǐfàn.",
+   "nl": "Geef me alsjeblieft twee kommen rijst.",
+   "items": [
+    {
+     "product": "mifan",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "level": 2,
+   "hz": "我要四碗米饭。",
+   "py": "Wǒ yào sì wǎn mǐfàn.",
+   "nl": "Ik wil vier kommen rijst.",
+   "items": [
+    {
+     "product": "mifan",
+     "quantity": 4
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "level": 2,
+   "hz": "请给我三碗米饭。",
+   "py": "Qǐng gěi wǒ sān wǎn mǐfàn.",
+   "nl": "Geef me alsjeblieft drie kommen rijst.",
+   "items": [
+    {
+     "product": "mifan",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "level": 2,
+   "hz": "我要两碗面条。",
+   "py": "Wǒ yào liǎng wǎn miàntiáo.",
+   "nl": "Ik wil twee kommen noedels.",
+   "items": [
+    {
+     "product": "miantiao",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "level": 2,
+   "hz": "请给我四碗面条。",
+   "py": "Qǐng gěi wǒ sì wǎn miàntiáo.",
+   "nl": "Geef me alsjeblieft vier kommen noedels.",
+   "items": [
+    {
+     "product": "miantiao",
+     "quantity": 4
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "level": 2,
+   "hz": "我要三碗面条。",
+   "py": "Wǒ yào sān wǎn miàntiáo.",
+   "nl": "Ik wil drie kommen noedels.",
+   "items": [
+    {
+     "product": "miantiao",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "level": 2,
+   "hz": "请给我两个饺子。",
+   "py": "Qǐng gěi wǒ liǎng gè jiǎozi.",
+   "nl": "Geef me alsjeblieft twee dumplings.",
+   "items": [
+    {
+     "product": "jiaozi",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "level": 2,
+   "hz": "我要五个饺子。",
+   "py": "Wǒ yào wǔ gè jiǎozi.",
+   "nl": "Ik wil vijf dumplings.",
+   "items": [
+    {
+     "product": "jiaozi",
+     "quantity": 5
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "level": 2,
+   "hz": "请给我三个饺子。",
+   "py": "Qǐng gěi wǒ sān gè jiǎozi.",
+   "nl": "Geef me alsjeblieft drie dumplings.",
+   "items": [
+    {
+     "product": "jiaozi",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "level": 2,
+   "hz": "我要两个包子。",
+   "py": "Wǒ yào liǎng gè bāozi.",
+   "nl": "Ik wil twee gestoomde broodjes.",
+   "items": [
+    {
+     "product": "baozi",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "level": 2,
+   "hz": "请给我四个包子。",
+   "py": "Qǐng gěi wǒ sì gè bāozi.",
+   "nl": "Geef me alsjeblieft vier gestoomde broodjes.",
+   "items": [
+    {
+     "product": "baozi",
+     "quantity": 4
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "level": 2,
+   "hz": "我要三个包子。",
+   "py": "Wǒ yào sān gè bāozi.",
+   "nl": "Ik wil drie gestoomde broodjes.",
+   "items": [
+    {
+     "product": "baozi",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "level": 3,
+   "hz": "我要三杯茶和两个饺子。",
+   "py": "Wǒ yào sān bēi chá hé liǎng gè jiǎozi.",
+   "nl": "Ik wil drie koppen thee en twee dumplings.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 3
+    },
+    {
+     "product": "jiaozi",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "level": 3,
+   "hz": "我要两碗米饭和三碗汤。",
+   "py": "Wǒ yào liǎng wǎn mǐfàn hé sān wǎn tāng.",
+   "nl": "Ik wil twee kommen rijst en drie kommen soep.",
+   "items": [
+    {
+     "product": "mifan",
+     "quantity": 2
+    },
+    {
+     "product": "tang",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "level": 3,
+   "hz": "我要两杯茶和三碗面条。",
+   "py": "Wǒ yào liǎng bēi chá hé sān wǎn miàntiáo.",
+   "nl": "Ik wil twee koppen thee en drie kommen noedels.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 2
+    },
+    {
+     "product": "miantiao",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "level": 3,
+   "hz": "我要一碗汤和两个饺子。",
+   "py": "Wǒ yào yì wǎn tāng hé liǎng gè jiǎozi.",
+   "nl": "Ik wil een kom soep en twee dumplings.",
+   "items": [
+    {
+     "product": "tang",
+     "quantity": 1
+    },
+    {
+     "product": "jiaozi",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "level": 3,
+   "hz": "我要两杯茶和三碗汤。",
+   "py": "Wǒ yào liǎng bēi chá hé sān wǎn tāng.",
+   "nl": "Ik wil twee koppen thee en drie kommen soep.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 2
+    },
+    {
+     "product": "tang",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "level": 3,
+   "hz": "我要一杯茶和两碗米饭。",
+   "py": "Wǒ yào yì bēi chá hé liǎng wǎn mǐfàn.",
+   "nl": "Ik wil een kop thee en twee kommen rijst.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 1
+    },
+    {
+     "product": "mifan",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 52,
+   "level": 3,
+   "hz": "我要三杯茶和两个包子。",
+   "py": "Wǒ yào sān bēi chá hé liǎng gè bāozi.",
+   "nl": "Ik wil drie koppen thee en twee gestoomde broodjes.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 3
+    },
+    {
+     "product": "baozi",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "level": 3,
+   "hz": "我要两杯茶和两碗面条。",
+   "py": "Wǒ yào liǎng bēi chá hé liǎng wǎn miàntiáo.",
+   "nl": "Ik wil twee koppen thee en twee kommen noedels.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 2
+    },
+    {
+     "product": "miantiao",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "level": 3,
+   "hz": "我要三杯茶和三碗面条。",
+   "py": "Wǒ yào sān bēi chá hé sān wǎn miàntiáo.",
+   "nl": "Ik wil drie koppen thee en drie kommen noedels.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 3
+    },
+    {
+     "product": "miantiao",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "level": 3,
+   "hz": "我要两杯茶和一碗米饭。",
+   "py": "Wǒ yào liǎng bēi chá hé yì wǎn mǐfàn.",
+   "nl": "Ik wil twee koppen thee en een kom rijst.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 2
+    },
+    {
+     "product": "mifan",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "level": 3,
+   "hz": "我要两杯茶和三碗米饭。",
+   "py": "Wǒ yào liǎng bēi chá hé sān wǎn mǐfàn.",
+   "nl": "Ik wil twee koppen thee en drie kommen rijst.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 2
+    },
+    {
+     "product": "mifan",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "level": 3,
+   "hz": "我要两碗米饭和两碗面条。",
+   "py": "Wǒ yào liǎng wǎn mǐfàn hé liǎng wǎn miàntiáo.",
+   "nl": "Ik wil twee kommen rijst en twee kommen noedels.",
+   "items": [
+    {
+     "product": "mifan",
+     "quantity": 2
+    },
+    {
+     "product": "miantiao",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 58,
+   "level": 3,
+   "hz": "我要三杯茶和三个包子。",
+   "py": "Wǒ yào sān bēi chá hé sān gè bāozi.",
+   "nl": "Ik wil drie koppen thee en drie gestoomde broodjes.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 3
+    },
+    {
+     "product": "baozi",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 59,
+   "level": 3,
+   "hz": "我要一杯茶和两个包子。",
+   "py": "Wǒ yào yì bēi chá hé liǎng gè bāozi.",
+   "nl": "Ik wil een kop thee en twee gestoomde broodjes.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 1
+    },
+    {
+     "product": "baozi",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 60,
+   "level": 3,
+   "hz": "我要一碗汤和三碗面条。",
+   "py": "Wǒ yào yì wǎn tāng hé sān wǎn miàntiáo.",
+   "nl": "Ik wil een kom soep en drie kommen noedels.",
+   "items": [
+    {
+     "product": "tang",
+     "quantity": 1
+    },
+    {
+     "product": "miantiao",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 61,
+   "level": 3,
+   "hz": "我要三碗面条和一个包子。",
+   "py": "Wǒ yào sān wǎn miàntiáo hé yí gè bāozi.",
+   "nl": "Ik wil drie kommen noedels en een gestoomd broodje.",
+   "items": [
+    {
+     "product": "miantiao",
+     "quantity": 3
+    },
+    {
+     "product": "baozi",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 62,
+   "level": 3,
+   "hz": "我要一杯茶和三碗米饭。",
+   "py": "Wǒ yào yì bēi chá hé sān wǎn mǐfàn.",
+   "nl": "Ik wil een kop thee en drie kommen rijst.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 1
+    },
+    {
+     "product": "mifan",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 63,
+   "level": 3,
+   "hz": "我要一杯茶和三个饺子。",
+   "py": "Wǒ yào yì bēi chá hé sān gè jiǎozi.",
+   "nl": "Ik wil een kop thee en drie dumplings.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 1
+    },
+    {
+     "product": "jiaozi",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 64,
+   "level": 3,
+   "hz": "我要一杯茶和一碗汤。",
+   "py": "Wǒ yào yì bēi chá hé yì wǎn tāng.",
+   "nl": "Ik wil een kop thee en een kom soep.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 1
+    },
+    {
+     "product": "tang",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "level": 3,
+   "hz": "我要两杯茶和两个包子。",
+   "py": "Wǒ yào liǎng bēi chá hé liǎng gè bāozi.",
+   "nl": "Ik wil twee koppen thee en twee gestoomde broodjes.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 2
+    },
+    {
+     "product": "baozi",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 66,
+   "level": 3,
+   "hz": "我要三杯茶和两碗面条。",
+   "py": "Wǒ yào sān bēi chá hé liǎng wǎn miàntiáo.",
+   "nl": "Ik wil drie koppen thee en twee kommen noedels.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 3
+    },
+    {
+     "product": "miantiao",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 67,
+   "level": 3,
+   "hz": "我要一碗米饭和一碗面条。",
+   "py": "Wǒ yào yì wǎn mǐfàn hé yì wǎn miàntiáo.",
+   "nl": "Ik wil een kom rijst en een kom noedels.",
+   "items": [
+    {
+     "product": "mifan",
+     "quantity": 1
+    },
+    {
+     "product": "miantiao",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": 68,
+   "level": 3,
+   "hz": "我要两个包子和三个饺子。",
+   "py": "Wǒ yào liǎng gè bāozi hé sān gè jiǎozi.",
+   "nl": "Ik wil twee gestoomde broodjes en drie dumplings.",
+   "items": [
+    {
+     "product": "baozi",
+     "quantity": 2
+    },
+    {
+     "product": "jiaozi",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "level": 3,
+   "hz": "我要三个包子和两个饺子。",
+   "py": "Wǒ yào sān gè bāozi hé liǎng gè jiǎozi.",
+   "nl": "Ik wil drie gestoomde broodjes en twee dumplings.",
+   "items": [
+    {
+     "product": "baozi",
+     "quantity": 3
+    },
+    {
+     "product": "jiaozi",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "level": 3,
+   "hz": "我要一杯茶和三碗面条。",
+   "py": "Wǒ yào yì bēi chá hé sān wǎn miàntiáo.",
+   "nl": "Ik wil een kop thee en drie kommen noedels.",
+   "items": [
+    {
+     "product": "cha",
+     "quantity": 1
+    },
+    {
+     "product": "miantiao",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "level": 3,
+   "hz": "我要三杯咖啡，不要可乐。",
+   "py": "Wǒ yào sān bēi kāfēi, bú yào kělè.",
+   "nl": "Ik wil drie koppen koffie, geen cola.",
+   "items": [
+    {
+     "product": "kafei",
+     "quantity": 3
+    }
+   ],
+   "not": "kele"
+  },
+  {
+   "id": 72,
+   "level": 3,
+   "hz": "我要两瓶可乐，不要咖啡。",
+   "py": "Wǒ yào liǎng píng kělè, bú yào kāfēi.",
+   "nl": "Ik wil twee flessen cola, geen koffie.",
+   "items": [
+    {
+     "product": "kele",
+     "quantity": 2
+    }
+   ],
+   "not": "kafei"
+  },
+  {
+   "id": 73,
+   "level": 3,
+   "hz": "我要两个包子，不要汤。",
+   "py": "Wǒ yào liǎng gè bāozi, bú yào tāng.",
+   "nl": "Ik wil twee gestoomde broodjes, geen soep.",
+   "items": [
+    {
+     "product": "baozi",
+     "quantity": 2
+    }
+   ],
+   "not": "tang"
+  },
+  {
+   "id": 74,
+   "level": 3,
+   "hz": "我要两杯水，不要咖啡。",
+   "py": "Wǒ yào liǎng bēi shuǐ, bú yào kāfēi.",
+   "nl": "Ik wil twee glazen water, geen koffie.",
+   "items": [
+    {
+     "product": "shui",
+     "quantity": 2
+    }
+   ],
+   "not": "kafei"
+  },
+  {
+   "id": 75,
+   "level": 3,
+   "hz": "我要三个包子，不要汤。",
+   "py": "Wǒ yào sān gè bāozi, bú yào tāng.",
+   "nl": "Ik wil drie gestoomde broodjes, geen soep.",
+   "items": [
+    {
+     "product": "baozi",
+     "quantity": 3
+    }
+   ],
+   "not": "tang"
+  },
+  {
+   "id": 76,
+   "level": 3,
+   "hz": "我要三碗汤，不要米饭。",
+   "py": "Wǒ yào sān wǎn tāng, bú yào mǐfàn.",
+   "nl": "Ik wil drie kommen soep, geen rijst.",
+   "items": [
+    {
+     "product": "tang",
+     "quantity": 3
+    }
+   ],
+   "not": "mifan"
+  },
+  {
+   "id": 77,
+   "level": 3,
+   "hz": "我要一碗汤，不要米饭。",
+   "py": "Wǒ yào yì wǎn tāng, bú yào mǐfàn.",
+   "nl": "Ik wil een kom soep, geen rijst.",
+   "items": [
+    {
+     "product": "tang",
+     "quantity": 1
+    }
+   ],
+   "not": "mifan"
+  },
+  {
+   "id": 78,
+   "level": 3,
+   "hz": "我要一个包子，不要汤。",
+   "py": "Wǒ yào yí gè bāozi, bú yào tāng.",
+   "nl": "Ik wil een gestoomd broodje, geen soep.",
+   "items": [
+    {
+     "product": "baozi",
+     "quantity": 1
+    }
+   ],
+   "not": "tang"
+  },
+  {
+   "id": 79,
+   "level": 3,
+   "hz": "我要两个饺子，不要汤。",
+   "py": "Wǒ yào liǎng gè jiǎozi, bú yào tāng.",
+   "nl": "Ik wil twee dumplings, geen soep.",
+   "items": [
+    {
+     "product": "jiaozi",
+     "quantity": 2
+    }
+   ],
+   "not": "tang"
+  },
+  {
+   "id": 80,
+   "level": 3,
+   "hz": "我要两杯水，不要茶。",
+   "py": "Wǒ yào liǎng bēi shuǐ, bú yào chá.",
+   "nl": "Ik wil twee glazen water, geen thee.",
+   "items": [
+    {
+     "product": "shui",
+     "quantity": 2
+    }
+   ],
+   "not": "cha"
+  }
+ ]
+}

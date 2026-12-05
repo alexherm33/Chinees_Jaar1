@@ -48,7 +48,11 @@ html,body{margin:0}
 /* iPhone-app: buiten de pagina (onder de tabbalk, boven de kop, bij het doorschieten) kleurt iOS wit (licht) of zwart (donker).
    Daarom: pagina en html crème, en kop en tabbalk lopen ruim voorbij de rand van het scherm door. */
 html,body{background-color:var(--bg)}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+@media print{body{background-image:none}}
+/* achtergrond: raampatroon (窗花), tegel van 64 × 64: kader (iets naar binnen, zodat tussen de tegels een dubbele lijn staat),
+   vierkant in het midden, L-hoeken langs dat vierkant en korte lijnen van het kader naar het vierkant; rode lijn op 7 % */
+:root{--lattice:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23c8102e' stroke-opacity='.07' stroke-width='1'%3E%3Crect x='1.5' y='1.5' width='61' height='61'/%3E%3Crect x='20.5' y='20.5' width='23' height='23'/%3E%3Cpath d='M1.5 20.5h19v-19M43.5 1.5v19h19M62.5 43.5h-19v19M20.5 62.5v-19h-19M32 1.5v19M32 43.5v19M1.5 32h19M43.5 32h19'/%3E%3C/g%3E%3C/svg%3E")}
+body{background:var(--bg) var(--lattice) repeat;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 .hz{font-family:"Noto Serif SC","Songti SC","SimSun",serif}
 /* één kolom voor alles: titel, tabs en inhoud beginnen op dezelfde lijn */
 :root{--pad:max(clamp(16px,4vw,24px),env(safe-area-inset-left),env(safe-area-inset-right));--edge:max(var(--pad),calc((100% - 880px)/2 + var(--pad)))}
@@ -170,7 +174,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .facts dd{margin:0}
 .facts dd .hz{font-size:calc(17px * var(--hzs,1))}
 .t1{color:light-dark(#1f6fd1,#6fb0ff)}.t2{color:#1d9b4a}.t3{color:#b97c00}.t4{color:var(--red)}
-.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.8fr);gap:8px;margin-top:18px}
+.rate .easy{font-size:14px;font-weight:700;padding:0 2px}
+@media(max-width:420px){.rate{gap:6px}.rate .easy{font-size:12.5px;letter-spacing:-.02em}}
+.rate .easy:hover{border-color:var(--gold)}
 .rate button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 .rate small{font-weight:400;color:var(--mut);font-size:13px}
 .rate .no:hover{border-color:var(--red)}.rate .mid2:hover{border-color:var(--grid)}.rate .yes:hover{border-color:var(--gold)}
@@ -586,6 +593,85 @@ body.kb .tabs{display:none} body.kb{padding-bottom:0}
 .pans .tok{border-color:var(--ink);background:var(--card)}
 .pans .tok.wrong{border-color:var(--red);background:var(--redsoft)}
 .pend{font-size:calc(24px * var(--hzs,1))}
+/* Jiaojiao's Restaurant */
+.seg{overflow-x:auto;scrollbar-width:none;max-width:100%}
+.seg button{flex:none}
+.seg::-webkit-scrollbar{display:none}
+.rest{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.rtop{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;color:var(--mut)}
+.rtime{font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.rcoins{margin-left:auto;color:var(--gold);font-size:18px;font-variant-numeric:tabular-nums}
+.rtop .link{min-height:36px}
+.rscene{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:2px solid var(--red);border-radius:18px;padding:10px 12px;min-height:146px}
+.rcust{width:84px;height:94px;display:block}
+.rpat{height:7px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}
+.rpat i{display:block;height:100%;width:100%;background:#1d9b4a}
+.rpat i.mid{background:var(--gold)} .rpat i.low{background:var(--red)}
+.rbub{position:relative;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;justify-content:center;min-height:116px}
+.rbub::before{content:"";position:absolute;left:-9px;top:42%;border:8px solid transparent;border-right-color:var(--line);border-left:0}
+.rsay{font-size:26px;font-weight:800;letter-spacing:.12em;line-height:1.1}
+.rsay.zpy{font-size:17px;letter-spacing:0}
+.rbtns{display:flex;flex-wrap:wrap;gap:6px}
+.rbtns .say,.rbtns .chip{min-height:38px;padding:0 10px;font-size:13px}
+.rbub .say{min-height:38px}
+.rfb{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:14px;line-height:1.3}
+.rfb .yes{color:#1d9b4a;font-weight:800}.rfb .nope{color:var(--red);font-weight:800}
+.rfb .hz{font-size:calc(16px * var(--hzs,1))}
+.rord{display:flex;flex-direction:column;line-height:1.3;font-size:14px}
+.rord .hz{font-size:calc(21px * var(--hzs,1))}
+.rtray{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;background:light-dark(#efe3d3,#2d221e);min-height:60px}
+.rjj{flex:none;display:block;width:42px}
+.rjj svg{width:42px;height:42px;display:block}
+.rtitems{flex:1;display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.rtitems .hint{font-size:13px;margin:0}
+.rti{display:inline-flex;align-items:center;gap:2px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:2px 6px;min-height:40px}
+.rti .hz{font-size:calc(16px * var(--hzs,1))}
+.rti.on{border-color:var(--red)}
+.rtray .go{min-height:46px;padding:0 16px;font-size:16px;flex:none}
+.ric{width:34px;height:34px;display:block;flex:none}
+.ric.sm{width:24px;height:24px}
+.rprods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rprod{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:4px}
+.rprod .hz{font-size:calc(18px * var(--hzs,1))}
+.rpn{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.rpn small{font-size:12px;font-weight:600}
+.rprod b{position:absolute;top:2px;left:6px;font-size:10px;color:var(--mut)}
+.rprod.on{border-color:var(--red);background:var(--redsoft)}
+.rprod:disabled,.rq:disabled{opacity:.55;cursor:default}
+.rqty{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rq{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:18px}
+.rq[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.rest.paused .rprods,.rest.paused .rqty,.rest.paused .rtray{filter:blur(3px);pointer-events:none}
+.rkeys{margin:0;font-size:13px}
+@media(hover:none){.rkeys,.rprod b{display:none}}
+@media(min-width:700px){.rprod{min-height:64px}.rprod .ric{width:40px;height:40px}.rscene{min-height:160px}}
+/* examen */
+.xtime{font-variant-numeric:tabular-nums;font-weight:800}
+.xtime.low{color:var(--red)}
+.xdots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}
+.xdot{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--mut)}
+.xdot.xok{background:var(--line);color:var(--ink)}
+.xdot.cur{border:2px solid var(--red);color:var(--ink)}
+.exbox.xq{gap:10px}
+.xq .prompt.pz{font-size:clamp(22px,4.5vw,30px)}
+.opts.ohz .opt .hz{font-size:calc(30px * var(--hzs,1));font-weight:400}
+.opt.xsel{border-color:var(--ink);background:var(--card);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.xwbox{position:relative;width:min(240px,62vw);aspect-ratio:1;border:2px solid var(--red);touch-action:none}
+.xwbox>svg{position:absolute;inset:0;width:100%;height:100%}
+.xw{position:absolute;inset:0;color:var(--ink)}
+.xw svg{display:block}
+.xdraw{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.xconf{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border-radius:14px;background:var(--redsoft);width:100%;max-width:440px}
+.xconf p{margin:0;text-align:center}
+.xhist{width:100%;max-width:360px;margin:6px auto 0}
+.xhist h3{font-size:15px;margin:0 0 6px}
+.xh,.xtypes li{display:flex;gap:10px;align-items:center;font-size:14px;padding:3px 0}
+.xh span:first-child{width:42px;color:var(--mut)}
+.xh b{width:60px;text-align:right}
+.xtypes{list-style:none;padding:0;margin:4px 0 8px;width:100%;max-width:440px}
+.xtypes li span:first-child{width:150px;text-align:left}
+.xtypes li b{width:36px;text-align:right}
+@media(max-width:420px){.xtypes li span:first-child{width:118px;font-size:13px}.xdot{width:28px;height:28px;font-size:12px}.xdots{gap:5px}}
 /* bouw het teken */
 .exbox.bouw{gap:8px;padding:14px 14px 16px}
 .bouw .prompt.pz{font-size:clamp(22px,4.5vw,30px)}
@@ -681,8 +767,9 @@ body.kb .tabs{display:none} body.kb{padding-bottom:0}
       <button class="no" id="r1" type="button">Nog niet<small>komt zo terug</small></button>
       <button class="mid2" id="r2" type="button">Bijna<small>later nog eens</small></button>
       <button class="yes" id="r3" type="button">Ken ik<small>klaar voor nu</small></button>
+      <button class="easy" id="r4" type="button">Makkelijk<small></small></button>
     </div>
-    <p class="keys">Spatie = omdraaien · L = luisteren · R = jezelf opnemen · 1 / 2 / 3 = beoordelen · ? = alle sneltoetsen</p>
+    <p class="keys">Spatie = omdraaien · L = luisteren · R = jezelf opnemen · 1 / 2 / 3 / 4 = beoordelen · ? = alle sneltoetsen</p>
   </div>
   <div class="done" id="done">
     <h2>Ronde klaar <span class="hz">很好！</span></h2>
@@ -734,9 +821,11 @@ body.kb .tabs{display:none} body.kb{padding-bottom:0}
 <dialog class="setdlg keysdlg" id="keysdlg" aria-labelledby="keystitle">
   <div class="sethead"><h2 id="keystitle">Sneltoetsen</h2><button type="button" class="chip" id="keysclose">Sluiten</button></div>
   <div class="setbody">
-  <section class="setsec"><h3>Kaarten</h3><dl class="keys2"><dt><kbd>Spatie</kbd> <kbd>Enter</kbd></dt><dd>omdraaien</dd><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Nog niet, Bijna, Ken ik</dd><dt><kbd>L</kbd></dt><dd>luisteren (achterkant)</dd><dt><kbd>R</kbd></dt><dd>jezelf opnemen (achterkant)</dd><dt><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd></dt><dd>laatste beoordeling ongedaan maken</dd></dl></section>
+  <section class="setsec"><h3>Kaarten</h3><dl class="keys2"><dt><kbd>Spatie</kbd> <kbd>Enter</kbd></dt><dd>omdraaien</dd><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt><dd>Nog niet, Bijna, Ken ik, Makkelijk</dd><dt><kbd>L</kbd></dt><dd>luisteren (achterkant)</dd><dt><kbd>R</kbd></dt><dd>jezelf opnemen (achterkant)</dd><dt><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd></dt><dd>laatste beoordeling ongedaan maken</dd></dl></section>
   <section class="setsec"><h3>Oefeningen</h3><dl class="keys2"><dt><kbd>1</kbd> tot <kbd>4</kbd></dt><dd>antwoord kiezen (bij Tonen: het toonnummer)</dd><dt><kbd>Enter</kbd></dt><dd>volgende vraag</dd><dt><kbd>L</kbd></dt><dd>nog eens luisteren (niet bij de Toets)</dd><dt><kbd>Spatie</kbd> <kbd>Enter</kbd></dt><dd>Rollenspel: spreek of verder</dd></dl></section>
   <section class="setsec"><h3>Bouw het teken</h3><dl class="keys2"><dt><kbd>1</kbd> tot <kbd>6</kbd></dt><dd>een deel kiezen</dd><dt><kbd>Backspace</kbd></dt><dd>laatste deel terugleggen</dd><dt><kbd>L</kbd></dt><dd>nog eens luisteren</dd><dt><kbd>Enter</kbd></dt><dd>volgende teken</dd></dl></section>
+  <section class="setsec"><h3>Examen</h3><dl class="keys2"><dt><kbd>1</kbd> tot <kbd>4</kbd></dt><dd>een antwoord kiezen</dd><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>vorige of volgende vraag</dd><dt><kbd>L</kbd></dt><dd>nog eens luisteren (2 keer)</dd><dt><kbd>Enter</kbd></dt><dd>in het pinyinvak: volgende vraag</dd></dl></section>
+  <section class="setsec"><h3>Restaurant</h3><dl class="keys2"><dt><kbd>1</kbd> tot <kbd>9</kbd></dt><dd>product op het dienblad</dd><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>hoeveel (1 tot 5)</dd><dt><kbd>Backspace</kbd></dt><dd>laatste product terugleggen</dd><dt><kbd>Enter</kbd></dt><dd>serveren, of volgende klant</dd><dt><kbd>L</kbd></dt><dd>bestelling nog eens horen (max. 2 keer)</dd></dl></section>
   <section class="setsec"><h3>Wereld</h3><dl class="keys2"><dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>de bol draaien</dd><dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>in- en uitzoomen</dd><dt><kbd>0</kbd></dt><dd>terug naar het begin</dd></dl><p>Klik eerst op de bol.</p></section>
   <section class="setsec"><h3>Overal</h3><dl class="keys2"><dt><kbd>?</kbd></dt><dd>dit overzicht</dd><dt><kbd>Esc</kbd></dt><dd>sluiten (lessenlijst, venster, rondleiding)</dd><dt><kbd>Tab</kbd></dt><dd>naar de volgende knop; Chinese tekst die je kunt horen, speelt af met <kbd>Enter</kbd></dd></dl></section>
   </div>
@@ -761,32 +850,90 @@ const LESC = [["all","Alle"],["1","1 Getallen"],["2","2 Sleutels"],["3","3 Tekst
 const LESW = [["all","Alle"],...[...new Set(DK.w.map(w=>w.les))].map(c=>[c,c])];
 const MODES = [["nl","NL → Chinees"],["hz","Chinees → NL"]];
 const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let box = store.get("hz-box",{});
 let hard = new Set(store.get("hz-hard",[]));
 const saveHard = () => store.set("hz-hard",[...hard]);
 // zinnen (uit Zinnen) die niet in één keer lukten in de Zinpuzzel of het Rollenspel, bv. "s1-3"
 let zhard = new Set(store.get("hz-zhard",[]));
 const saveZhard = () => store.set("hz-zhard",[...zhard]);
 function zMark(x, ok){ if(!x || !x.sid) return; if(ok) zhard.delete(x.sid); else zhard.add(x.sid); saveZhard(); }
-// Herhalen op tijd: per kaart de dag waarop hij terugkomt (d) en de tussenpoos in dagen (iv).
-// Ken ik: 1, 3, 7, 14, 30, 60 dagen. Bijna: morgen. Nog niet: vandaag nog.
-const dayNo = () => { const t=new Date(); return Math.floor((t.getTime()-t.getTimezoneOffset()*60000)/864e5); };
-const IV = [1,3,7,14,30,60];
-let due = store.get("hz-due",{});
-{ const t=dayNo(); let ch=false; for(const id in box){ if(box[id]>=2 && !due[id]){ due[id]={d:t+3,iv:3}; ch=true; } } if(ch) store.set("hz-due",due); }
-const isDue = d => !!due[d.id] && due[d.id].d<=dayNo();
+// ================= Herhalen op tijd: FSRS-5 =================
+// Per kaart (tekens en woorden) in hz-srs: due (wanneer hij terugkomt, ms), s (stabiliteit: na zoveel dagen
+// weet je hem nog met 90 % kans), d (moeilijkheid 1-10), reps, lapses (keren vergeten), last (laatste herhaling, ms),
+// xd (dag van de laatste herhaling uit een oefening: max. 1 per dag). Geen kaart in hz-srs = nieuw.
+// Formules en standaardgewichten van FSRS-5 (open-spaced-repetition); de berekening staat hieronder zelf uitgeschreven.
+const DAY = 864e5;
+const dayOf = ms => Math.floor((ms - new Date(ms).getTimezoneOffset()*60000)/DAY);   // lokale dag van een tijdstip
+const dayNo = () => dayOf(Date.now());
+const dayStart = n => { const g = n*DAY; return g + new Date(g).getTimezoneOffset()*60000; };   // middernacht van dag n
+const FW = [0.40255,1.18385,3.173,15.69105,7.1949,0.5345,1.4604,0.0046,1.54575,0.1192,1.01925,1.9395,0.11,0.29605,2.2698,0.2315,2.9898,0.51655,0.6621];
+const F_DECAY = -0.5, F_FACTOR = 19/81, F_RET = 0.9, F_AGAIN_MIN = 10, KNOWN_S = 21, HARD_D = 8;
+const fClamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const fD0 = g => fClamp(FW[4] - Math.exp(FW[5]*(g-1)) + 1, 1, 10);              // beginmoeilijkheid
+const fR = (t, s) => Math.pow(1 + F_FACTOR*t/s, F_DECAY);                         // kans dat je hem na t dagen nog weet
+const fIvl = s => fClamp(Math.round(s/F_FACTOR*(Math.pow(F_RET, 1/F_DECAY) - 1)), 1, 36500);   // dagen tot 90 %
+function fNextD(d, g){ const dp = d + (-FW[6]*(g-3))*(10-d)/9; return fClamp(FW[7]*fD0(4) + (1-FW[7])*dp, 1, 10); }
+function fNextS(c, g, t){
+  if(t===0) return c.s*Math.exp(FW[17]*(g-3+FW[18]));                              // nog eens op dezelfde dag
+  const r = fR(t, c.s);
+  if(g===1) return Math.min(c.s, FW[11]*Math.pow(c.d, -FW[12])*(Math.pow(c.s+1, FW[13]) - 1)*Math.exp(FW[14]*(1-r)));
+  return c.s*(1 + Math.exp(FW[8])*(11-c.d)*Math.pow(c.s, -FW[9])*(Math.exp(FW[10]*(1-r)) - 1)*(g===2 ? FW[15] : 1)*(g===4 ? FW[16] : 1));
+}
+// de 4 mogelijke nieuwe standen van een kaart (index 1 = Nog niet/Again, 2 = Bijna/Hard, 3 = Ken ik/Good, 4 = Makkelijk/Easy)
+function fsrsAll(c, now=Date.now()){
+  const today = dayOf(now), out = [null], ivl = [0];
+  for(let g=1; g<=4; g++){
+    let s, d;
+    if(!c){ s = FW[g-1]; d = fD0(g); }
+    else { s = Math.max(0.01, fNextS(c, g, Math.max(0, today - dayOf(c.last)))); d = fNextD(c.d, g); }
+    ivl.push(fIvl(s));
+    out.push({s:+s.toFixed(3), d:+d.toFixed(3), reps:(c ? c.reps : 0) + 1, lapses:(c ? c.lapses : 0) + (c && g===1 ? 1 : 0), last:now});
+  }
+  // Bijna nooit later dan Ken ik, Makkelijk altijd later dan Ken ik
+  ivl[2] = Math.min(ivl[2], ivl[3]); ivl[4] = Math.max(ivl[4], ivl[3] + 1);
+  out[1].due = now + F_AGAIN_MIN*60000;
+  for(let g=2; g<=4; g++) out[g].due = dayStart(today + ivl[g]);
+  out.ivl = ivl;
+  return out;
+}
+const fsrsLabel = (c, g) => { if(g===1) return `${F_AGAIN_MIN} min`; const n = fsrsAll(c).ivl[g]; return n<30 ? `${n} d` : n<365 ? `${Math.round(n/30)} mnd` : `${Math.round(n/36.5)/10} j`; };
+// Leitner (hz-box, hz-due) omzetten bij de eerste keer: hogere doos = stabieler en later terug. hz-box en hz-due blijven als reserve staan.
+function srsLoad(){
+  const v = store.get("hz-srs", null); if(v) return v;
+  const b = store.get("hz-box", {}), du = store.get("hz-due", {}), t = dayNo(), now = Date.now(), out = {};
+  for(const id of new Set([...Object.keys(b), ...Object.keys(du)])){
+    const bx = fClamp(b[id]||0, 0, 3), e = du[id], iv = (e && e.iv) || 0;
+    const s = Math.max([0.4, 1.5, 5, KNOWN_S][bx], iv), dd = e ? e.d : t + (bx ? Math.round(s) : 0);
+    out[id] = {due: dayStart(dd), s, d: [7.5, 6.5, 5.5, 4.5][bx], reps: bx + 1, lapses: 0, last: Math.min(now, dayStart(dd - Math.max(1, Math.round(s))))};
+  }
+  store.set("hz-srs", out); return out;
+}
+let srs = srsLoad();
+const saveSrs = () => store.set("hz-srs", srs);
+const isDue = d => !!srs[d.id] && dayOf(srs[d.id].due)<=dayNo();
+const isKnown = d => !!srs[d.id] && srs[d.id].s>=KNOWN_S;                     // gekend: stabiliteit 21 dagen of meer
+const isLearning = d => !!srs[d.id] && !isKnown(d);
+// moeilijk: nog niet gekend en 2 keer of meer vergeten of erg moeilijk, of fout in een oefening (tot je hem weer kent)
+const isHard = d => hard.has(d.id) || (isLearning(d) && (srs[d.id].lapses>=2 || srs[d.id].d>=HARD_D));
+function srsRate(d, g, now=Date.now()){ const c = srs[d.id], n = fsrsAll(c, now)[g]; if(c && c.xd!=null) n.xd = c.xd; srs[d.id] = n; saveSrs(); return n; }
+// uit een oefening: juist = Ken ik, fout = Nog niet, maar max. 1 keer per kaart per dag (een lange toets telt niet zwaarder)
+const CARDS = new Set([...DK.c, ...DK.w]);
+function exReview(d, good){
+  if(!CARDS.has(d)) return;
+  const t = dayNo(); if(srs[d.id] && srs[d.id].xd===t) return;
+  srsRate(d, good ? 3 : 1); srs[d.id].xd = t; saveSrs();
+}
 // Reeks: elke dag minstens GOAL kaarten of antwoorden
 // dagdoel: in te stellen bij Instellingen (5, 10, 20 of 30)
 const GOALS = [5,10,20,30];
 const goal = () => GOALS.includes(+st.goal) ? +st.goal : 10;
 let days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0});
 let hist = store.get("hz-hist",{});   // per dag: hoeveel kaarten of antwoorden (voor de kalender bij Vandaag)
-const ST_DEF = {deck:"c",les:"all",mode:"nl",view:"today",lastOef:"cards",numc:"mix",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",goal:10,autoplay:0,tmix:false,gview:"mem",glab:"hz",gmode:"mix",nopy:false,hzs:100,fx:true,fxvol:50,gpair:"nl",ppy:true,zview:"read",rpd:0,rpr:"B",rpl:"text"};
+const ST_DEF = {deck:"c",les:"all",mode:"nl",view:"today",lastOef:"cards",numc:"mix",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",goal:10,autoplay:0,tmix:false,gview:"mem",glab:"hz",gmode:"mix",nopy:false,hzs:100,fx:true,fxvol:50,gpair:"nl",ppy:true,rpy:true,zview:"read",rpd:0,rpr:"B",rpl:"text",exn:10,ext:0};
 // eerste bezoek (nog niets bewaard, uitleg nog niet gezien): straks de korte uitleg tonen
 const FIRST = (()=>{ try{ return !localStorage.getItem("hz-pref") && !localStorage.getItem("hz-intro"); }catch(_){ return false; } })();
 let st = Object.assign({}, ST_DEF, store.get("hz-pref",{}));
 if(!DK[st.deck]) st.deck="c"; D = DK[st.deck];
-if(st.les!=="all" && !(st.les==="hard" ? D.some(d=>hard.has(d.id)) : st.les==="due" ? D.some(isDue) : D.some(d=>d.les===st.les))) st.les="all";
+if(st.les!=="all" && !(st.les==="hard" ? D.some(isHard) : st.les==="due" ? D.some(isDue) : D.some(d=>d.les===st.les))) st.les="all";
 let queue = [], cur = null, flipped = false, W = null;
 let S = {}, ci = 0;
 const cjk = d => [...d.hz].filter(ch=>/[\u4e00-\u9fff]/.test(ch));
@@ -796,8 +943,8 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const tone = p => /[āēīōūǖ]/.test(p)?1:/[áéíóúǘ]/.test(p)?2:/[ǎěǐǒǔǚăĕĭŏŭ]/.test(p)?3:/[àèìòùǜ]/.test(p)?4:0;
 const pin = p => p.split(/(\s*\/\s*|\s+)/).map(w=>{const t=tone(w);return t?`<span class="t${t}">${esc(w)}</span>`:esc(w)}).join("");
 const grid = `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="var(--grid)" stroke-width=".8" stroke-dasharray="3 3" fill="none"><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100"/></g></svg>`;
-const inSel = d => st.les==="all" || (st.les==="hard" ? hard.has(d.id) : st.les==="due" ? isDue(d) : d.les===st.les);
-const nHard = () => D.filter(d=>hard.has(d.id)).length;
+const inSel = d => st.les==="all" || (st.les==="hard" ? isHard(d) : st.les==="due" ? isDue(d) : d.les===st.les);
+const nHard = () => D.filter(isHard).length;
 const nDue = () => D.filter(isDue).length;
 // de lessen staan achter een knop ("Les: Familie"); tik erop om de lijst te openen
 let lesOpen = false;
@@ -1008,13 +1155,14 @@ function introRender(){
 // [onderdeel, Zinnen/Spelen-tab, wat omlijnen, titel, uitleg]
 const TOUR = [
   ["today", "", '[data-tab="today"]', "Vandaag", "Eén knop per dag: <b>Start</b> geeft je 12 vragen met de kaarten die je moet herhalen, tonen, getallen en een zinnetje. Daaronder je voortgang: hoeveel dagen je oefende en hoeveel kaarten je kent."],
-  ["cards", "", '[data-view="cards"]', "Kaarten", "Draai de kaart om en zeg eerlijk hoe goed je hem kent: <b>Nog niet</b>, <b>Bijna</b> of <b>Ken ik</b> (op je gsm vegen, op de computer 1, 2, 3). Bovenaan kies je Tekens of Woorden en een les. Op de achterkant: trekvolgorde, zelf tekenen, uitspraak en jezelf opnemen."],
+  ["cards", "", '[data-view="cards"]', "Kaarten", "Draai de kaart om en zeg eerlijk hoe goed je hem kent: <b>Nog niet</b>, <b>Bijna</b>, <b>Ken ik</b> of <b>Makkelijk</b> (op je gsm vegen of tikken, op de computer 1 tot 4). Onder elke knop staat wanneer de kaart terugkomt: de app plant hem opnieuw net voor je hem zou vergeten. Bovenaan kies je Tekens of Woorden en een les. Op de achterkant: trekvolgorde, zelf tekenen, uitspraak en jezelf opnemen."],
   ["test", "", '[data-view="test"]', "Toets", "20 vragen, 15 seconden per vraag, met je score en een lijst van je fouten. Fouten komen bij <b>Moeilijk</b>."],
   ["listen", "", '[data-view="listen"]', "Luisteren", "Je hoort een teken of woord en kiest het juiste uit 4."],
   ["tones", "", '[data-view="tones"]', "Tonen", "Je hoort een klank en kiest de toon, in stappen: eerst 1 of 4, dan 2 of 3, dan alle tonen. Bij <b>Alle klanken</b> hoor je elke klank in de 4 tonen."],
   ["type", "", '[data-view="type"]', "Typen", "Typ de pinyin met toonnummers, bijvoorbeeld <b>ni3 hao3</b> (v = ü)."],
   ["num", "", '[data-view="num"]', "Getallen", "Getallen, de klok, dagen en datums, en geld. Je hoort of leest het en kiest het antwoord, of omgekeerd."],
   ["print", "", '[data-view="print"]', "Oefenblad", "Een blad om af te drukken, met vakjes om de tekens over te trekken en de trekvolgorde."],
+  ["exam", "", '[data-view="exam"]', "Examen", "Een oefentoets van 10 of 20 vragen met een score op 20: tekens schrijven, pinyin typen, vertalen, luisteren en zinnen ordenen. Geen hints, en je ziet je score pas na het inleveren."],
   ["zin", "read", '[data-zview="read"]', "Zinnen", "Korte dialogen met audio. Tik op een zin om hem te horen, of neem jezelf op en vergelijk."],
   ["zin", "role", '[data-zview="role"]', "Rollenspel", "De app speelt de ene persoon, jij zegt de zinnen van de andere. Je browser luistert mee of je de juiste woorden zegt."],
   ["zin", "gram", '[data-zview="gram"]', "Grammatica", "10 zinspatronen (吗, 呢, 很, 不 ...) met een korte uitleg. Oefenen doe je door het ontbrekende woord te kiezen."],
@@ -1022,6 +1170,7 @@ const TOUR = [
   ["spel", "puz", '[data-gview="puz"]', "Zinpuzzel", "Zet de woorden van een zin uit Zinnen in de juiste volgorde."],
   ["spel", "geo", '[data-gview="geo"]', "Wereld", "Een wereldbol met de landen en steden uit je lessen. Draai, zoom en tik op een land. Bij het oefenen zoek je plaatsen, ook op het gehoor, en krijg je vragen over taal en inwoners. Wat je 3 keer juist hebt, wordt goud op de bol."],
   ["spel", "bouw", '[data-gview="bouw"]', "Bouw het teken", "Je ziet de betekenis en hoort het teken. Zet het in elkaar uit zijn delen, zoals bij Opbouw op de kaarten."],
+  ["spel", "rest", '[data-gview="rest"]', "Jiaojiao's Restaurant", "Klanten bestellen in het Chinees. Je hoort de bestelling en zet de juiste gerechten en drankjes in de juiste hoeveelheid op het dienblad. Een dienst duurt 3 minuten."],
   ["dict", "", '[data-tab="dict"]', "Opzoeken", "Zoek een woord in het Chinees (tekens of pinyin), het Nederlands of het Engels. Typen of inspreken mag allebei."],
   ["today", "", "#setbtn", "Instellingen", "Achter het tandwieltje: licht of donker, je dagdoel, de uitspraak, het volume van de geluidjes, een back-up en alle audio offline bewaren. Veel plezier!"],
 ];
@@ -1074,9 +1223,11 @@ function setTheme(v){
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function build(){
   const sel = D.filter(inSel);
-  let todo = st.les==="hard"||st.les==="due" ? sel.slice() : sel.filter(d=>(box[d.id]||0)<2 || isDue(d));
+  // eerst wat terugkomt (het oudste eerst), dan nieuwe kaarten; kaarten die nog niet terug moeten, slaan we over
+  let todo = st.les==="hard"||st.les==="due" ? sel.slice() : sel.filter(d=>!srs[d.id] || isDue(d));
   if(!todo.length) todo = sel.slice();
-  queue = shuffle(todo).sort((a,b)=>(box[a.id]||0)-(box[b.id]||0));
+  const dueAt = d => srs[d.id] ? srs[d.id].due : Infinity;
+  queue = shuffle(todo).sort((a,b)=>(isDue(a)?0:1)-(isDue(b)?0:1) || (isDue(a)&&isDue(b) ? dueAt(a)-dueAt(b) : 0));
   next();
 }
 function next(){
@@ -1086,8 +1237,8 @@ function next(){
   $("stage").style.display = has?"":"none";
   $("done").style.display = has?"none":"block";
   if(!has){
-    const sel=D.filter(inSel), k=sel.filter(d=>(box[d.id]||0)>=2).length, t=dayNo();
-    const tm=D.filter(d=>due[d.id] && due[d.id].d===t+1).length, extra = tm ? ` Morgen ${tm===1?"komt 1 kaart":"komen "+tm+" kaarten"} terug.` : "";
+    const sel=D.filter(inSel), k=sel.filter(isKnown).length, t=dayNo();
+    const tm=D.filter(d=>srs[d.id] && dayOf(srs[d.id].due)===t+1).length, extra = tm ? ` Morgen ${tm===1?"komt 1 kaart":"komen "+tm+" kaarten"} terug.` : "";
     $("donetxt").textContent = st.les==="due" ? `Alles voor vandaag is herhaald!${extra}` : `Je kent nu ${k} van de ${sel.length} ${st.deck==="c"?"tekens":"woorden"} in deze selectie.${extra}`;
   } else render();
   rateState(); progress(); list();
@@ -1276,7 +1427,9 @@ function flip(){ if(!cur) return; flipped=!flipped; const c=$("card"); c.classLi
   // instelling: uitspraak meteen afspelen als je omdraait
   if(flipped && +st.autoplay){ const sb = $("back").querySelector("[data-say]"); say(+st.autoplay, sb, cur); }
   if(W){ if(flipped){ setTimeout(()=>{ if(flipped&&W&&$("quiz")?.getAttribute("aria-pressed")!=="true") W.animateCharacter(); },450); } else endQuiz(); } }
-function rateState(){ ["r1","r2","r3"].forEach(id=>$(id).disabled=!flipped); $("flipbtn").textContent = flipped?"Terug naar de vraag":"Draai om"; }
+function rateState(){
+  // onder elke knop: wanneer de kaart dan terugkomt (FSRS)
+  ["r1","r2","r3","r4"].forEach((id,i)=>{ const b = $(id); b.disabled = !flipped; b.querySelector("small").textContent = cur ? fsrsLabel(srs[cur.id], i+1) : ""; }); $("flipbtn").textContent = flipped?"Terug naar de vraag":"Draai om"; }
 // Ongedaan maken: 5 seconden na een beoordeling (of Ctrl/Cmd+Z) komt de kaart terug en geldt de vorige stand weer
 let undoSnap = null, undoT = 0;
 function undoShow(on){ clearTimeout(undoT); const b = $("undo"); if(b) b.hidden = !on; if(on) undoT = setTimeout(()=>{ undoSnap = null; undoShow(false); }, 5000); }
@@ -1284,11 +1437,10 @@ function undoRate(){
   const s = undoSnap; if(!s || st.view!=="cards") return false;
   undoSnap = null; undoShow(false);
   const id = s.d.id, t = dayNo();
-  if(s.box===undefined) delete box[id]; else box[id] = s.box;
-  if(s.due===undefined) delete due[id]; else due[id] = s.due;
+  if(s.srs===undefined) delete srs[id]; else srs[id] = s.srs;
   if(s.hard) hard.add(id); else hard.delete(id);
   days = s.days; if(s.hist) hist[t] = s.hist; else delete hist[t];
-  store.set("hz-box",box); store.set("hz-due",due); saveHard(); store.set("hz-days",days); store.set("hz-hist",hist); showStreak();
+  saveSrs(); saveHard(); store.set("hz-days",days); store.set("hz-hist",hist); showStreak();
   if(st.les!==s.les){ st.les = s.les; savePref(); chips(); }
   queue = s.queue; queue.unshift(s.d); next();
   return true;
@@ -1296,11 +1448,10 @@ function undoRate(){
 function rate(r){
   if(!cur||!flipped) return;
   const id = cur.id;
-  undoSnap = {d:cur, queue:queue.slice(), box:box[id], due:due[id] && {...due[id]}, hard:hard.has(id), days:{...days}, hist:hist[dayNo()], les:st.les};
+  undoSnap = {d:cur, queue:queue.slice(), srs:srs[id] && {...srs[id]}, hard:hard.has(id), days:{...days}, hist:hist[dayNo()], les:st.les};
   undoShow(true);
-  if(r===1) queue.splice(Math.min(3,queue.length),0,cur);
-  if(r===2) queue.splice(Math.min(8,queue.length),0,cur);
-  srsSet(cur, r); practiced(); playFx(r===3 ? "good" : r===1 ? "bad" : "mid");
+  if(r===1) queue.splice(Math.min(3,queue.length),0,cur);   // Nog niet: zo meteen nog eens
+  srsSet(cur, r); practiced(); playFx(r>=3 ? "good" : r===1 ? "bad" : "mid");
   const was=st.les; chips(); if(was!==st.les){ build(); return; }
   next(); cardInView();
 }
@@ -1311,17 +1462,14 @@ function cardInView(){
   const top = p.getBoundingClientRect().top - (tb && getComputedStyle(tb).position==="sticky" ? tb.offsetHeight : 0) - 6;
   if(Math.abs(top) > 4) window.scrollTo({top: window.scrollY + top, behavior: "smooth"});
 }
-// herhaling: 1 = nog niet (moeilijk, vandaag terug), 2 = bijna (morgen), 3 = ken ik (steeds later terug)
+// beoordeling bij Kaarten: 1 Nog niet, 2 Bijna, 3 Ken ik, 4 Makkelijk (FSRS: Again, Hard, Good, Easy)
 function srsSet(d, r){
-  const b=box[d.id]||0, t=dayNo();
-  if(r===1){box[d.id]=0; hard.add(d.id); due[d.id]={d:t,iv:0};}
-  if(r===2){box[d.id]=1; due[d.id]={d:t+1,iv:1};}
-  if(r===3){box[d.id]=Math.min(3,Math.max(2,b+1)); hard.delete(d.id); const p=(due[d.id]&&due[d.id].iv)||0, iv=IV.find(x=>x>p)||IV[IV.length-1]; due[d.id]={d:t+iv,iv};}
-  store.set("hz-box",box); saveHard(); store.set("hz-due",due);
+  srsRate(d, r);
+  if(r===1) hard.add(d.id); if(r>=3) hard.delete(d.id); saveHard();
 }
 function progress(){
   const sel=D.filter(inSel), n=sel.length;
-  const k=sel.filter(d=>(box[d.id]||0)>=2).length, b=sel.filter(d=>(box[d.id]||0)===1).length;
+  const k=sel.filter(isKnown).length, b=sel.filter(isLearning).length;
   $("track").innerHTML=`<i class="k" style="width:${k/(n||1)*100}%"></i><i class="b" style="width:${b/(n||1)*100}%"></i>`;
   $("count").textContent=`${k} / ${n} gekend`;
 }
@@ -1341,7 +1489,7 @@ function list(){
   const whole = d => { const f=fold(q); return f && d.nl.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").split(/[^a-z0-9]+/).includes(f) ? 0 : 1; };
   const items = q ? [...D, ...DK[st.deck==="c"?"w":"c"]].filter(d=>hit(d,q)).map((d,i)=>[d,whole(d),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]) : D.filter(inSel);
   $("alltitle").textContent = q ? `Zoekresultaten (${items.length})` : st.les==="hard" ? "Moeilijke kaarten" : st.les==="due" ? "Vandaag te herhalen" : st.deck==="c" ? "Alle tekens" : "Alle woorden";
-  $("list").innerHTML = items.map(d=>`<button type="button" class="it s${box[d.id]||0}${[...d.hz].length>2?" lw":""}" data-id="${esc(d.id)}"><span class="hz">${esc(d.hz)}</span><b>${esc(d.py)}</b><span>${esc(d.nl)}</span></button>`).join("")
+  $("list").innerHTML = items.map(d=>`<button type="button" class="it s${isKnown(d) ? 2 : srs[d.id] ? 1 : 0}${[...d.hz].length>2?" lw":""}" data-id="${esc(d.id)}"><span class="hz">${esc(d.hz)}</span><b>${esc(d.py)}</b><span>${esc(d.nl)}</span></button>`).join("")
     || `<p class="hint">Niets gevonden. Probeer een ander woord, of pinyin zonder tonen.</p>`;
 }
 document.addEventListener("click",e=>{
@@ -1365,9 +1513,9 @@ document.addEventListener("click",e=>{
   else if(t.dataset.set) setApply(t.dataset.set, t.dataset.v);
   else if(t.id==="flipbtn") flip();
   else if(t.id==="play") play(); else if(t.id==="quiz") quiz(); else if(t.id==="blind") toggleBlind(t);
-  else if(t.id==="r1") rate(1); else if(t.id==="r2") rate(2); else if(t.id==="r3") rate(3);
+  else if(t.id==="r1") rate(1); else if(t.id==="r2") rate(2); else if(t.id==="r3") rate(3); else if(t.id==="r4") rate(4);
   else if(t.id==="again") build();
-  else if(t.id==="reset"){ if(!confirm("Al je voortgang en je lijst met moeilijke kaarten wissen?")) return; box={}; store.set("hz-box",box); hard.clear(); saveHard(); TH={}; store.set("hz-thist",TH); due={}; store.set("hz-due",due); zhard.clear(); saveZhard(); gknow={}; store.set("hz-geok",gknow); chips(); refresh();}
+  else if(t.id==="reset"){ if(!confirm("Al je voortgang en je lijst met moeilijke kaarten wissen?")) return; srs={}; saveSrs(); store.set("hz-box",{}); store.set("hz-due",{}); hard.clear(); saveHard(); TH={}; store.set("hz-thist",TH); zhard.clear(); saveZhard(); gknow={}; store.set("hz-geok",gknow); chips(); refresh();}
 });
 function openCard(id){
   let d=D.find(x=>x.id==id);
@@ -1450,11 +1598,11 @@ document.addEventListener("keydown",e=>{
   if(e.key===" "||e.key==="Enter"){e.preventDefault(); flip();}
   else if((e.key==="l"||e.key==="L") && cur && flipped){ const b=document.querySelector("#back [data-say='1']"); if(b) say(1,b); }
   else if((e.key==="r"||e.key==="R") && cur && flipped){ const b=document.querySelector("#back [data-rec]"); if(b) b.click(); }
-  else if(e.key==="1") rate(1); else if(e.key==="2") rate(2); else if(e.key==="3") rate(3);
+  else if(e.key==="1") rate(1); else if(e.key==="2") rate(2); else if(e.key==="3") rate(3); else if(e.key==="4") rate(4);
 });
 // ================= oefenvormen =================
 const savePref = () => store.set("hz-pref", st);
-const VIEWS = [["today","Vandaag"],["cards","Kaarten"],["test","Toets"],["listen","Luisteren"],["tones","Tonen"],["type","Typen"],["num","Getallen"],["print","Oefenblad"],["zin","Zinnen"],["spel","Spelen"],["dict","Opzoeken"]];
+const VIEWS = [["today","Vandaag"],["cards","Kaarten"],["test","Toets"],["listen","Luisteren"],["tones","Tonen"],["type","Typen"],["num","Getallen"],["print","Oefenblad"],["exam","Examen"],["zin","Zinnen"],["spel","Spelen"],["dict","Opzoeken"]];
 // bovenaan maar 5 tabs; onder Oefenen kies je de oefenvorm
 // icoontjes voor de tabbalk onderaan op de gsm
 const TICON = {today:"M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2zM5 10v10h14V10H5zm2 2h4v4H7v-4z",
@@ -1462,12 +1610,12 @@ const TICON = {today:"M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 
   zin:"M5 3h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9.5L4 21.5V5a2 2 0 0 1 1-2zm1 2v12.2L8.8 15H19V5H6zm2 3h8v2H8V8zm0 3h5v2H8v-2z",
   spel:"M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3.5 3.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm7 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm3.5-4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-7 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z",
   dict:"M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"};
-const TABS = [["today","Vandaag",["today"]],["oef","Oefenen",["cards","test","listen","tones","type","num","print"]],["zin","Zinnen",["zin"]],["spel","Spelen",["spel"]],["dict","Opzoeken",["dict"]]];
+const TABS = [["today","Vandaag",["today"]],["oef","Oefenen",["cards","test","listen","tones","type","num","print","exam"]],["zin","Zinnen",["zin"]],["spel","Spelen",["spel"]],["dict","Opzoeken",["dict"]]];
 const tabOf = v => TABS.find(x=>x[2].includes(v)) || TABS[0];
 const vname = v => (VIEWS.find(x=>x[0]===v)||[v,v])[1];
-const USESEL = {cards:1, test:1, listen:1, type:1, print:1};
+const USESEL = {cards:1, test:1, listen:1, type:1, print:1, exam:1};
 // memory gebruikt de gekozen les, de zinpuzzel de zinnen uit Zinnen
-const usesSel = () => !!USESEL[st.view] || (st.view==="spel" && !["puz","geo"].includes(st.gview));
+const usesSel = () => !!USESEL[st.view] || (st.view==="spel" && !["puz","geo","rest"].includes(st.gview));
 if(!VIEWS.some(v=>v[0]===st.view)) st.view = "today";
 const EXV = $("v-ex");
 let ex = null, dlgTok = 0;
@@ -1480,9 +1628,9 @@ function selName(){
 // ---- adres van het onderdeel: #oefenen/toets, #zinnen/grammatica, #spelen/wereld ... ----
 // elke wissel van tab zet het adres; Terug en Vooruit van de browser wisselen van tab; een link opent het juiste onderdeel
 const HASH_TAB = {today:"vandaag", oef:"oefenen", zin:"zinnen", spel:"spelen", dict:"opzoeken"};
-const HASH_SUB = {cards:"kaarten", test:"toets", listen:"luisteren", tones:"tonen", type:"typen", num:"getallen", print:"oefenblad",
-  read:"lezen", role:"rollenspel", gram:"grammatica", mem:"memory", puz:"zinpuzzel", geo:"wereld", bouw:"bouw"};
-const zv = () => ["role","gram"].includes(st.zview) ? st.zview : "read", gv = () => ["puz","geo","bouw"].includes(st.gview) ? st.gview : "mem";
+const HASH_SUB = {cards:"kaarten", test:"toets", listen:"luisteren", tones:"tonen", type:"typen", num:"getallen", print:"oefenblad", exam:"examen",
+  read:"lezen", role:"rollenspel", gram:"grammatica", mem:"memory", puz:"zinpuzzel", geo:"wereld", bouw:"bouw", rest:"restaurant"};
+const zv = () => ["role","gram"].includes(st.zview) ? st.zview : "read", gv = () => ["puz","geo","bouw","rest"].includes(st.gview) ? st.gview : "mem";
 function hashOf(){
   const t = tabOf(st.view)[0], sub = t==="oef" ? st.view : t==="zin" ? zv() : t==="spel" ? gv() : "";
   return "#" + HASH_TAB[t] + (sub ? "/" + HASH_SUB[sub] : "");
@@ -1496,7 +1644,7 @@ function hashRead(){
   const t = Object.keys(HASH_TAB).find(k=>HASH_TAB[k]===a); if(!t) return false;
   const sub = Object.keys(HASH_SUB).find(k=>HASH_SUB[k]===b), oef = TABS[1][2];
   if(t==="oef") st.view = oef.includes(sub) ? sub : oef.includes(st.lastOef) ? st.lastOef : "cards";
-  else { st.view = t; if(t==="zin" && ["read","role","gram"].includes(sub)) st.zview = sub; if(t==="spel" && ["mem","puz","geo","bouw"].includes(sub)) st.gview = sub; }
+  else { st.view = t; if(t==="zin" && ["read","role","gram"].includes(sub)) st.zview = sub; if(t==="spel" && ["mem","puz","geo","bouw","rest"].includes(sub)) st.gview = sub; }
   return true;
 }
 function hashGo(){ if(location.hash===hashOf() || !hashRead()) return; savePref(); chips(); show(); window.scrollTo({top:0}); }
@@ -1528,14 +1676,18 @@ document.addEventListener("keydown", e=>{ if(lesOpen && e.key==="Escape"){ lesSh
 function tabsEnd(){ for(const b of [$("tabs"), document.querySelector("#subnav .subnav")]) if(b) b.classList.toggle("end", b.scrollLeft + b.clientWidth >= b.scrollWidth - 4); }
 $("tabs").addEventListener("scroll", tabsEnd, {passive:true}); addEventListener("resize", tabsEnd);
 function refresh(){ undoSnap = null; undoShow(false); if(st.view==="cards") build(); else { stopEx(); startView(); } }
-function startView(){ ({today:todayView, num:numIntro, test:testIntro, listen:listenIntro, tones:()=>st.tview==="table"?klankView():tonesStart(), type:typeIntro, zin:zinView, spel:()=>({puz:puzIntro, geo:geoView, bouw:bouwIntro}[gv()] || memIntro)(), dict:dictView, print:sheetView})[st.view](); }
+// Spelen: de knoppen bovenaan scrollen op een gsm; het gekozen spel in beeld
+function segInView(){ const b = EXV.querySelector(".seg [aria-pressed=true]"), g = b && b.parentElement; if(g && g.scrollWidth>g.clientWidth) g.scrollLeft = b.offsetLeft - (g.clientWidth - b.offsetWidth)/2; }
+function startView(){ ({today:todayView, num:numIntro, test:testIntro, listen:listenIntro, tones:()=>st.tview==="table"?klankView():tonesStart(), type:typeIntro, zin:zinView, spel:()=>({puz:puzIntro, geo:geoView, bouw:bouwIntro, rest:restIntro}[gv()] || memIntro)(), dict:dictView, print:sheetView, exam:examIntro})[st.view](); segInView(); }
 function stopEx(){ try{ geoStill(); }catch(_){} if(ex){ clearInterval(ex.tick); clearTimeout(ex.auto); } ex = null; dlgTok++; recReset(); srStop(); stopSound(); }
 // 3 foute antwoorden: liefst uit dezelfde les en even lang, nooit hetzelfde teken
 function distract(d, n, key, skip){
   const len = x => cjk(x).length || [...x.hz].length, L = len(d);
   const rank = x => (len(x)===L?0:2) + (x.les===d.les?0:1);
   const src = isW(d) ? DK.w : DK.c;   // foute antwoorden uit dezelfde stapel als de vraag
-  const c = shuffle(src.filter(x=>x!==d && x.hz!==d.hz && !(skip&&skip(x)))).sort((a,b)=>rank(a)-rank(b));
+  // nooit een fout antwoord met dezelfde betekenis (美 en 漂亮 zijn allebei "mooi")
+  const nl = x => String(x.nl||"").trim().toLowerCase(), dn = nl(d);
+  const c = shuffle(src.filter(x=>x!==d && x.hz!==d.hz && nl(x)!==dn && !(skip&&skip(x)))).sort((a,b)=>rank(a)-rank(b));
   const seen = new Set([d[key]]), out = [];
   for(const x of c){ if(out.length>=n) break; if(seen.has(x[key])) continue; seen.add(x[key]); out.push(x); }
   return out;
@@ -1558,7 +1710,7 @@ function answer(k){
   if(good) ex.ok++;
   else if(ex.kind!=="tones"){ ex.wrong.push({q, d:q.d, got: k===-1 ? "geen antwoord (tijd om)" : q.gotText(q.opts[k])}); if(!q.nocard){ hard.add(q.d.id); saveHard(); } }
   // Vandaag: een kaart die je juist hebt, schuift op; fout = moeilijk en vandaag terug
-  if(ex.kind==="mix" && !q.nocard) srsSet(q.d, good ? 3 : 1);
+  if(!q.nocard && ex.kind!=="tones") exReview(q.d, good);   // herhaling voor FSRS (max. 1 per kaart per dag)
   if(ex.kind==="tones") toneStats(good, q);
   const d = q.d;
   $("fb").innerHTML = `<span class="${good?"yes":"nope"}">${good?"Juist!":k===-1?"Tijd om!":"Niet juist."}</span>${q.msg?`<span>${q.msg}</span>`:""}<span><span class="hz">${esc(d.hz)}</span> ${pinC(d.py)}</span>${ex.kind==="tones"?tonesHtml(d.py):""}${ex.kind==="tones"&&!good&&q.chosen&&q.ans.length===1?cmpHtml(q.chosen,q.ans):""}<span>${esc(d.nl)}</span>${ex.kind==="test"||ex.kind==="type"||q.sayFb||ex.kind==="mix"?sayPair(d):""}`;
@@ -1583,6 +1735,8 @@ const EX_Q = {test:()=>testQ(), listen:()=>listenQ(), type:()=>typeQ(), puz:()=>
 // "Oefen je fouten" op het eindscherm: een nieuwe ronde met alleen de vragen die fout waren (dezelfde soort vragen)
 let lastFails = null;
 function redoStart(){
+  if(lastFails && lastFails.kind==="rest"){ restStart(lastFails.qs); return; }
+  if(lastFails && lastFails.kind==="exam"){ examStart(lastFails.qs); return; }
   if(!lastFails || !lastFails.qs.length) return;
   stopEx();
   const items = shuffle(lastFails.qs.map(q=>{ const c = {...q}; delete c.chosen; delete c.msg; return c; }));
@@ -1590,7 +1744,7 @@ function redoStart(){
   EX_Q[ex.kind](); exTop();
 }
 function results(){
-  const n = ex.items.length, p = Math.round(ex.ok/n*100), s = Math.round((Date.now()-ex.t0)/1000), w = ex.wrong, toHard = !["puz","num","gram"].includes(ex.kind);
+  const n = ex.items.length, p = Math.round(ex.ok/n*100), s = Math.round((Date.now()-ex.t0)/1000), w = ex.wrong, toHard = !["puz","num","gram"].includes(ex.kind) && w.some(x=>CARDS.has(x.d));
   const fails = [...new Set(w.map(x=>x.q).filter(Boolean))];
   const tm = ["test","bouw"].includes(ex.kind) ? ` in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}` : "";
   const MSG = {
@@ -1611,13 +1765,13 @@ function results(){
     + `<div class="exnav">${fails.length ? `<button class="go" type="button" id="exredo">Oefen je fouten (${fails.length})</button><button class="chip" type="button" id="exstart">Nog een keer</button>` : `<button class="go" type="button" id="exstart">Nog een keer</button>`}${w.length&&toHard?`<button class="chip" type="button" id="exhard">Fouten oefenen als kaarten</button>`:""}</div></div>`;
   lastFails = fails.length ? {kind: ex.kind, qs: fails} : null;
   tapHz(EXV.querySelector(".res"));
-  ex = null; chips();
+  ex = null; chips(); segInView();
 }
 function exClick(t){
   const id = t.id;
   if(t.dataset.opt!=null && t.closest("#v-ex")){ answer(+t.dataset.opt); return true; }
   if(t.dataset.geoz){ geoBtn(t.dataset.geoz); return true; }
-  if(id==="exstart"){ const f={today:mixStart, num:numStart, test:testStart, listen:listenStart, type:typeStart, spel:{puz:puzStart, geo:geoStart, bouw:bouwStart}[gv()] || memStart, zin:st.zview==="gram"?gramStart:rpStart}[st.view]; if(f) f(); return true; }
+  if(id==="exstart"){ const f={exam:()=>examStart(), today:mixStart, num:numStart, test:testStart, listen:listenStart, type:typeStart, spel:{puz:puzStart, geo:geoStart, bouw:bouwStart, rest:()=>restStart()}[gv()] || memStart, zin:st.zview==="gram"?gramStart:rpStart}[st.view]; if(f) f(); return true; }
   if(t.dataset.zview){ st.zview = t.dataset.zview; savePref(); stopEx(); hashSync(); zinView(); return true; }
   if(t.dataset.rpd!=null){ st.rpd = +t.dataset.rpd; savePref(); rpIntro(); return true; }
   if(t.dataset.rpr){ st.rpr = t.dataset.rpr; savePref(); rpIntro(); return true; }
@@ -1647,6 +1801,33 @@ function exClick(t){
   if(t.dataset.btile!=null){ bouwPick(+t.dataset.btile); return true; }
   if(t.dataset.bback!=null){ bouwBack(+t.dataset.bback); return true; }
   if(id==="bouwshow"){ bouwDone(true); return true; }
+  if(t.dataset.exn){ st.exn = +t.dataset.exn; savePref(); examIntro(); return true; }
+  if(t.dataset.ext){ st.ext = +t.dataset.ext; savePref(); examIntro(); return true; }
+  if(ex && ex.kind==="exam"){ const q = ex.items[ex.i];
+    if(t.dataset.xopt!=null){ q.a = +t.dataset.xopt; examRender(); return true; }
+    if(t.dataset.xgo!=null){ examGo(+t.dataset.xgo); return true; }
+    if(t.dataset.xtok!=null){ q.a.push(+t.dataset.xtok); examRender(); return true; }
+    if(t.dataset.xback!=null){ q.a.splice(+t.dataset.xback); examRender(); return true; }
+    if(id==="xclear"){ q.a = []; examRender(); return true; }
+    if(id==="xprev"){ examGo(ex.i-1); return true; }
+    if(id==="xnext"){ examGo(ex.i+1); return true; }
+    if(id==="xhand"){ examHandAsk(); return true; }
+    if(id==="xhandok"){ examHand(); return true; }
+    if(id==="xhandno"){ ex.confirm = false; examRender(); return true; }
+    if(id==="xplay"){ examPlay(); return true; }
+    if(id==="xskip"){ q.a = "skip"; examRender(); return true; }
+    if(id==="xredraw"){ q.a = null; examRender(); return true; }
+  }
+  if(t.dataset.rpy){ st.rpy = t.dataset.rpy==="1"; savePref(); restIntro(); return true; }
+  if(t.dataset.rprod!=null){ restProd(+t.dataset.rprod); return true; }
+  if(t.dataset.rqty!=null){ restQty(+t.dataset.rqty); return true; }
+  if(t.dataset.rtray!=null){ restTrayOff(+t.dataset.rtray); return true; }
+  if(id==="rserve"){ restServe(false); return true; }
+  if(id==="rnext"){ restNext(); return true; }
+  if(id==="ragain"){ restReplay(1); return true; }
+  if(id==="rslow"){ restReplay(0.6); return true; }
+  if(id==="rhint"){ if(ex && ex.kind==="rest" && ex.state==="order"){ ex.cur.hint = true; restRender(); } return true; }
+  if(id==="rresume"){ restResume(); return true; }
   if(id==="exnext"){ nextQ(); return true; }
   if(id==="exstop"){ stopEx(); startView(); return true; }
   if(id==="exredo"){ redoStart(); return true; }
@@ -1670,6 +1851,8 @@ function exClick(t){
 }
 function exKey(e){
   if(!ex) return;
+  if(ex.kind==="rest"){ restKey(e); return; }
+  if(ex.kind==="exam"){ examKey(e); return; }
   if(ex.kind==="rp"){ if(e.key===" " || e.key==="Enter"){ const b = $("rpgo"); if(b){ e.preventDefault(); b.click(); } } return; }
   if(ex.kind==="bouw" && !ex.answered){
     if(/^[1-6]$/.test(e.key)){ e.preventDefault(); bouwPick(+e.key-1); return; }
@@ -1686,7 +1869,7 @@ function exKey(e){
 // ---- 1. Toets: 20 vragen, 15 seconden per vraag ----
 const TEST_N = 20, TEST_S = 15;
 // gemengd: tekens en woorden samen, alle lessen (of alle moeilijke kaarten)
-const testPool = () => st.tmix ? [...DK.c, ...DK.w].filter(d=>st.les==="hard" ? hard.has(d.id) : st.les==="due" ? isDue(d) : true) : pool();
+const testPool = () => st.tmix ? [...DK.c, ...DK.w].filter(d=>st.les==="hard" ? isHard(d) : st.les==="due" ? isDue(d) : true) : pool();
 function testIntro(){
   const n = testPool().length;
   const extra = `<div class="bar"><span class="lbl">Vragen uit</span><button class="chip" type="button" data-tmix="0" aria-pressed="${!st.tmix}">Deze selectie</button><button class="chip" type="button" data-tmix="1" aria-pressed="${!!st.tmix}">Tekens + woorden</button></div>`;
@@ -1903,6 +2086,152 @@ document.addEventListener("submit", e=>{
   answer(r==="ok" ? 0 : -2);
 });
 
+
+// ================= Examen: oefentoets op 20 =================
+// 6 soorten vragen, eerlijk verdeeld en door elkaar. Geen uitleg per vraag: je kunt terug en je antwoord
+// veranderen; pas na het inleveren zie je je score. Fouten tellen als Nog niet bij het herhalen (FSRS),
+// juiste antwoorden tellen niet mee (zodat een examen kaarten niet makkelijker maakt).
+const XT = {draw:"Teken schrijven", py:"Pinyin met tonen", nl2hz:"Vertalen NL → Chinees", hz2nl:"Vertalen Chinees → NL", listen:"Luisteren", zin:"Zin ordenen"};
+const X_PLAYS = 2, X_DRAW_MAX = 2;
+let xhist = store.get("hz-exam", []);
+const xn = () => +st.exn===20 ? 20 : 10, xlim = () => [0,10,20].includes(+st.ext) ? +st.ext : 0;
+const xfmt = n => String(n).replace(".", ",");
+function examSrc(){
+  const p = pool(), chars = new Set(p.flatMap(cjk));
+  const hasS = Object.keys(S).length>0, seen = new Set(), draw = [...p, ...DK.c, ...bouwAll().map(x=>x.d)].filter(e=>chars.has(cjk(e)[0])).filter(e=>{ const c = cjk(e)[0];
+    if(!c || (hasS && !S[c]) || (isW(e) && cjk(e).length>1) || seen.has(c)) return false; seen.add(c); return true; });
+  return {draw, py: p.filter(typeOK), nl2hz: p, hz2nl: p, listen: p, zin: puzLines()};
+}
+function examIntro(){
+  const src = examSrc(), n = pool().length;
+  const bar = (lbl, k, opts) => `<div class="bar"><span class="lbl">${lbl}</span>${opts.map(([v,l])=>`<button class="chip" type="button" data-${k}="${v}" aria-pressed="${(k==="exn" ? xn() : xlim())===v}">${l}</button>`).join("")}</div>`;
+  const hist = xhist.length ? `<div class="xhist"><h3>Je laatste examens</h3>${xhist.map(h=>{ const dt = new Date(h.t);
+      return `<div class="xh"><span>${dt.getDate()}/${dt.getMonth()+1}</span><span class="track"><i class="k" style="width:${h.s/20*100}%"></i></span><b>${xfmt(h.s)} / 20</b></div>`; }).join("")}</div>` : "";
+  intro("Examen", "Oefentoets in de stijl van een examen. Geen hints, geen langzame audio. Vraag je leerkracht hoe het echte examen eruitziet.",
+    n, bar("Vragen", "exn", [[10,"10"],[20,"20"]]) + bar("Tijd", "ext", [[0,"Geen limiet"],[10,"10 min"],[20,"20 min"]])
+    + `<p class="hint">Soorten vragen: ${Object.keys(XT).filter(k=>src[k].length).map(k=>XT[k]).join(", ")}.</p>` + hist);
+}
+function examItem(t, d){
+  const q = {t, d, a:null};
+  if(t==="nl2hz") q.opts = shuffle([d, ...distract(d, 3, "hz")]);
+  if(t==="hz2nl") q.opts = shuffle([d, ...distract(d, 3, "nl")]);
+  if(t==="listen"){ q.opts = shuffle([d, ...distract(d, 3, "hz", x=>pyKey(x)===pyKey(d))]); q.plays = 0; }
+  if(t==="zin"){ q.d = d.d; q.toks = d.t; const T = d.t.toks, want = T.map(x=>x.hz).join(""); let o = [];
+    for(let k=0; k<10; k++){ o = shuffle([...T.keys()]); if(o.map(j=>T[j].hz).join("")!==want) break; } q.order = o; q.a = []; }
+  return q;
+}
+function examMake(N){
+  const src = examSrc(), types = shuffle(Object.keys(XT).filter(k=>src[k].length)), used = new Set(), bag = {};
+  for(const k of types) bag[k] = shuffle(src[k].slice());
+  const items = [];
+  for(let k=0; k<N && types.length; k++){
+    const t = types[k % types.length], l = bag[t];
+    let x = l.find(y=>!used.has(y.d || y)) || l[Math.floor(Math.random()*l.length)];
+    used.add(x.d || x); items.push(examItem(t, x));
+  }
+  return shuffle(items);
+}
+// redo: alleen de foute vragen van vorige keer (opnieuw, zonder tijdslimiet)
+function examStart(redo){
+  const items = redo ? redo.map(q=>examItem(q.t, q.t==="zin" ? {d:q.d, t:q.toks} : q.d)) : examMake(xn());
+  if(!items.length) return;
+  stopEx();
+  ex = {kind:"exam", items, i:0, t0:Date.now(), lim: redo ? 0 : xlim()*60000, redo:!!redo, confirm:false, w:null};
+  ex.tick = setInterval(examTick, 500);
+  examRender();
+}
+const xDone = q => q.t==="draw" ? q.a!=null : q.t==="py" ? !!(q.a && q.a.trim()) : q.t==="zin" ? q.a.length===q.toks.toks.length : q.a!=null;
+function xRight(q){
+  if(!xDone(q)) return false;
+  if(q.t==="draw") return q.a!=="skip" && q.a.mist<=X_DRAW_MAX;
+  if(q.t==="py") return checkPy(q.a.trim(), q.d.py)==="ok";
+  if(q.t==="zin") return q.a.map(j=>q.toks.toks[j].hz).join("")===q.toks.toks.map(x=>x.hz).join("");
+  return q.opts[q.a]===q.d;
+}
+function examTick(){
+  if(!ex || ex.kind!=="exam") return;
+  const used = Date.now()-ex.t0, el = $("xtime");
+  if(ex.lim && used>=ex.lim){ examHand(); return; }
+  if(el){ const ms = ex.lim ? ex.lim-used : used, s = Math.max(0, Math.ceil(ms/1000)); el.textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; el.classList.toggle("low", !!ex.lim && ms<60000); }
+}
+function examRender(){
+  if(ex.w){ try{ ex.w.cancelQuiz(); }catch(e){} ex.w = null; }
+  const q = ex.items[ex.i], n = ex.items.length, d = q.d, open = ex.items.filter(x=>!xDone(x)).length;
+  const opts = lab => `<div class="opts ${q.t==="hz2nl" ? "" : "ohz"}">${q.opts.map((o,k)=>`<button type="button" class="opt${q.a===k ? " xsel" : ""}" data-xopt="${k}" aria-pressed="${q.a===k}"><b>${k+1}</b>${lab(o)}</button>`).join("")}</div>`;
+  const hzLab = o => `<span class="hz">${esc(o.hz)}</span>`;
+  let body = "";
+  if(q.t==="nl2hz") body = `<div class="hint">Welk ${isW(d) ? "woord" : "teken"} betekent</div><div class="prompt">${esc(d.nl)}</div>${opts(hzLab)}`;
+  if(q.t==="hz2nl") body = `<div class="hz exhz${[...d.hz].length>4 ? " long" : ""}">${esc(d.hz)}</div><div class="hint">Wat betekent dit?</div>${opts(o=>esc(o.nl))}`;
+  if(q.t==="listen") body = `<div class="hint">Luister en kies wat je hoort.</div><div class="sayrow big"><button class="say" type="button" id="xplay"${q.plays>=X_PLAYS ? " disabled" : ""}>${SPK}Nog eens (${X_PLAYS-q.plays})</button></div>${opts(hzLab)}`;
+  if(q.t==="py") body = `<div class="hz exhz${[...d.hz].length>4 ? " long" : ""}">${esc(d.hz)}</div><div class="hint">Typ de pinyin met tonen (ni3 hao3 of nǐ hǎo).</div><form class="tform" id="xform" autocomplete="off"><input id="xpy" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Pinyin" value="${esc(q.a || "")}"></form>`;
+  if(q.t==="draw") body = `<div class="hint">Schrijf het teken</div><div class="prompt pz">${esc(d.nl)}</div><div class="big">${pinC(d.py)}</div>`
+    + `<div class="xwbox">${grid}<div id="xw" class="xw"></div></div><div class="xdraw">${q.a!=null ? `<span class="hint">${q.a==="skip" ? "Niet getekend." : "Getekend."}</span><button class="chip" type="button" id="xredraw">Opnieuw tekenen</button>` : `<button class="chip" type="button" id="xskip">Weet ik niet</button>`}</div>`;
+  if(q.t==="zin"){ const T = q.toks.toks, used = new Set(q.a);
+    body = `<div class="hint">Zet de woorden in de juiste volgorde</div><div class="prompt pz">${esc(d.nl)}</div>`
+      + `<div class="pans" aria-label="Jouw zin">${q.a.length ? q.a.map((j,p)=>`<button type="button" class="tok" data-xback="${p}"><span class="hz">${esc(T[j].hz)}</span></button>`).join("") + `<span class="pend hz">${esc(q.toks.end)}</span>` : `<span class="hint">Tik hieronder op de woorden.</span>`}</div>`
+      + `<div class="ppool">${q.order.filter(j=>!used.has(j)).map(j=>`<button type="button" class="tok" data-xtok="${j}"><span class="hz">${esc(T[j].hz)}</span></button>`).join("")}</div>`
+      + (q.a.length ? `<button class="chip" type="button" id="xclear">Opnieuw</button>` : ""); }
+  EXV.innerHTML = `<div class="exhead"><span>Vraag ${ex.i+1} / ${n}</span><span class="xtime" id="xtime">${ex.lim ? "" : "0:00"}</span><button class="link" type="button" id="exstop">Stoppen</button></div>`
+    + `<div class="xdots" role="group" aria-label="Naar vraag">${ex.items.map((x,k)=>`<button type="button" class="xdot${xDone(x) ? " xok" : ""}${k===ex.i ? " cur" : ""}" data-xgo="${k}" aria-label="Vraag ${k+1}${xDone(x) ? ", beantwoord" : ""}"${k===ex.i ? ` aria-current="step"` : ""}>${k+1}</button>`).join("")}</div>`
+    + `<div class="exbox xq"><div class="mixtag">${XT[q.t]}</div>${body}<div class="saymsg" aria-live="polite"></div>`
+    + (ex.confirm ? `<div class="xconf" role="alertdialog" aria-label="Inleveren?"><p><b>Inleveren?</b> Nog ${open} ${open===1 ? "vraag" : "vragen"} zonder antwoord.</p><div class="bar"><button class="go" type="button" id="xhandok">Ja, inleveren</button><button class="chip" type="button" id="xhandno">Terug</button></div></div>`
+      : `<div class="exnav"><button class="chip" type="button" id="xprev"${ex.i ? "" : " disabled"}>Vorige</button>${ex.i<n-1 ? `<button class="go" type="button" id="xnext">Volgende</button>` : ""}<button class="${ex.i<n-1 ? "chip" : "go"}" type="button" id="xhand">Inleveren</button></div>`)
+    + `</div>`;
+  examTick();
+  if(q.t==="draw") examDraw(q);
+  if(q.t==="listen" && !q.heard){ q.heard = true; say(1, null, d); }
+  if(q.t==="py" && !phone()) $("xpy")?.focus({preventScroll:true});
+}
+function examDraw(q){
+  const el = $("xw"), ch = cjk(q.d)[0]; if(!el) return;
+  if(!S[ch] || !window.HanziWriter){ el.innerHTML = `<p class="hint">De trekvolgorde laadt nog. Probeer zo opnieuw.</p>`; return; }
+  const size = el.clientWidth || 220, cs = getComputedStyle(el);
+  try{
+    ex.w = HanziWriter.create(el, ch, {width:size, height:size, padding:Math.round(size*.07), showOutline:false, showCharacter:false, strokeColor:cs.color, radicalColor:cs.color,
+      drawingColor:cs.color, highlightColor:cs.color, drawingWidth:Math.max(6, size/22), charDataLoader:(c,done)=>done(S[c])});
+    if(q.a!=null && q.a!=="skip"){ ex.w.showCharacter(); return; }
+    if(q.a==="skip") return;
+    const e0 = ex;
+    ex.w.quiz({showHintAfterMisses:false, highlightOnComplete:false, onComplete:s=>{ if(ex!==e0) return; q.a = {mist:s.totalMistakes}; examRender(); }});
+  }catch(e){ ex.w = null; }
+}
+function examGo(i){ if(!ex || ex.kind!=="exam" || i<0 || i>=ex.items.length) return; ex.i = i; ex.confirm = false; examRender(); exTop(); }
+function examHandAsk(){ if(!ex || ex.kind!=="exam") return; if(ex.items.some(x=>!xDone(x))){ ex.confirm = true; examRender(); $("xhandok")?.focus({preventScroll:true}); } else examHand(); }
+const xAns = q => q.t==="draw" ? `${cjk(q.d)[0]}` : q.t==="py" ? numbered(pyVariants(q.d.py)[0]) : q.t==="hz2nl" ? q.d.nl : q.d.hz;
+const xGot = q => !xDone(q) ? "geen antwoord" : q.t==="draw" ? (q.a==="skip" ? "niet getekend" : `${q.a.mist} ${q.a.mist===1 ? "fout" : "fouten"} bij het tekenen`)
+  : q.t==="py" ? q.a.trim() : q.t==="zin" ? q.a.map(j=>q.toks.toks[j].hz).join(" ") : q.t==="hz2nl" ? q.opts[q.a].nl : q.opts[q.a].hz;
+function examHand(){
+  if(!ex || ex.kind!=="exam") return;
+  if(ex.w){ try{ ex.w.cancelQuiz(); }catch(e){} }
+  clearInterval(ex.tick); stopSound();
+  const e = ex, n = e.items.length, ok = e.items.filter(xRight).length, score = Math.round(ok/n*20*2)/2, pct = Math.round(ok/n*100), s = Math.round((Date.now()-e.t0)/1000);
+  const fails = e.items.filter(q=>!xRight(q)), per = {};
+  for(const q of e.items){ const p = per[q.t] || (per[q.t] = [0,0]); p[1]++; if(xRight(q)) p[0]++; }
+  // herhalen: alleen fouten tellen (Nog niet); juiste antwoorden niet. Elke beantwoorde vraag telt voor je dagdoel.
+  for(const q of fails){ if(q.t==="zin") zMark(q.d, false); else exReview(q.d, false); }
+  for(const q of e.items) if(xDone(q)) practiced();
+  if(!e.redo){ xhist = [{t:Date.now(), s:score, n}, ...xhist].slice(0, 5); store.set("hz-exam", xhist); }
+  playFx("done");
+  lastFails = fails.length ? {kind:"exam", qs:fails} : null;
+  EXV.innerHTML = `<div class="exbox res">${jiaojiao(score>=16 ? "win" : "ready", "jjres")}<h2>${xfmt(score)} / 20</h2><p><b>${pct}% juist</b> (${ok} van ${n}) in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}.${e.redo ? " Dit was een herhaling van je fouten." : ""}</p>`
+    + `<ul class="xtypes">${Object.keys(XT).filter(k=>per[k]).map(k=>`<li><span>${XT[k]}</span><span class="track"><i class="k" style="width:${per[k][0]/per[k][1]*100}%"></i></span><b>${per[k][0]}/${per[k][1]}</b></li>`).join("")}</ul>`
+    + (fails.length ? `<h3>Fouten (${fails.length})</h3><ul class="wl">${fails.map(q=>{ const d = q.d;
+        return `<li><span class="hz"${hearAt(d)}>${esc(q.t==="hz2nl" || q.t==="py" || q.t==="draw" ? (q.t==="draw" ? cjk(d)[0] : d.hz) : d.hz)}</span><b>${pinC(d.py)}</b><span>${esc(d.nl)}</span><small>${XT[q.t]}. Juist: ${esc(xAns(q))}; jij: ${esc(xGot(q))}</small><button class="say" type="button" data-say="1" data-ref="${ref(d)}" aria-label="Luister">${SPK}</button></li>`; }).join("")}</ul><p class="hint">Je fouten komen bij het herhalen sneller terug.</p>` : `<p>Geen enkele fout. Knap!</p>`)
+    + `<div class="saymsg" aria-live="polite"></div><div class="exnav">${fails.length ? `<button class="go" type="button" id="exredo">Oefen je fouten (${fails.length})</button><button class="chip" type="button" id="exstart">Nieuw examen</button>` : `<button class="go" type="button" id="exstart">Nieuw examen</button>`}</div></div>`;
+  ex = null; chips(); exTop();
+}
+function examKey(e){
+  const q = ex.items[ex.i];
+  if(ex.confirm){ if(e.key==="Escape"){ ex.confirm = false; examRender(); } return; }
+  if(/^[1-4]$/.test(e.key) && q.opts){ e.preventDefault(); q.a = +e.key-1; examRender(); }
+  else if(e.key==="ArrowRight"){ e.preventDefault(); examGo(ex.i+1); }
+  else if(e.key==="ArrowLeft"){ e.preventDefault(); examGo(ex.i-1); }
+  else if((e.key==="l" || e.key==="L") && q.t==="listen") examPlay();
+}
+function examPlay(){ const q = ex && ex.kind==="exam" && ex.items[ex.i]; if(!q || q.t!=="listen" || q.plays>=X_PLAYS) return; q.plays++; say(1, null, q.d); examRender(); }
+document.addEventListener("input", e=>{ if(e.target.id==="xpy" && ex && ex.kind==="exam"){ const q = ex.items[ex.i]; q.a = e.target.value;
+  const dot = EXV.querySelector(`[data-xgo="${ex.i}"]`); if(dot) dot.classList.toggle("xok", xDone(q)); } });
+document.addEventListener("submit", e=>{ if(e.target.id!=="xform") return; e.preventDefault(); if(ex && ex.kind==="exam") (ex.i<ex.items.length-1 ? examGo(ex.i+1) : examHandAsk()); });
 // ---- 6. Zinnen: korte dialogen ----
 // Zelf samengesteld met woorden uit de lijst (niet uit de cursus). Audio: audio/s<dialoog>-<zin>.mp3
 const ZIN = [
@@ -2777,7 +3106,7 @@ function sandhiHtml(d){
 }
 
 // ---- 8. Spelen: memory en zinpuzzel ----
-const gnav = () => `<div class="seg" role="group" aria-label="Spel">${[["mem","Memory"],["puz","Zinpuzzel"],["geo","Wereld"],["bouw","Bouw het teken"]].map(([k,n])=>`<button type="button" data-gview="${k}" aria-pressed="${gv()===k}">${n}</button>`).join("")}</div>`;
+const gnav = () => `<div class="seg" role="group" aria-label="Spel">${[["mem","Memory"],["puz","Zinpuzzel"],["geo","Wereld"],["bouw","Bouw het teken"],["rest","Restaurant"]].map(([k,n])=>`<button type="button" data-gview="${k}" aria-pressed="${gv()===k}">${n}</button>`).join("")}</div>`;
 const MEM_N = 6, MEMP = [["nl","Betekenis"],["py","Pinyin"],["au","Klank"]];
 let gbest = store.get("hz-gbest",{});
 const memKey = () => MEMP.some(p=>p[0]===st.gpair) ? st.gpair : "nl";
@@ -2839,7 +3168,7 @@ function memFlip(i){
   const j = ex.first, a = ex.cards[j], match = a.d===c.d; ex.first = null; ex.moves++;
   if(c.side==="au"){ const e0 = ex; say(1, null, c.d, ()=>{ if(ex===e0) playFx(match ? "good" : "bad"); }); }
   if(match){
-    a.done = c.done = true; ex.found++; memSet(i); memSet(j); practiced();
+    a.done = c.done = true; ex.found++; memSet(i); memSet(j); practiced(); exReview(c.d, true);
     const fw = c.side==="au" ? playFx("none") : playFx("good");
     if(c.side!=="au" && a.side!=="au") sayAfter(fw, c.d);
     if(ex.found===ex.n){ const e0 = ex; ex.auto = setTimeout(()=>{ if(ex===e0) memDone(); }, 1900); }
@@ -2956,11 +3285,155 @@ function bouwSeg(seg){
   return {vs: m[1].split("/"), t: /sleutel/.test(t) ? "" : t};
 }
 // betekenis van elk deel: de uitleg uit de Opbouw, anders de betekenis van het teken zelf; "klank" alleen als er niets anders is
+// tekens die alleen in de woorden staan (niet in de tekenlijst): hun opbouw, zodat Bouw het teken ook bij Woorden werkt.
+// "^" = delen boven elkaar. Vorm: teken pinyin betekenis | opbouw zoals bij de kaarten.
+const BOUW_X = `们 men meervoud (我们)|亻 mens + 门 deur
+^家 jiā huis, familie|宀 dak + 豕 varken
+妈 mā mama|女 vrouw + 马 (klank)
+^爸 bà papa|父 vader + 巴 (klank)
+朋 péng vriend|月 maan + 月 maan
+^男 nán man|田 veld + 力 kracht
+^哥 gē oudere broer|可 kunnen + 可 kunnen
+妹 mèi jongere zus|女 vrouw + 未 (klank)
+姐 jiě oudere zus|女 vrouw + 且 (klank)
+奶 nǎi melk, oma|女 vrouw + 乃 (klank)
+^爷 yé opa|父 vader + 卩 (klank)
+外 wài buiten|夕 avond + 卜 voorspellen
+^婆 pó oma, oude vrouw|波 (klank) + 女 vrouw
+^公 gōng openbaar, mannelijk|八 acht + 厶 privé
+孩 hái kind|子 kind + 亥 (klank)
+记 jì onthouden, opschrijven|讠 woord + 己 zelf
+演 yǎn optreden, spelen|氵 water + 寅 (klank)
+^员 yuán medewerker, lid|口 mond + 贝 schelp
+^皇 huáng keizer|白 wit + 王 koning
+教 jiāo lesgeven|孝 respect + 攵 slaan
+授 shòu lesgeven, geven|扌 hand + 受 krijgen
+比 bǐ vergelijken|匕 lepel + 匕 lepel
+利 lì voordeel|禾 graan + 刂 mes
+时 shí tijd|日 zon + 寸 duim
+汉 hàn Chinees (Han)|氵 water + 又 hand
+法 fǎ wet, Frankrijk|氵 water + 去 gaan
+^英 yīng held, Engeland|艹 gras + 央 midden
+^荷 hé lotus, Nederland|艹 gras + 何 (klank)
+^意 yì betekenis|音 geluid + 心 hart
+加 jiā erbij, optellen|力 kracht + 口 mond
+^拿 ná nemen|合 samen + 手 hand
+澳 ào Australië|氵 water + 奥 (klank)
+俄 é Rusland|亻 mens + 我 (klank)
+^罗 luó net (in namen)|罒 net + 夕 avond
+斯 sī (klank in namen)|其 (klank) + 斤 bijl
+埃 āi stof (Egypte)|土 aarde + 矣 (klank)
+海 hǎi zee|氵 water + 每 (klank)
+^京 jīng hoofdstad|亠 deksel + 口 mond + 小 klein
+语 yǔ taal|讠 woord + 吾 (klank)
+话 huà woorden, praten|讠 woord + 舌 tong
+佛 fó Boeddha|亻 mens + 弗 (klank)
+^芒 máng (mango)|艹 gras + 亡 (klank)
+拼 pīn samenvoegen, spellen|扌 hand + 并 samen
+^音 yīn klank, geluid|立 staan + 日 zon
+调 diào toon|讠 woord + 周 (klank)
+糖 táng suiker, snoep|米 rijst + 唐 (klank)
+咖 kā (koffie)|口 mond + 加 (klank)
+啡 fēi (koffie)|口 mond + 非 (klank)
+杯 bēi beker, glas|木 hout + 不 (klank)
+饭 fàn rijst, maaltijd|饣 eten + 反 (klank)
+^堡 bǎo burcht (hamburger)|保 (klank) + 土 aarde
+啤 pí bier|口 mond + 卑 (klank)
+酒 jiǔ alcohol, wijn|氵 water + 酉 kruik
+^点 diǎn punt, uur|占 (klank) + 灬 vuur
+^条 tiáo strook, reep|夂 lopen + 木 boom
+饺 jiǎo dumpling|饣 eten + 交 (klank)
+饼 bǐng koek, pannenkoek|饣 eten + 并 (klank)
+排 pái rij, rib|扌 hand + 非 (klank)
+^菜 cài groente, gerecht|艹 gras + 采 plukken
+^务 wù taak|夂 lopen + 力 kracht
+烤 kǎo roosteren|火 vuur + 考 (klank)
+鸭 yā eend|甲 (klank) + 鸟 vogel
+^宫 gōng paleis|宀 dak + 吕 (klank)
+保 bǎo beschermen|亻 mens + 呆 (klank)
+鸡 jī kip|又 hand + 鸟 vogel
+^腐 fǔ rot (tofu)|府 (klank) + 肉 vlees
+清 qīng helder|氵 water + 青 (klank)
+椒 jiāo peper|木 boom + 叔 (klank)
+虾 xiā garnaal|虫 insect + 下 (klank)
+炒 chǎo roerbakken|火 vuur + 少 (klank)
+绿 lǜ groen|纟 zijde + 录 (klank)
+板 bǎn plank, bord|木 hout + 反 (klank)
+读 dú lezen|讠 woord + 卖 (klank)
+课 kè les|讠 woord + 果 (klank)
+^看 kàn kijken|手 hand + 目 oog
+对 duì juist|又 hand + 寸 duim
+题 tí vraag, onderwerp|是 (klank) + 页 bladzijde
+说 shuō zeggen|讠 woord + 兑 (klank)
+懂 dǒng begrijpen|忄 hart + 董 (klank)
+^思 sī denken|田 veld + 心 hart
+^累 lèi moe|田 veld + 糸 draad
+渴 kě dorst|氵 water + 曷 (klank)
+饿 è honger|饣 eten + 我 (klank)
+吃 chī eten|口 mond + 乞 (klank)
+喝 hē drinken|口 mond + 曷 (klank)
+^早 zǎo vroeg|日 zon + 十 tien
+晚 wǎn laat, avond|日 zon + 免 (klank)
+^多 duō veel|夕 avond + 夕 avond
+胖 pàng dik|月 vlees + 半 half
+漂 piào (mooi)|氵 water + 票 (klank)
+^要 yào willen|覀 deksel + 女 vrouw
+住 zhù wonen|亻 mens + 主 (klank)
+^去 qù gaan|土 aarde + 厶 privé
+听 tīng luisteren|口 mond + 斤 (klank)
+^等 děng wachten|竹 bamboe + 寺 (klank)
+知 zhī weten|矢 pijl + 口 mond
+欢 huān blij|又 hand + 欠 gapen
+到 dào aankomen|至 (klank) + 刂 mes
+没 méi niet (hebben)|氵 water + 殳 (klank)
+^会 huì kunnen|人 mens + 云 wolk
+^想 xiǎng denken, willen|相 (klank) + 心 hart
+休 xiū rusten|亻 mens + 木 boom
+^息 xī adem, rust|自 zelf + 心 hart
+作 zuò werk, doen|亻 mens + 乍 (klank)
+洗 xǐ wassen|氵 water + 先 (klank)
+谁 shéi wie|讠 woord + 隹 vogel
+^您 nín u (beleefd)|你 jij + 心 hart
+哪 nǎ welk|口 mond + 那 (klank)
+钟 zhōng klok, uur|钅 metaal + 中 (klank)
+和 hé en|禾 graan + 口 mond
+^客 kè gast|宀 dak + 各 (klank)
+怕 pà bang zijn|忄 hart + 白 (klank)
+都 dōu allemaal|者 (klank) + 阝 stad
+刚 gāng net, zojuist|冈 (klank) + 刂 mes
+特 tè speciaal|牛 koe + 寺 (klank)
+别 bié ander, niet doen|另 ander + 刂 mes
+^星 xīng ster|日 zon + 生 (klank)
+期 qī periode|其 (klank) + 月 maan
+明 míng helder|日 zon + 月 maan
+昨 zuó gisteren|日 zon + 乍 (klank)
+^岁 suì jaar (oud)|山 berg + 夕 avond
+的 de van, 's|白 wit + 勺 lepel
+蛇 shé slang|虫 insect + 它 (klank)
+狗 gǒu hond|犭 dier + 句 (klank)
+猪 zhū varken|犭 dier + 者 (klank)
+瓶 píng fles|并 (klank) + 瓦 aardewerk
+张 zhāng vel (maatwoord)|弓 boog + 长 (klank)
+把 bǎ vasthouden (maatwoord)|扌 hand + 巴 (klank)
+^只 zhī maatwoord voor dieren|口 mond + 八 acht
+馆 guǎn gebouw, zaal|饣 eten + 官 (klank)
+楼 lóu gebouw, verdieping|木 hout + 娄 (klank)
+^朵 duǒ maatwoord voor bloemen|几 (klank) + 木 boom
+秋 qiū herfst|禾 graan + 火 vuur
+^节 jié feest|艹 gras + 卩 (klank)
+快 kuài snel|忄 hart + 夬 (klank)
+^鲁 lǔ (in namen)|鱼 vis + 日 zon
+^安 ān rust, veilig|宀 dak + 女 vrouw
+根 gēn wortel|木 boom + 艮 (klank)
+伦 lún (in namen)|亻 mens + 仑 (klank)
+纽 niǔ knoop|纟 zijde + 丑 (klank)
+约 yuē afspraak|纟 zijde + 勺 (klank)`.split("\n").map(l=>{ const [h, key] = l.split("|"), m = h.match(/^(\^?)(\S)\s+(\S+)\s+(.+)$/);
+  if(m[1]) BOUW_TB.add(m[2]); return {hz:m[2], py:m[3], nl:m[4], key}; });
 let BCAT = null, BOUW = null;
 function bouwCat(){
   if(BCAT) return BCAT;
   const pr = new Map(), put = (c, m, p) => { if(!m) return; const o = pr.get(c); if(!o || p<o.p) pr.set(c, {m, p}); };
-  for(const d of DK.c){
+  for(const d of [...DK.c, ...BOUW_X]){
     for(const seg of String(d.key||"").split("+")){ const s = bouwSeg(seg); if(s) for(const c of s.vs) put(c, s.t, s.t==="klank" ? 3 : 1); }
     const own = cjk(d)[0]; if(own){ put(own, shortNl(d.nl), 2); if(PSHOW[own]) put(PSHOW[own], shortNl(d.nl), 2); }
   }
@@ -2971,7 +3444,13 @@ function bouwParts(d){
   const ss = String(d.key).split("+").map(bouwSeg); if(ss.some(s=>!s)) return null;
   return ss.map(s=>{ const c = s.vs[s.vs.length-1]; return {c, m: bouwCat().get(c) || ""}; });
 }
-const bouwAll = () => BOUW || (BOUW = DK.c.map(d=>({d, parts:bouwParts(d)})).filter(x=>x.parts && x.parts.length>=2 && x.parts.length<=3));
+// een woordteken dat zelf een woordkaart is (家) gebruikt die kaart (opname en herhalen); de andere krijgen een losse kaart met de stem van je toestel
+function bouwAll(){
+  if(BOUW) return BOUW;
+  const have = new Set(DK.c.flatMap(cjk)), one = new Map(DK.w.filter(w=>cjk(w).length===1).map(w=>[cjk(w)[0], w]));
+  const xs = BOUW_X.filter(x=>!have.has(x.hz)).map(x=>({d: one.get(x.hz) || {id:"bx-"+x.hz, hz:x.hz, py:x.py, nl:x.nl, tts:true}, parts:bouwParts(x)}));
+  return BOUW = [...DK.c.map(d=>({d, parts:bouwParts(d)})), ...xs].filter(x=>x.parts && x.parts.length>=2 && x.parts.length<=3);
+}
 // de tekens uit je selectie (bij Woorden: de tekens in die woorden)
 function bouwPool(){ const chs = new Set(pool().flatMap(cjk)); return bouwAll().filter(x=>chs.has(cjk(x.d)[0])); }
 // 6 tegels: de juiste delen en foute uit andere tekens van je selectie, liefst delen die erop lijken
@@ -2988,7 +3467,7 @@ function bouwTiles(x, src){
 function bouwIntro(){
   const n = bouwPool().length, S0 = selName();
   intro("Bouw het teken", `Je ziet de betekenis en de pinyin, en je hoort het teken. Zet het in elkaar: tik de delen in de juiste volgorde, van links naar rechts of van boven naar onder. ${BOUW_N} tekens per ronde.`, n, "",
-    n ? `${esc(S0)[0].toUpperCase()+esc(S0).slice(1)} (${n} ${n===1?"teken":"tekens"} met 2 of 3 delen)` : `Geen tekens met 2 of 3 delen in deze selectie (${esc(S0)}). Kies een andere les, vanaf les 3.`);
+    n ? `${esc(S0)[0].toUpperCase()+esc(S0).slice(1)} (${n} ${n===1?"teken":"tekens"} met 2 of 3 delen)` : `Geen tekens met 2 of 3 delen in deze selectie (${esc(S0)}). ${st.deck==="w" ? "Kies een ander thema." : "Kies een andere les, vanaf les 3."}`);
   EXV.insertAdjacentHTML("afterbegin", gnav());
 }
 function bouwStart(){
@@ -3044,12 +3523,208 @@ function bouwDone(shown){
   const q = ex && ex.kind==="bouw" && !ex.answered && ex.items[ex.i]; if(!q) return;
   const first = !shown && !q.miss;
   ex.answered = true; q.shown = shown; q.bad = -1;
+  exReview(q.d, first);
   if(first) ex.ok++;
-  else { ex.wrong.push({q, d:q.d, got: shown ? `oplossing bekeken${q.got ? " (eerst "+q.got+")" : ""}` : `eerst ${q.got}`}); hard.add(q.d.id); saveHard(); }
+  else { ex.wrong.push({q, d:q.d, got: shown ? `oplossing bekeken${q.got ? " (eerst "+q.got+")" : ""}` : `eerst ${q.got}`}); if(CARDS.has(q.d)){ hard.add(q.d.id); saveHard(); } }
   practiced();
   q.fb = `<span class="${first?"yes":"nope"}">${first ? "Juist!" : shown ? "Dit is de oplossing." : "Juist, maar niet in één keer."}</span><span class="bsum">${q.parts.map(p=>`<span class="hz">${esc(p.c)}</span>${p.m ? ` ${esc(p.m)}` : ""}`).join(" + ")}</span>`;
   bouwRender(); sayAfter(playFx(shown ? "none" : "good"), q.d); showNext();
   $("exnext")?.focus({preventScroll:true});
+}
+
+// ================= Jiaojiao's Restaurant =================
+// Klanten bestellen in het Chinees (je HOORT de bestelling); jij zet de juiste gerechten en drankjes in de juiste
+// hoeveelheid op het dienblad. Producten en bestellingen: data/restaurant.json (tools/make_restaurant.js),
+// opnames: audio/r-<id>.mp3 en r-<id>-slow.mp3 (tools/make_audio.py).
+const REST_SHIFT = 180e3, REST_PAT = [0, 40e3, 34e3, 28e3], REST_UP = 5, REST_HINT = 2, REST_REPLAY = 2;
+let RDATA = null, rbest = store.get("hz-rbest", 0);
+const restData = () => RDATA || (RDATA = fetch("data/restaurant.json").then(r=>r.ok ? r.json() : Promise.reject(new Error(r.status))).catch(e=>{ RDATA = null; throw e; }));
+const orderCard = o => ({hz:o.hz, py:o.py, nl:o.nl, sid:"r-"+o.id});
+// eigen tekeningen, plat (viewBox 0 0 48 48)
+const R_BOWL = `<rect x="5" y="22" width="38" height="4" rx="2" fill="#2f5a8c"/><path d="M6 25h36a18 15 0 0 1-36 0z" fill="#3d6fa8"/><rect x="18" y="38" width="12" height="3" rx="1.5" fill="#2f5a8c"/><path d="M12 30h24" stroke="#7fa6d4" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+const R_STEAM = `<path d="M19 14c-2-3 2-4 0-7M27 14c-2-3 2-4 0-7" stroke="#b9aaa3" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+const RICON = {
+  cha: `<ellipse cx="23" cy="39" rx="16" ry="4" fill="#d9cfc7"/><path d="M11 20h24v8a12 11 0 0 1-24 0z" fill="#f4ece6"/><path d="M35 22h2.5a4 4 0 0 1 0 8H34" fill="none" stroke="#f4ece6" stroke-width="3"/><rect x="12.5" y="21" width="21" height="3.5" rx="1.5" fill="#8fae5d"/>${R_STEAM}`,
+  kafei: `<rect x="11" y="15" width="22" height="26" rx="4" fill="#c8102e"/><path d="M33 20h3a5 5 0 0 1 0 10h-3" fill="none" stroke="#c8102e" stroke-width="3.5"/><ellipse cx="22" cy="17" rx="9" ry="2.4" fill="#6b3f2a"/><rect x="15" y="27" width="14" height="3" rx="1.5" fill="#f4ece6" opacity=".55"/>${R_STEAM}`,
+  shui: `<path d="M13 8h22l-3.2 33H16.2z" fill="#dfeef5"/><path d="M14.4 20h19.2l-2 21H16.4z" fill="#5aa9d6"/><path d="M17 11l2 26" stroke="#fff" stroke-width="2" opacity=".7" stroke-linecap="round"/>`,
+  kele: `<rect x="20.5" y="3" width="7" height="4" rx="1.2" fill="#c8102e"/><path d="M21 7h6v5c4 3 5 6 5 10v19a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3V22c0-4 1-7 5-10z" fill="#5a2e22"/><rect x="16" y="25" width="16" height="9" fill="#c8102e"/><path d="M18 29.5c3-2 6 2 12 0" stroke="#fff" stroke-width="1.6" fill="none"/>`,
+  tang: `${R_BOWL}<ellipse cx="24" cy="24" rx="17" ry="4" fill="#e39b3a"/><circle cx="18" cy="24" r="1.6" fill="#8fae5d"/><circle cx="27" cy="23.5" r="1.4" fill="#8fae5d"/><path d="M30 23L41 9" stroke="#f4ece6" stroke-width="3.2" stroke-linecap="round"/>${R_STEAM}`,
+  mifan: `<path d="M8 24c1-9 8-14 16-14s15 5 16 14z" fill="#f7f3ea"/><g fill="#e6dccb"><circle cx="17" cy="19" r="1"/><circle cx="23" cy="15" r="1"/><circle cx="29" cy="18" r="1"/><circle cx="21" cy="21" r="1"/><circle cx="32" cy="22" r="1"/></g>${R_BOWL}`,
+  miantiao: `<path d="M8 24c1-8 8-12 16-12s15 4 16 12z" fill="#f0c95b"/><path d="M12 21c3-3 5 3 8 0s5 3 8 0 5 3 8 0M14 17c3-3 5 3 8 0s5 3 8 0" stroke="#d9a93a" stroke-width="1.6" fill="none"/><path d="M27 3l9 20M33 2l6 21" stroke="#a0703c" stroke-width="2.2" stroke-linecap="round"/>${R_BOWL}`,
+  jiaozi: `<ellipse cx="24" cy="38" rx="20" ry="5" fill="#d9cfc7"/><path d="M5 34c0-10 8-15 17-15s17 5 17 15c-5 2-11 2.5-17 2.5S10 36 5 34z" fill="#f3e3c3"/><path d="M12 23l2 5M18 20.5l1 5M25 20.5l-1 5M31 23l-2 5" stroke="#d8c39b" stroke-width="2" stroke-linecap="round"/><path d="M26 31c0-7 5-10 10-10s10 3 10 10c-3 1.4-6 1.7-10 1.7s-7-.3-10-1.7z" fill="#ead6ad"/>`,
+  baozi: `<ellipse cx="24" cy="39" rx="19" ry="4.5" fill="#d9cfc7"/><path d="M7 36c0-13 7-21 17-21s17 8 17 21z" fill="#f7efe0"/><path d="M24 15c-3 3 3 4 0 7M24 22l-7 6M24 22l7 6M24 22v8" stroke="#e2d3b8" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+};
+const ricon = (id, cls="ric") => `<svg class="${cls}" viewBox="0 0 48 48" aria-hidden="true">${RICON[id]||""}</svg>`;
+// klanten: eigen figuurtjes, elk met een andere kleur, haar en hoed
+const R_SKIN = ["#f1c9a5","#d9a17a","#a8714f","#f5d7b8","#c98e62"], R_SHIRT = ["#3d6fa8","#2f8f6b","#8e5bb5","#d9822b","#5c6b78","#b8406a"],
+  R_HAIR = ["#2a1d18","#5a3a22","#8a5a2b","#1d1d24","#b9a48a"], R_HAT = ["none","cap","beanie","bun","band","none"];
+function restCust(){ const p = a => a[Math.floor(Math.random()*a.length)]; return {skin:p(R_SKIN), shirt:p(R_SHIRT), hair:p(R_HAIR), hat:p(R_HAT), hc:p(R_SHIRT.concat("#c8102e"))}; }
+function custSvg(c, mood){
+  const I = "#2a1d18", hat = {
+    cap: `<path d="M19 31c1-12 10-17 21-17s20 5 21 17z" fill="${c.hc}"/><path d="M42 29h24a4 4 0 0 1 0 6H42z" fill="${c.hc}"/>`,
+    beanie: `<path d="M19 33c0-14 9-20 21-20s21 6 21 20z" fill="${c.hc}"/><rect x="18" y="28" width="44" height="7" rx="3.5" fill="${c.shirt}"/><circle cx="40" cy="12" r="4.5" fill="${c.shirt}"/>`,
+    bun: `<circle cx="40" cy="14" r="8" fill="${c.hair}"/>`,
+    band: `<rect x="20" y="27" width="40" height="5" rx="2.5" fill="${c.hc}"/>`}[c.hat] || "";
+  const mouth = mood==="happy" ? `<path d="M32 46q8 8 16 0" stroke="${I}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="29" cy="45" r="3" fill="#e8838a" opacity=".45"/><circle cx="51" cy="45" r="3" fill="#e8838a" opacity=".45"/>`
+    : mood==="sad" ? `<path d="M34 50q3-4 6 0t6 0" stroke="${I}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M29 32l7 2M51 32l-7 2" stroke="${I}" stroke-width="2" stroke-linecap="round"/><text x="62" y="22" font-size="16" font-weight="800" fill="#c8102e" font-family="system-ui,sans-serif">?</text>`
+    : `<path d="M35 48h10" stroke="${I}" stroke-width="2.4" stroke-linecap="round"/>`;
+  return `<svg class="rcust" viewBox="0 0 80 90" aria-hidden="true"><path d="M12 90c0-18 12-28 28-28s28 10 28 28z" fill="${c.shirt}"/>`
+    + `<circle cx="40" cy="39" r="20" fill="${c.skin}"/><path d="M20 37c0-14 9-21 20-21s20 7 20 21c-4-6-10-9-20-9s-16 3-20 9z" fill="${c.hair}"/>${hat}`
+    + `<circle cx="33" cy="39" r="2.3" fill="${I}"/><circle cx="47" cy="39" r="2.3" fill="${I}"/>${mouth}</svg>`;
+}
+const restTime = ms => { const s = Math.max(0, Math.ceil(ms/1000)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; };
+const restTrayTxt = (P, tray) => tray.map(t=>NUMH[t.n] + P[t.p].mw + P[t.p].hz).join("、");
+const NUMH = ["", "一", "两", "三", "四", "五"];
+// pinyin onder de producten (handig als beginner); uit als Pinyin verbergen aan staat bij Instellingen
+const restPy = () => st.rpy!==false && !st.nopy;
+function restIntro(){
+  intro("Jiaojiao's Restaurant", `Jiaojiao heeft een dumplingzaak. Klanten bestellen in het Chinees: luister goed en zet de juiste gerechten en drankjes in de juiste hoeveelheid op het dienblad. Een dienst duurt 3 minuten. Na ${REST_UP} juiste bestellingen op rij gaat het niveau omhoog en hebben de klanten minder geduld.`,
+    1, `<div class="bar"><span class="lbl">Pinyin bij de producten</span>${[["1","Tonen"],["0","Verbergen"]].map(([k,l])=>`<button class="chip" type="button" data-rpy="${k}" aria-pressed="${restPy()===(k==="1")}"${st.nopy ? ` disabled title="Pinyin staat uit bij Instellingen"` : ""}>${l}</button>`).join("")}</div>`
+    + `<div class="jjrow">${jiaojiao("ready")}<p>${rbest ? `Je record: <b>${rbest} 元</b>.` : "Nog geen record. Verdien zoveel mogelijk 元!"}</p></div>`, "");
+  EXV.insertAdjacentHTML("afterbegin", gnav());
+}
+// redo: alleen deze bestellingen (Oefen je fouten); anders een gewone dienst van 3 minuten
+async function restStart(redo){
+  let data; try{ data = await restData(); }catch(e){ const p = EXV.querySelector(".exbox p.hint") || EXV.querySelector(".exbox p"); if(p) p.textContent = "De bestellingen laden niet. Heb je internet? (De eerste keer is dat nodig.)"; return; }
+  stopEx();
+  ex = {kind:"rest", P:data.products, all:data.orders, redo: redo ? redo.slice() : null, used:new Set(), left:REST_SHIFT, level:1, run:0, best:0, coins:0, served:0,
+        wrong:[], items:[], tray:[], sel:null, state:"order", paused:false, t0:Date.now(), last:performance.now()};
+  ex.tick = setInterval(restTick, 100);
+  restPrecache(data);
+  restNext();
+}
+// de opnames van alle bestellingen één keer op de achtergrond bewaren (dan werkt het spel ook offline)
+function restPrecache(data){
+  if(!window.caches || store.get("hz-rcache", 0)) return;
+  const urls = data.orders.flatMap(o=>[`audio/r-${o.id}.mp3`, `audio/r-${o.id}-slow.mp3`]);
+  caches.open("hanzi-audio").then(async c=>{ let ok = 0;
+    for(const u of urls){ try{ if(await c.match(u)){ ok++; continue; } const r = await fetch(u); if(r.ok){ await c.put(u, r); ok++; } }catch(e){} }
+    if(ok===urls.length) store.set("hz-rcache", 1); }).catch(()=>{});
+}
+function restPick(){
+  if(ex.redo) return ex.redo.shift() || null;
+  let l = ex.all.filter(o=>o.level===ex.level && !ex.used.has(o.id));
+  if(!l.length){ ex.all.filter(o=>o.level===ex.level).forEach(o=>ex.used.delete(o.id)); l = ex.all.filter(o=>o.level===ex.level); }
+  const o = l[Math.floor(Math.random()*l.length)]; ex.used.add(o.id); return o;
+}
+function restNext(){
+  if(!ex || ex.kind!=="rest") return;
+  clearTimeout(ex.auto);
+  const o = restPick(); if(!o){ restEnd(); return; }
+  const pm = REST_PAT[ex.redo ? 1 : ex.level];
+  ex.cur = {o, cust:restCust(), pat:pm, patMax:pm, replays:0, hint:false};
+  ex.tray = []; ex.sel = null; ex.state = "order"; ex.fb = "";
+  restRender();
+  const e0 = ex; setTimeout(()=>{ if(ex===e0 && ex.state==="order" && !ex.paused) say(1, null, orderCard(o)); }, 450);
+}
+function restTick(){
+  if(!ex || ex.kind!=="rest") return;
+  const now = performance.now(), dt = now - ex.last; ex.last = now;
+  if(ex.paused) return;
+  if(document.hidden){ restPause(); return; }
+  if(ex.state==="order"){ ex.cur.pat -= dt; if(ex.cur.pat<=0){ restServe(true); return; } }
+  if(ex.state!=="wrong") ex.left -= dt;   // na een fout staat de klok stil tot je verder gaat
+  if(ex.left<=0 && ex.state!=="wrong"){ restEnd(); return; }
+  restBars();
+}
+function restBars(){
+  const t = $("rtime"); if(t) t.textContent = restTime(ex.left);
+  const p = $("rpat"); if(p && ex.cur){ const f = Math.max(0, ex.cur.pat/ex.cur.patMax); p.style.width = (f*100) + "%"; p.className = f<.25 ? "low" : f<.5 ? "mid" : ""; }
+}
+function restPause(){ if(!ex || ex.kind!=="rest" || ex.paused) return; ex.paused = true; stopSound(); restRender(); }
+function restResume(){ if(!ex || ex.kind!=="rest" || !ex.paused) return; ex.paused = false; ex.last = performance.now(); restRender(); if(ex.state==="order") say(1, null, orderCard(ex.cur.o)); }
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) restPause(); });
+function restRender(){
+  const c = ex.cur, o = c.o, P = ex.P, st0 = ex.state, ordering = st0==="order" && !ex.paused, d = orderCard(o);
+  const mood = st0==="good" ? "happy" : st0==="wrong" ? "sad" : "wait";
+  const bubble = ex.paused ? `<div class="rsay">Pauze</div><button class="go" type="button" id="rresume">Verder</button>`
+    : st0==="order" ? `<div class="rsay${c.hint ? " zpy" : ""}">${c.hint ? pinC(o.py) : "…"}</div><div class="rbtns">`
+        + `<button class="say" type="button" id="ragain"${c.replays>=REST_REPLAY ? " disabled" : ""}>${SPK}Nog eens</button><button class="say slow" type="button" id="rslow"${c.replays>=REST_REPLAY ? " disabled" : ""}>Langzaam</button>`
+        + `<button class="chip" type="button" id="rhint"${c.hint || st.nopy ? " disabled" : ""}>Hint −${REST_HINT} 元</button></div>`
+    : `<div class="rfb">${ex.fb}</div><div class="rord"><span class="hz">${esc(o.hz)}</span><span>${pinC(o.py)}</span><span>${esc(o.nl)}</span></div>`
+      + (st0==="wrong" ? `<button class="say" type="button" data-say="1" data-ref="${ref(d)}">${SPK}Luister</button>` : "");
+  const tray = ex.tray.length ? ex.tray.map((t,k)=>`<button type="button" class="rti${ex.sel===t.p ? " on" : ""}" data-rtray="${k}"${ordering ? "" : " disabled"} aria-label="${esc(NUMH[t.n]+P[t.p].mw+P[t.p].hz)} terugleggen">${ricon(P[t.p].id, "ric sm")}<span class="hz">${esc(NUMH[t.n]+P[t.p].mw)}</span></button>`).join("")
+    : `<span class="hint">${ordering ? "Tik op wat de klant wil, dan op hoeveel." : ""}</span>`;
+  EXV.innerHTML = `<div class="rest${ex.paused ? " paused" : ""}"><div class="rtop"><span class="rtime" id="rtime">${restTime(ex.left)}</span><span>Niveau ${ex.redo ? "–" : ex.level}</span><span>Reeks ${ex.run}</span><b class="rcoins">${ex.coins} 元</b><button class="link" type="button" id="exstop">Stoppen</button></div>`
+    + `<div class="rscene"><div class="rcustw">${custSvg(c.cust, mood)}<div class="rpat" aria-hidden="true"><i id="rpat"></i></div></div><div class="rbub" aria-live="polite">${bubble}</div></div><div class="saymsg" aria-live="polite"></div>`
+    + `<div class="rtray"><span class="rjj">${jiaojiao(st0==="good" ? "win" : "focus")}</span><div class="rtitems" aria-label="Dienblad">${tray}</div>`
+    + (st0==="wrong" ? `<button class="go" type="button" id="rnext">Volgende klant</button>` : `<button class="go" type="button" id="rserve"${ordering && ex.tray.length ? "" : " disabled"}>Serveer</button>`) + `</div>`
+    + `<div class="rprods">${P.map((p,i)=>`<button type="button" class="rprod${ex.sel===i ? " on" : ""}" data-rprod="${i}" data-pid="${p.id}"${ordering ? "" : " disabled"} aria-label="${i+1}: ${esc(p.hz)}"><b>${i+1}</b>${ricon(p.id)}<span class="rpn"><span class="hz">${esc(p.hz)}</span>${restPy() ? `<small class="zpy">${pinC(p.py)}</small>` : ""}</span></button>`).join("")}</div>`
+    + `<div class="rqty" role="group" aria-label="Hoeveel">${[1,2,3,4,5].map(n=>`<button type="button" class="rq" data-rqty="${n}"${ordering && ex.sel!=null ? "" : " disabled"} aria-pressed="${!!ordering && ex.sel!=null && (ex.tray.find(t=>t.p===ex.sel)||{}).n===n}">${n}</button>`).join("")}</div>`
+    + `<p class="hint rkeys">Toetsen: 1 tot 9 = kiezen, ↑ ↓ = hoeveel, Backspace = terug, Enter = serveer, L = nog eens.</p></div>`;
+  restBars();
+}
+// tik op een product: kies het (dan de hoeveelheid). Toets 1-9: meteen 1 stuk op het dienblad (↑ ↓ voor meer)
+function restProd(i, key){
+  if(!ex || ex.kind!=="rest" || ex.state!=="order" || ex.paused || !ex.P[i]) return;
+  ex.sel = i;
+  if(key && !ex.tray.some(t=>t.p===i)) ex.tray.push({p:i, n:1});
+  restRender();
+}
+function restQty(n){
+  if(!ex || ex.kind!=="rest" || ex.state!=="order" || ex.paused || ex.sel==null) return;
+  const t = ex.tray.find(t=>t.p===ex.sel); if(t) t.n = n; else ex.tray.push({p:ex.sel, n});
+  if(!ex.key) ex.sel = null;
+  restRender();
+}
+function restStep(dn){
+  if(!ex || ex.kind!=="rest" || ex.state!=="order" || ex.sel==null) return;
+  const t = ex.tray.find(t=>t.p===ex.sel); if(!t){ ex.tray.push({p:ex.sel, n:1}); restRender(); return; }
+  t.n = Math.min(5, Math.max(1, t.n + dn)); restRender();
+}
+function restTrayOff(k){ if(!ex || ex.kind!=="rest" || ex.state!=="order") return; const t = ex.tray.splice(k, 1)[0]; if(t && ex.sel===t.p) ex.sel = null; restRender(); }
+function restReplay(rate){ const c = ex && ex.kind==="rest" && ex.cur; if(!c || ex.state!=="order" || c.replays>=REST_REPLAY) return; c.replays++; say(rate, null, orderCard(c.o)); restRender(); }
+function restServe(timeout){
+  if(!ex || ex.kind!=="rest" || ex.state!=="order") return;
+  const c = ex.cur, o = c.o, P = ex.P, words = new Map(P.map(p=>[p.id, DK.w.find(w=>w.id===p.word)]));
+  const got = new Map(ex.tray.map(t=>[P[t.p].id, t.n])), want = new Map(o.items.map(it=>[it.product, it.quantity]));
+  const ok = !timeout && got.size===want.size && [...want].every(([k,v])=>got.get(k)===v);
+  practiced(); clearTimeout(ex.auto);
+  // herhalen (FSRS): de bestelde producten; een fout product telt als Nog niet voor dat woord
+  for(const [k,v] of want) exReview(words.get(k), !timeout && got.get(k)===v);
+  if(ok){
+    const base = 4 + 2*o.items.length + 2*(o.level-1) - (c.hint ? REST_HINT : 0), tip = Math.round(5*Math.max(0, c.pat)/c.patMax);
+    ex.coins += Math.max(0, base) + tip; ex.served++; ex.run++; ex.best = Math.max(ex.best, ex.run);
+    let up = "";
+    if(!ex.redo && ex.run % REST_UP===0 && ex.level<3){ ex.level++; up = ` <b>Niveau ${ex.level}!</b>`; }
+    ex.fb = `<span class="yes">谢谢！ +${Math.max(0, base)} 元</span>${tip ? ` <span>fooi +${tip} 元</span>` : ""}${up}`;
+    ex.state = "good"; restRender();
+    const fw = playFx("good"), e0 = ex;
+    ex.auto = setTimeout(()=>{ if(ex===e0 && ex.state==="good") restNext(); }, Math.max(1700, fw + 900));
+  } else {
+    ex.run = 0;
+    const gotTxt = timeout ? "te lang gewacht" : restTrayTxt(P, ex.tray) || "niets";
+    ex.wrong.push({q:o, d:orderCard(o), got:gotTxt});
+    ex.fb = `<span class="nope">${timeout ? "Te lang gewacht… de klant gaat weg." : "Dat had ik niet besteld."}</span>${timeout ? "" : `<span>Jij gaf: <span class="hz">${esc(gotTxt)}</span></span>`}<span>Ik wou:</span>`;
+    ex.state = "wrong"; restRender(); playFx("bad");
+    $("rnext")?.focus({preventScroll:true});
+  }
+}
+function restEnd(){
+  if(!ex || ex.kind!=="rest") return;
+  clearInterval(ex.tick); clearTimeout(ex.auto); stopSound();
+  const e = ex, rec = !e.redo && e.coins>rbest, prev = rbest;
+  if(rec){ rbest = e.coins; store.set("hz-rbest", rbest); }
+  playFx("done");
+  const fails = [...new Map(e.wrong.map(x=>[x.q.id, x.q])).values()];
+  lastFails = fails.length ? {kind:"rest", qs:fails} : null;
+  const s = Math.round((Date.now()-e.t0)/1000);
+  EXV.innerHTML = gnav() + `<div class="exbox res">${jiaojiao(e.wrong.length ? "ready" : "win", "jjres")}<h2>${e.coins} 元</h2>`
+    + `<p><b>${e.served} ${e.served===1 ? "klant" : "klanten"} geholpen</b> in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}, beste reeks ${e.best}. `
+    + (e.redo ? "" : rec ? "Nieuw record!" : prev ? `Je record is ${prev} 元.` : "") + `</p>`
+    + (e.wrong.length ? `<h3>Fouten (${e.wrong.length})</h3><ul class="wl">${e.wrong.map(x=>`<li><span class="hz"${hearAt(x.d)}>${esc(x.d.hz)}</span><b>${pinC(x.d.py)}</b><span>${esc(x.d.nl)}</span><small>jij: ${esc(x.got)}</small><button class="say" type="button" data-say="1" data-ref="${ref(x.d)}" aria-label="Luister">${SPK}</button></li>`).join("")}</ul>` : `<p>Geen enkele fout. Knap!</p>`)
+    + `<div class="saymsg" aria-live="polite"></div><div class="exnav">${fails.length ? `<button class="go" type="button" id="exredo">Oefen je fouten (${fails.length})</button><button class="chip" type="button" id="exstart">Nog een dienst</button>` : `<button class="go" type="button" id="exstart">Nog een dienst</button>`}</div></div>`;
+  ex = null; chips(); segInView();
+}
+function restKey(e){
+  if(ex.paused){ if(e.key==="Enter" || e.key===" "){ e.preventDefault(); restResume(); } return; }
+  if(ex.state==="wrong"){ if(e.key==="Enter"){ e.preventDefault(); restNext(); } else if(e.key==="l" || e.key==="L") say(1, null, orderCard(ex.cur.o)); return; }
+  if(ex.state!=="order") return;
+  if(/^[1-9]$/.test(e.key)){ e.preventDefault(); restProd(+e.key-1, true); }
+  else if(e.key==="ArrowUp" || e.key==="ArrowDown"){ e.preventDefault(); restStep(e.key==="ArrowUp" ? 1 : -1); }
+  else if(e.key==="Backspace"){ e.preventDefault(); if(ex.tray.length) restTrayOff(ex.tray.length-1); }
+  else if(e.key==="Enter"){ e.preventDefault(); if(ex.tray.length) restServe(false); }
+  else if(e.key==="l" || e.key==="L") restReplay(1);
 }
 // ---- 7. Afdrukbaar oefenblad ----
 function gsvg(ch, cls, upto=-1){
@@ -3263,14 +3938,18 @@ function gramQ(){
 }
 
 // ================= Vandaag: één knop voor een gemengde oefening, en je voortgang =================
-const MIX_N = 12;
+// Vandaag: eerst de kaarten die terugkomen (het oudste eerst), dan nieuwe tot je dagdoel; daartussen 5 andere vragen
+const MIX_X = 5, MIX_MIN = 7;
+const mixCards = () => { const t = dayNo(), n = days.day===t ? days.n : 0; return Math.max(MIX_MIN, goal() - n - MIX_X); };
 function mixStart(){
-  const all = [...DK.c, ...DK.w], isNew = d => !box[d.id] && !due[d.id];
-  // eerst wat vandaag terugkomt, dan moeilijke kaarten, dan nieuwe (tekens en woorden om beurten, in de volgorde van je lessen)
+  const all = [...DK.c, ...DK.w], isNew = d => !srs[d.id], nC = mixCards();
+  // nieuwe kaarten: tekens en woorden om beurten, in de volgorde van je lessen
   const nc = DK.c.filter(isNew), nw = DK.w.filter(isNew), fresh = [];
   for(let i=0; i<Math.max(nc.length, nw.length); i++){ if(nc[i]) fresh.push(nc[i]); if(nw[i]) fresh.push(nw[i]); }
-  const order = [...shuffle(all.filter(isDue)), ...shuffle(all.filter(d=>hard.has(d.id) && !isDue(d))), ...fresh.slice(0,6), ...shuffle(all.slice())];
-  const cards = []; for(const d of order){ if(cards.length>=7) break; if(!cards.includes(d)) cards.push(d); }
+  const dueL = all.filter(isDue).sort((a,b)=>srs[a.id].due - srs[b.id].due);
+  // is alles herhaald en geleerd, dan aanvullen met moeilijke en daarna willekeurige kaarten
+  const order = [...dueL, ...fresh, ...shuffle(all.filter(d=>isHard(d) && !isDue(d))), ...shuffle(all.slice())];
+  const cards = []; for(const d of order){ if(cards.length>=nC) break; if(!cards.includes(d)) cards.push(d); }
   const T = ["nl2hz","hz2nl","hz2py","listen"];
   const items = cards.map(d=>({t:"card", d, ans:d, type:T[rnd(4)]}));
   const tp = tonePools()[1] || [], extra = [];
@@ -3279,7 +3958,7 @@ function mixStart(){
   const gq = shuffle(gramQs().slice())[0]; if(gq) extra.push(gramItem(gq));
   // de andere vragen tussen de kaarten zetten
   shuffle(extra).forEach((x,i)=>items.splice(Math.min(items.length, 2+i*2), 0, x));
-  ex = {kind:"mix", items: items.slice(0,MIX_N), i:0, ok:0, wrong:[], t0:Date.now()};
+  ex = {kind:"mix", items, i:0, ok:0, wrong:[], t0:Date.now()};
   mixQ();
 }
 function mixQ(){
@@ -3307,7 +3986,7 @@ function mixQ(){
 function progRows(deck, LES){
   return LES.slice(1).map(([k,name])=>{
     const l = DK[deck].filter(d=>d.les===k), n = l.length; if(!n) return "";
-    const kn = l.filter(d=>(box[d.id]||0)>=2).length, b = l.filter(d=>(box[d.id]||0)===1).length;
+    const kn = l.filter(isKnown).length, b = l.filter(isLearning).length;
     return `<button type="button" class="prow" data-pdeck="${deck}" data-ples="${esc(k)}"><span>${esc(name)}</span><span class="track"><i class="k" style="width:${kn/n*100}%"></i><i class="b" style="width:${b/n*100}%"></i></span><b>${kn}/${n}</b></button>`;
   }).join("");
 }
@@ -3324,8 +4003,8 @@ function calHtml(){
   return `<div class="cal" aria-label="Kalender: elke dag dat je oefende">${cells}</div><p class="hint">${days7} van de laatste 7 dagen geoefend. Hoe donkerder, hoe meer.</p>`;
 }
 function deckSum(deck, name){
-  const L = DK[deck], kn = L.filter(d=>(box[d.id]||0)>=2).length, nh = L.filter(d=>hard.has(d.id)).length, nd = L.filter(isDue).length;
-  const b = L.filter(d=>(box[d.id]||0)===1).length;
+  const L = DK[deck], kn = L.filter(isKnown).length, nh = L.filter(isHard).length, nd = L.filter(isDue).length;
+  const b = L.filter(isLearning).length;
   return `<div class="psum"><h3>${name} <small>${kn} van ${L.length} gekend</small></h3><span class="track"><i class="k" style="width:${kn/L.length*100}%"></i><i class="b" style="width:${b/L.length*100}%"></i></span>`
     + (nd||nh ? `<div class="bar">` + (nd ? `<button class="chip duec" type="button" data-pdeck="${deck}" data-ples="due">Vandaag herhalen ${nd}</button>` : "")
     + (nh ? `<button class="chip hardc" type="button" data-pdeck="${deck}" data-ples="hard">Moeilijk ${nh}</button>` : "") + `</div>` : "") + `</div>`;
@@ -3366,7 +4045,7 @@ function todayView(){
   const t = dayNo(), n = days.day===t ? days.n : 0, g = goal(), alive = days.last>=t-1 ? days.streak : 0;
   const nd = [...DK.c, ...DK.w].filter(isDue).length;
   EXV.innerHTML = `<div class="exbox"><h2>Vandaag</h2><div class="jjrow">${jiaojiao(n>=g ? "win" : n ? "ready" : "tired")}<p>${n>=g ? `Dagdoel gehaald (${n}/${g}). Nog een ronde mag altijd.` : `Nog ${g-n} om je dagdoel te halen (${n}/${g}).`}${alive ? ` Je reeks: ${alive} ${alive===1?"dag":"dagen"} op rij.` : ""}</p></div>`
-    + `<button class="go" type="button" id="exstart">Start</button><p class="hint">${MIX_N} vragen: ${nd ? `${nd} om te herhalen, ` : ""}nieuwe kaarten, tonen, getallen en een zinnetje.</p></div>`
+    + `<button class="go" type="button" id="exstart">Start</button><p class="hint">${mixCards()+MIX_X} vragen: ${nd ? `${nd} om te herhalen, ` : ""}nieuwe kaarten, tonen, getallen en een zinnetje.</p></div>`
     + `<div class="exbox prog2"><h2>Voortgang</h2>${calHtml()}`
     + `${deckSum("c","Tekens")}<details class="pdet"><summary>Per les</summary>${progRows("c", LESC)}</details>`
     + `${deckSum("w","Woorden")}<details class="pdet"><summary>Per thema</summary>${progRows("w", LESW)}</details></div>`;
@@ -3724,7 +4403,7 @@ function geoAnswer(hit){
   if(ex.answered || !(q.t==="waar" || q.t==="hoor") || !hit || hit.sea) return;   // op de zee tikken telt niet
   ex.answered = true; practiced();
   const good = hit.p === q.p, d = q.d;
-  geoLearn(q.p, good);
+  geoLearn(q.p, good); exReview(d, good);
   if(good) ex.ok++;
   else { ex.wrong.push({q, d, got: hit.p ? `${hit.p.hz} (${hit.p.d.nl})` : `een ander land (${hit.f.properties.name})`}); hard.add(d.id); saveHard(); }
   if(!good) G.mark.set(hit.p ? geoK(hit.p) : hit.f.id, "sel");
@@ -3764,13 +4443,13 @@ function showNext(){
 // alleen in de testmodus (5x op de titel van Opzoeken tikken): testpagina's mogen de app bekijken
 try{ if(localStorage.getItem("hz-test")==="1") window.__hz = s => eval(s); }catch(_){}
 
-const BK_KEYS = ["hz-box","hz-hard","hz-pref","hz-tbest","hz-thist","hz-due","hz-days","hz-gbest","hz-zhard","hz-hist","hz-geok"];
+const BK_KEYS = ["hz-srs","hz-box","hz-hard","hz-pref","hz-tbest","hz-thist","hz-due","hz-days","hz-gbest","hz-zhard","hz-hist","hz-geok"];
 async function backupOut(){
   const m = $("bkmsg"), data = {app:"hanzi-flashcards", v:1, saved:new Date().toISOString(), data:{}};
   for(const k of BK_KEYS){ const v = store.get(k, null); if(v!==null) data.data[k] = v; }
   const t = new Date(), day = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`, name = `hanzi-backup-${day}.json`;
   const blob = new Blob([JSON.stringify(data)], {type:"application/json"});
-  const known = Object.values(box).filter(x=>x>=2).length;
+  const known = Object.values(srs).filter(c=>c.s>=KNOWN_S).length;
   // op gsm: deelmenu (bewaren in Bestanden, mailen naar jezelf...); anders gewoon downloaden
   try{
     const file = new File([blob], name, {type:"application/json"});
@@ -3788,11 +4467,12 @@ $("bkfile").addEventListener("change", async e=>{
   if(!f) return;
   let j; try{ j = JSON.parse(await f.text()); }catch(err){ j = null; }
   if(!j || j.app!=="hanzi-flashcards" || !j.data || typeof j.data!=="object"){ m.textContent = "Dit is geen back-up van deze flashcards."; return; }
-  const n = Object.values(j.data["hz-box"]||{}).filter(x=>x>=2).length;
+  const n = j.data["hz-srs"] ? Object.values(j.data["hz-srs"]).filter(c=>c && c.s>=KNOWN_S).length : Object.values(j.data["hz-box"]||{}).filter(x=>x>=2).length;
   if(!confirm(`Back-up van ${String(j.saved||"").slice(0,10)} terugzetten (${n} gekende kaarten)? Je huidige voortgang op dit toestel wordt vervangen.`)) return;
   for(const k of BK_KEYS){ if(k in j.data) store.set(k, j.data[k]); else try{ localStorage.removeItem(k); }catch(err){} }
-  box = store.get("hz-box",{}); hard = new Set(store.get("hz-hard",[])); TH = store.get("hz-thist",{});
-  due = store.get("hz-due",{}); days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0}); hist = store.get("hz-hist",{}); zhard = new Set(store.get("hz-zhard",[]));  gknow = store.get("hz-geok",{});
+  hard = new Set(store.get("hz-hard",[])); TH = store.get("hz-thist",{});
+  srs = srsLoad();   // een oude back-up zonder hz-srs wordt hier omgezet uit hz-box
+  days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0}); hist = store.get("hz-hist",{}); zhard = new Set(store.get("hz-zhard",[]));  gknow = store.get("hz-geok",{});
   st = Object.assign({}, ST_DEF, store.get("hz-pref",{})); gbest = store.get("hz-gbest",{});
   applyTheme(); applyLook(); showStreak();
   if(!DK[st.deck]) st.deck = "c"; D = DK[st.deck];
@@ -3820,14 +4500,16 @@ async function installApp(){
 }
 // alle opnames die de app gebruikt: tekens, woorden en zinnen (normaal en langzaam), de voorbeeldtonen,
 // de klankentabel en de getallen. Ook de test (tests/smoke.spec.js) kijkt of die allemaal bestaan.
-function audioUrls(){
-  const ids = [...DK.c.map(d=>"c"+d.id), ...DK.w.map(d=>d.id), ...ZINL.map(x=>x.sid), ...TREF.map(x=>x.sid)];
+// ook de bestellingen van het Restaurant (uit data/restaurant.json): daarom async
+async function audioUrls(){
+  let rest = []; try{ rest = (await restData()).orders.map(o=>"r-"+o.id); }catch(e){}
+  const ids = [...rest, ...DK.c.map(d=>"c"+d.id), ...DK.w.map(d=>d.id), ...ZINL.map(x=>x.sid), ...TREF.map(x=>x.sid)];
   return [...ids.flatMap(i=>[`audio/${i}.mp3`, `audio/${i}-slow.mp3`]), ...klanken().flatMap(k=>k.t.filter(Boolean).map(x=>`audio/${x.sid}.mp3`)), ...numSpeak().map(x=>"audio/"+x.file)];
 }
 async function saveOffline(){
   if(!window.caches) return;
   const b = $("offline"), m = $("appmsg"); b.disabled = true;
-  const urls = audioUrls();
+  const urls = await audioUrls();
   let k = 0, done = 0, bad = 0;
   try{
     const c = await caches.open("hanzi-audio");

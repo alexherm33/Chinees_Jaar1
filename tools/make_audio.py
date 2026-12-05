@@ -44,6 +44,11 @@ async def one(text, rate, path, tries=5):
 async def main():
     os.makedirs(OUT, exist_ok=True)
     items = json.load(open(os.path.join(ROOT, "tools", "speak.json"), encoding="utf-8"))
+    # Jiaojiao's Restaurant: elke bestelling als r-<id>.mp3 (en -slow), uit site/data/restaurant.json
+    rest = os.path.join(ROOT, "site", "data", "restaurant.json")
+    if os.path.exists(rest):
+        orders = json.load(open(rest, encoding="utf-8"))["orders"]
+        items += [{"file": f"r-{o['id']}.mp3", "text": o["hz"]} for o in orders]
     log_path = os.path.join(OUT, "made.json")
     try:
         with open(log_path, encoding="utf-8") as fh:
