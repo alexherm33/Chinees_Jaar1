@@ -22,7 +22,8 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen, Oefenbl
   *Oefen je 7 fouten (9 kaarten)* al je fouten van die ronde in een tijdelijke selectie **Fouten van deze
   ronde**, met tekens en woorden samen: een fout bij grammatica wordt de kaart van het juiste woord (哪 bij
   你是＿＿国人？), een getal de kaarten van zijn tekens (二, 十, 五), een toon de kaart van dat teken. Die
-  selectie verdwijnt als je de pagina sluit. Je oude voortgang (de vroegere dozen) is
+  selectie geldt alleen in Kaarten (met een balk bovenaan en een knop *Terug naar alle kaarten*); ga je
+  naar een andere oefening of herlaad je de pagina, dan is je gewone selectie terug. Je oude voortgang (de vroegere dozen) is
   bij de eerste keer omgezet. Met **Opnemen** neem je
   jezelf op en hoor je daarna het voorbeeld en jezelf na elkaar (de opname blijft op je
   toestel). Tijdens het opnemen luistert ook de spraakherkenning van je browser mee:
@@ -71,9 +72,9 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen, Oefenbl
   Zinnen die in de Zinpuzzel of het Rollenspel niet in één keer lukken, krijgen bij
   Zinnen een rode streep en komen terug bij **Moeilijke zinnen** (Zinpuzzel) en als
   rood getal bij de dialoog (Rollenspel). Lukt de zin later wel, dan verdwijnt de markering.
-  **Wereld** is een wereldbol met de landen en steden uit je lessen. Draaien met de muis of met twee
-  vingers (één vinger scrolt gewoon de pagina), zoomen door te knijpen, met Ctrl/⌘ + scrollen of met + en -
-  (gewoon scrollen scrolt de pagina). Tik op een land of stad voor
+  **Wereld** is een wereldbol met de landen en steden uit je lessen. Draaien met je vinger of de muis,
+  zoomen door te knijpen, met Ctrl/⌘ + scrollen of met + en - (gewoon scrollen met het muiswiel scrolt de
+  pagina). Op een gsm is de bol hoogstens 70% van het scherm hoog: naast de bol kun je de pagina scrollen. Tik op een land of stad voor
   de tekens, de klank, de inwoner en de taal. Bij *Namen in* kies je of de namen op de bol
   (en de antwoorden bij het oefenen) in tekens, in pinyin of allebei staan. Oefenen kan op 3 manieren:
   *Gemengd* (een plaats zoeken op de bol, kiezen welk land er gekleurd is, een plaats zoeken die je
@@ -278,7 +279,7 @@ Zie je toch de oude versie, sluit de app dan helemaal af en open ze opnieuw.
 Bij Instellingen staat **Versie**: het nummer van de publicatie, met de datum en het uur
 (GitHub vult dat zelf in, bv. `57 (04-12-2026 21:30)`). Zo zie je of je klasgenoten de nieuwste versie hebben.
 Lokaal geopend staat er *lokaal (nog niet gepubliceerd)*.
-Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v3`, dan `v4`).
+Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v4`, dan `v5`).
 De lettertypes neemt de service worker zelf uit `fonts/fonts.css`: daarvoor hoeft niets te veranderen.
 Verander je een bestaande opname (ander teken in `tools/speak.json`), zet die dan in
 `AUDIO_STALE` in `site/sw.js`: zo gooit de app de oude opname meteen weg. GitHub maakt

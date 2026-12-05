@@ -48,7 +48,8 @@ desired retention 0.9.
   - Bouw and Examen can ask characters that are not cards (word characters from `BOUW_X`, id `bx-…`,
     `tts:true`); `exReview` skips them because they are not in `CARDS`.
   - "Fouten oefenen als kaarten" (`exhard`) opens the temporary selection `st.les = "fout"` (`FOUT`,
-    characters and words together, not saved). `foutCards()` maps each mistake to cards: the card itself;
+    characters and words together), only in Kaarten: `show()` calls `foutEnd()` when you leave Kaarten,
+    which restores `foutPrev`; `store.set` never writes `les: "fout"` to `hz-pref`. `foutCards()` maps each mistake to cards: the card itself;
     grammar: only the right answer in the blank; numbers: each character. Only real card mistakes go
     to the `hard` set.
   - Questions with `nocard` (Getallen, Grammatica, the tone questions in Vandaag) and the Tonen

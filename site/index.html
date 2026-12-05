@@ -402,12 +402,13 @@ span.ktone.none{display:grid;place-items:center;min-height:58px;border-radius:10
 .exhead .bar .chip{min-height:40px}
 /* Spelen > Wereld: draaibare wereldbol */
 .exbox:has(.geo){max-width:100%;overflow-x:hidden}
-.geo{position:relative;width:100%;max-width:100%;border-radius:14px;overflow:hidden;touch-action:pan-x pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:3px}
-/* uitleg bij scrollen of één vinger: de bol draait niet mee, de pagina scrolt */
+/* vinger op de bol = draaien (geen scrollen); de bol is hoogstens 70% van het scherm, zodat je ernaast nog kunt scrollen */
+.geo{position:relative;width:100%;max-width:100%;border-radius:14px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:3px}
+/* uitleg bij gewoon scrollen met het muiswiel: de pagina scrolt, de bol zoomt niet */
 .geohint{position:absolute;inset:auto 0 50% 0;margin:auto;width:fit-content;max-width:86%;padding:10px 16px;border-radius:12px;background:rgba(20,12,10,.78);color:#fff;font-weight:700;font-size:15px;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}
 .geohint.on{opacity:1}
 .geo.drag{cursor:grabbing}
-.geo canvas{display:block}
+.geo canvas{display:block;touch-action:none}
 .geobtn{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
 .geobtn button{min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:22px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .geobtn [data-geoz=reset]{font-size:13px;padding:0 8px}
@@ -747,6 +748,9 @@ body.kb .tabs{display:none} body.kb{padding-bottom:0}
 .dent{font-size:12px;font-weight:700;letter-spacing:.04em}
 .dcl{margin-top:6px}
 .dnote .hint{margin:0}
+/* Kaarten met alleen de fouten van je laatste ronde */
+.foutbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 4px;padding:10px 14px;border:2px solid var(--red);border-radius:14px;background:var(--redsoft);font-weight:700}
+.foutbar[hidden]{display:none}
 .dsay svg{width:22px;height:22px;fill:currentColor;vertical-align:-5px;margin-right:6px}
 .dsay.on{animation:recp 1.2s ease-in-out infinite}
 .rpc.bad .hz,.rpc.bad small{color:var(--red)}
@@ -773,6 +777,7 @@ body.kb .tabs{display:none} body.kb{padding-bottom:0}
   <div class="bar" id="lessons" hidden></div>
   </div>
   <div id="v-cards">
+  <div class="foutbar" id="foutbar" role="status" hidden></div>
   <div class="prog"><div class="track" id="track"></div><b id="count"></b><button class="link undo" id="undo" type="button" hidden>Ongedaan maken</button></div>
   <div class="stage" id="stage">
     <div class="card" id="card" role="button" tabindex="0" aria-label="Kaart omdraaien">
@@ -789,9 +794,10 @@ body.kb .tabs{display:none} body.kb{padding-bottom:0}
     <p class="keys">Spatie = omdraaien · L = luisteren · R = jezelf opnemen · 1 / 2 / 3 / 4 = beoordelen · ? = alle sneltoetsen</p>
   </div>
   <div class="done" id="done">
-    <h2>Ronde klaar <span class="hz">很好！</span></h2>
+    <h2 id="donetitle">Ronde klaar <span class="hz">很好！</span></h2>
     <p id="donetxt"></p>
     <button class="chip" id="again" type="button">Nog een ronde</button>
+    <button class="go" id="foutdone" type="button" hidden>Terug naar alle kaarten</button>
   </div>
   <details class="alldet" id="alldet">
   <summary><h2 class="sec" id="alltitle">Alle tekens</h2></summary>
@@ -867,7 +873,7 @@ let D = DK.c;
 const LESC = [["all","Alle"],["1","1 Getallen"],["2","2 Sleutels"],["3","3 Tekst 1"],["4","4 Vervolg"],["5","5 H1 vervolg"]];
 const LESW = [["all","Alle"],...[...new Set(DK.w.map(w=>w.les))].map(c=>[c,c])];
 const MODES = [["nl","NL → Chinees"],["hz","Chinees → NL"]];
-const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){if(k==="hz-pref" && v && v.les==="fout") v = {...v, les: foutPrev}; try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let hard = new Set(store.get("hz-hard",[]));
 const saveHard = () => store.set("hz-hard",[...hard]);
 // zinnen (uit Zinnen) die niet in één keer lukten in de Zinpuzzel of het Rollenspel, bv. "s1-3"
@@ -956,8 +962,11 @@ const FIRST = (()=>{ try{ return !localStorage.getItem("hz-pref") && !localStora
 let st = Object.assign({}, ST_DEF, store.get("hz-pref",{}));
 if(!DK[st.deck]) st.deck="c"; D = DK[st.deck];
 if(st.les!=="all" && !(st.les==="hard" ? D.some(isHard) : st.les==="due" ? D.some(isDue) : D.some(d=>d.les===st.les))) st.les="all";   // ook "fout": die selectie is tijdelijk
-// "Fouten van deze ronde" (st.les = "fout"): tekens én woorden uit je laatste ronde, alleen zolang de pagina open is
-let FOUT = [];
+// "Fouten van deze ronde" (st.les = "fout"): tekens én woorden uit je laatste ronde, alleen in Kaarten.
+// Ga je weg uit Kaarten (andere tab of oefening, herladen), dan komt de selectie van ervoor (foutPrev) terug;
+// "fout" wordt nooit bewaard (zie store.set).
+let FOUT = [], foutPrev = "all", foutN = 0;
+function foutEnd(){ if(st.les!=="fout") return false; st.les = foutPrev; FOUT = []; deckD(); return true; }
 const deckD = () => { if(st.les==="fout" && !FOUT.length) st.les = "all"; D = st.les==="fout" ? FOUT : DK[st.deck]; };
 let HZC = null;   // tekst zonder leestekens -> kaart (een teken: de tekenkaart)
 // kaarten bij een fout: de kaart zelf; grammatica: alleen het juiste woord op het lege plekje (哪 bij 你是＿＿国人？);
@@ -1002,10 +1011,11 @@ function chips(){
   const curLes = fout ? `Fouten van deze ronde (${FOUT.length})` : st.les==="due" ? "Vandaag" : st.les==="hard" ? "Moeilijk" : st.les==="all" ? (st.deck==="c" ? "alle lessen" : "alle thema's") : (LES.find(x=>x[0]===st.les)||[0,st.les])[1];
   $("decks").insertAdjacentHTML("beforeend", `<button class="lesbtn${st.les==="hard"||fout?" hardc":st.les==="due"?" duec":""}" type="button" id="lesbtn" data-lesbtn="1" aria-controls="lessons" aria-expanded="${lesOpen}"><span>${st.deck==="c"?"Les":"Thema"}:</span> ${esc(curLes)}${nh && st.les!=="hard" ? `<i class="lesdot" title="${nh} moeilijk"></i>` : ""}</button>`);
   $("lessons").hidden = !lesOpen;
+  const fb = $("foutbar"); fb.hidden = !fout;
+  if(fout) fb.innerHTML = `<span>Je oefent je ${foutN===1 ? "fout" : `${foutN} fouten`} van deze ronde</span><button class="chip" type="button" id="foutend">Terug naar alle kaarten</button>`;
   const chip = ([k,n]) => `<button class="chip" type="button" data-les="${esc(k)}" aria-pressed="${st.les===k}">${esc(n)}</button>`;
   // Vandaag en Moeilijk vooraan, zodat je ze op een gsm meteen ziet
   $("lessons").innerHTML = `<span class="lbl">${st.deck==="c"?"Les":"Thema"}</span>` + chip(LES[0])
-    + (FOUT.length ? `<button class="chip hardc" type="button" data-les="fout" aria-pressed="${fout}" title="Tekens en woorden die je in je laatste ronde fout had">Fouten van deze ronde ${FOUT.length}</button>` : "")
     + (nd || st.les==="due" ? `<button class="chip duec" type="button" data-les="due" aria-pressed="${st.les==="due"}" title="Kaarten die vandaag terugkomen">Vandaag ${nd}</button>` : "")
     + (nh ? `<button class="chip hardc" type="button" data-les="hard" aria-pressed="${st.les==="hard"}" title="Kaarten die je op Nog niet zette of fout had">Moeilijk ${nh}</button>` : "")
     + LES.slice(1).map(chip).join("");
@@ -1288,6 +1298,10 @@ function next(){
   if(!has){
     const sel=D.filter(inSel), k=sel.filter(isKnown).length, t=dayNo();
     const tm=D.filter(d=>srs[d.id] && dayOf(srs[d.id].due)===t+1).length, extra = tm ? ` Morgen ${tm===1?"komt 1 kaart":"komen "+tm+" kaarten"} terug.` : "";
+    const fo = st.les==="fout";
+    $("donetitle").innerHTML = fo ? "Klaar met je fouten!" : `Ronde klaar <span class="hz">很好！</span>`;
+    $("again").hidden = fo; $("foutdone").hidden = !fo;
+    if(fo){ $("foutbar").hidden = true; $("donetxt").textContent = `Je hebt alle ${sel.length} ${sel.length===1 ? "kaart" : "kaarten"} met je fouten van deze ronde gedaan.`; rateState(); progress(); list(); return; }
     $("donetxt").textContent = st.les==="due" ? `Alles voor vandaag is herhaald!${extra}` : `Je kent nu ${k} van de ${sel.length} ${st.les==="fout"?"kaarten":st.deck==="c"?"tekens":"woorden"} in deze selectie.${extra}`;
   } else render();
   rateState(); progress(); list();
@@ -1564,6 +1578,7 @@ document.addEventListener("click",e=>{
   else if(t.id==="play") play(); else if(t.id==="quiz") quiz(); else if(t.id==="blind") toggleBlind(t);
   else if(t.id==="r1") rate(1); else if(t.id==="r2") rate(2); else if(t.id==="r3") rate(3); else if(t.id==="r4") rate(4);
   else if(t.id==="again") build();
+  else if(t.id==="foutend" || t.id==="foutdone"){ foutEnd(); lesOpen=false; savePref(); chips(); refresh(); window.scrollTo({top:0}); }
   else if(t.id==="reset"){ if(!confirm("Al je voortgang en je lijst met moeilijke kaarten wissen?")) return; srs={}; saveSrs(); store.set("hz-box",{}); store.set("hz-due",{}); hard.clear(); saveHard(); TH={}; store.set("hz-thist",TH); zhard.clear(); saveZhard(); gknow={}; store.set("hz-geok",gknow); chips(); refresh();}
 });
 function openCard(id){
@@ -1708,6 +1723,7 @@ function hashGo(){ if(location.hash===hashOf() || !hashRead()) return; savePref(
 addEventListener("popstate", hashGo); addEventListener("hashchange", hashGo);
 function show(){
   stopEx(); undoSnap = null; undoShow(false); hashSync();
+  if(st.view!=="cards" && foutEnd()) chips();
   const tb = $("tabs"), tsx = tb.scrollLeft, osn = $("subnav").querySelector(".subnav"), ssx = osn ? osn.scrollLeft : 0;
   const tab = tabOf(st.view);
   if(tab[0]==="oef"){ st.lastOef = st.view; savePref(); }
@@ -1799,7 +1815,7 @@ function nextQ(){
 }
 const EX_Q = {test:()=>testQ(), listen:()=>listenQ(), type:()=>typeQ(), puz:()=>puzQ(), mix:()=>mixQ(), num:()=>numQ(), gram:()=>gramQ(), geo:()=>geoQ(), bouw:()=>bouwQ()};
 // "Oefen je fouten" op het eindscherm: een nieuwe ronde met alleen de vragen die fout waren (dezelfde soort vragen)
-let lastFails = null, lastFoutCards = [];
+let lastFails = null, lastFoutCards = [], lastFoutN = 0;
 function redoStart(){
   if(lastFails && lastFails.kind==="rest"){ restStart(lastFails.qs); return; }
   if(lastFails && lastFails.kind==="exam"){ examStart(lastFails.qs); return; }
@@ -1834,7 +1850,7 @@ function results(){
     + (w.length ? `<h3>Fouten (${w.length})</h3><ul class="wl">${w.map(x=>`<li><span class="hz"${x.d.tts ? "" : hearAt(x.d)}>${esc(x.d.hz)}</span><b>${pinC(x.d.py)}</b><span>${esc(x.d.nl)}</span><small>jij: ${esc(x.got)}</small></li>`).join("")}</ul>${note}` : "<p>Geen enkele fout. Knap!</p>")
     + `<div class="exnav">${fails.length ? `<button class="go" type="button" id="exredo">Oefen je fouten (${fails.length})</button><button class="chip" type="button" id="exstart">Nog een keer</button>` : `<button class="go" type="button" id="exstart">Nog een keer</button>`}${fc.length?`<button class="chip" type="button" id="exhard">Oefen je ${w.length===1 ? "fout" : `${w.length} fouten`} (${fc.length} ${fc.length===1 ? "kaart" : "kaarten"})</button>`:""}</div></div>`;
   lastFails = fails.length ? {kind: ex.kind, qs: fails} : null;
-  lastFoutCards = fc;
+  lastFoutCards = fc; lastFoutN = w.length;
   tapHz(EXV.querySelector(".res"));
   ex = null; chips(); segInView();
 }
@@ -1902,7 +1918,7 @@ function exClick(t){
   if(id==="exnext"){ nextQ(); return true; }
   if(id==="exstop"){ stopEx(); startView(); return true; }
   if(id==="exredo"){ redoStart(); return true; }
-  if(id==="exhard"){ if(!lastFoutCards.length) return true; FOUT = lastFoutCards.slice(); st.view="cards"; st.les="fout"; deckD(); lesOpen=false; savePref(); chips(); show(); window.scrollTo({top:0}); return true; }
+  if(id==="exhard"){ if(!lastFoutCards.length) return true; if(st.les!=="fout") foutPrev = st.les; foutN = lastFoutN; FOUT = lastFoutCards.slice(); st.view="cards"; st.les="fout"; deckD(); lesOpen=false; savePref(); chips(); show(); window.scrollTo({top:0}); return true; }
   if(t.dataset.numc){ st.numc = t.dataset.numc; savePref(); numIntro(); return true; }
   if(t.dataset.ples){ st.deck = t.dataset.pdeck; D = DK[st.deck]; st.les = t.dataset.ples; st.view = "cards"; savePref(); chips(); show(); window.scrollTo({top:0}); return true; }
   if(t.dataset.tview){ st.tview = t.dataset.tview; savePref(); stopEx(); startView(); return true; }
@@ -4381,7 +4397,7 @@ function geoSize(){
     const room = (innerHeight - g.top - g.bottom - (br.top - head.getBoundingClientRect().top) - below - 12*z) / z;
     h = Math.min(w, 560, Math.max(200, room));
   }
-  h = Math.round(h);
+  h = Math.round(Math.min(h, innerHeight*.7/z));   // gsm: altijd een strook boven of onder de bol om de pagina te scrollen
   G.w = w; G.h = h; G.dpr = r; G.R = Math.min(w,h)/2 - 8;
   G.cv.width = Math.round(w*r); G.cv.height = Math.round(h*r); G.cv.style.width = w+"px"; G.cv.style.height = h+"px";
   geoProj();
@@ -4485,32 +4501,11 @@ function geoBind(){
   // scherm-pixels -> pixels van de bol (bij een ingezoomde pagina, CSS zoom, zijn die niet gelijk)
   const pos = e => { const r = el.getBoundingClientRect(), s = r.width ? el.clientWidth / r.width : 1; return [(e.clientX - r.left)*s, (e.clientY - r.top)*s]; };
   const two = () => { const [a,b] = [...pts.values()]; return {d:Math.hypot(a[0]-b[0], a[1]-b[1]), m:[(a[0]+b[0])/2, (a[1]+b[1])/2]}; };
-  // korte uitleg op de bol, als je scrolt of met één vinger veegt (dan scrolt de pagina, niet de bol)
+  // korte uitleg op de bol als je gewoon scrolt met het muiswiel (dan scrolt de pagina, de bol zoomt niet)
   let hintT = 0;
   const hint = msg => { let h = el.querySelector(".geohint"); if(!h){ h = document.createElement("div"); h.className = "geohint"; h.setAttribute("aria-hidden", "true"); el.appendChild(h); }
     h.textContent = msg; h.classList.add("on"); clearTimeout(hintT); hintT = setTimeout(()=>h.classList.remove("on"), 1400); };
-  // vinger (touch): 1 vinger scrolt de pagina, 2 vingers draaien en zoomen; een korte tik kiest een land
-  let tg = null;
-  const tpos = t => pos(t), tTwo = ts => { const a = tpos(ts[0]), b = tpos(ts[1]); return {d:Math.hypot(a[0]-b[0], a[1]-b[1]), m:[(a[0]+b[0])/2, (a[1]+b[1])/2]}; };
-  el.addEventListener("touchstart", e=>{
-    if(e.target.closest(".geobtn") || !G.ready) return;
-    if(e.touches.length>=2){ e.preventDefault(); geoStill(); const t = tTwo(e.touches); tg = {multi:true, d0:t.d, k0:G.k, m:t.m}; el.classList.add("drag"); }
-    else if(!tg || !tg.multi) tg = {multi:false, s:tpos(e.touches[0]), moved:0, t:performance.now()};
-  }, {passive:false});
-  el.addEventListener("touchmove", e=>{
-    if(!tg) return;
-    if(e.touches.length>=2 && tg.multi){ e.preventDefault(); const t = tTwo(e.touches); geoZoom(t.m[0], t.m[1], tg.k0 * t.d / tg.d0); geoRot(t.m[0]-tg.m[0], t.m[1]-tg.m[1]); tg.m = t.m; }
-    else if(!tg.multi){ const p = tpos(e.touches[0]); tg.moved = Math.max(tg.moved, Math.hypot(p[0]-tg.s[0], p[1]-tg.s[1])); if(tg.moved>12 && !tg.hinted){ tg.hinted = true; hint("Draai de bol met twee vingers"); } }
-  }, {passive:false});
-  const tend = e=>{
-    if(!tg) return;
-    if(tg.multi){ if(e.touches.length===0){ tg = null; el.classList.remove("drag"); } else if(e.touches.length===1) tg.m = null; return; }
-    const s = tg; tg = null;
-    if(e.type==="touchend" && s.moved < 8 && performance.now()-s.t < 600){ e.preventDefault(); const p = tpos(e.changedTouches[0]); geoTap(p[0], p[1]); }
-  };
-  el.addEventListener("touchend", tend); el.addEventListener("touchcancel", tend);
   el.addEventListener("pointerdown", e=>{
-    if(e.pointerType==="touch") return;   // vingers: zie hierboven
     if(e.target.closest(".geobtn") || !G.ready || (e.pointerType==="mouse" && e.button>0)) return;
     geoStill(); try{ el.setPointerCapture(e.pointerId); }catch(_){}
     const p = pos(e); pts.set(e.pointerId, p);
@@ -4568,7 +4563,7 @@ function geoBtn(z){
   const step = t => { const u = Math.min(1,(t-t0)/250); G.k = Math.exp(Math.log(k0)+(Math.log(k)-Math.log(k0))*u*(2-u)); geoProj(); geoDraw(); G.anim = u<1 ? requestAnimationFrame(step) : 0; };
   G.anim = requestAnimationFrame(step);
 }
-const geoMapHtml = () => `<div class="geo" id="geo" tabindex="0" aria-label="Wereldbol. Sleep om te draaien (op een gsm met twee vingers), zoom met de knoppen, knijpen of Ctrl + scrollen, tik op een land of stad."><div class="geoload" id="geoload">Kaart laden...</div><canvas id="geocv" hidden></canvas>`
+const geoMapHtml = () => `<div class="geo" id="geo" tabindex="0" aria-label="Wereldbol. Sleep om te draaien, zoom met de knoppen, knijpen of Ctrl + scrollen, tik op een land of stad."><div class="geoload" id="geoload">Kaart laden...</div><canvas id="geocv" hidden></canvas>`
   + `<div class="geobtn"><button type="button" data-geoz="in" aria-label="Inzoomen">+</button><button type="button" data-geoz="out" aria-label="Uitzoomen">&minus;</button><button type="button" data-geoz="reset">Reset</button></div></div>`;
 function geoMount(then){
   G.el = $("geo"); G.cv = $("geocv"); geoBind();

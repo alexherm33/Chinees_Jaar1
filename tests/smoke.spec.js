@@ -1004,10 +1004,47 @@ test("Fouten oefenen als kaarten: alle fouten (ook grammatica en getallen) in é
   for (const b of await page.locator("[data-deck]").all()) await expect(b).toHaveAttribute("aria-pressed", "false");
   expect(await hz(page, "D.length")).toBe(r.cards.length);
   await expect(page.locator("#list .it")).toHaveCount(r.cards.length);
-  // terug naar gewone kaarten met Tekens
-  await page.locator('[data-deck="c"]').click();
+  // duidelijke balk bovenaan Kaarten; "fout" wordt nooit bewaard
+  await expect(page.locator("#foutbar")).toContainText("Je oefent je 5 fouten van deze ronde");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("hz-pref")).les)).not.toBe("fout");
+  // weg uit Kaarten: Memory en Toets hebben weer de gewone selectie (alle tekens)
+  await page.locator('#tabs [data-tab="spel"]').click();
+  await page.locator('#subnav [data-gview="mem"]').click();
+  await expect(exv(page)).toContainText("Tekens, alles (48 kaarten)".replace("48", String(await hz(page, "DK.c.length"))));
+  await page.goto("/#oefenen/toets");
+  await expect(exv(page)).not.toContainText("Fouten van deze ronde");
+  expect(await hz(page, "pool().length")).toBe(await hz(page, "DK.c.length"));
+  // terug naar Kaarten: ook daar weer alles, zonder balk
+  await page.locator('[data-view="cards"]').click();
+  await expect(page.locator("#foutbar")).toBeHidden();
   await expect(page.locator("#lesbtn")).not.toContainText("Fouten van deze ronde");
-  expect(await hz(page, "D===DK.c")).toBe(true);
+});
+
+test("Fouten van deze ronde: na herladen weg; alles gedaan = Klaar met je fouten!, knop terug naar alle kaarten", async ({ page }) => {
+  await page.goto("/#vandaag");
+  await hz(page, `(()=>{ const items = ["五","三"].map(h=>({d:DK.c.find(x=>x.hz===h)}));
+    stopEx(); ex = {kind:"mix", items, i:2, ok:0, wrong: items.map(q=>({q, d:q.d, got:"x"})), t0:Date.now()}; results(); })()`);
+  await exv(page).locator("#exhard").click();
+  await expect(page.locator("#foutbar")).toContainText("Je oefent je 2 fouten van deze ronde");
+  // beide kaarten op Ken ik: klaar
+  for (let i = 0; i < 2; i++) { await page.locator("#flipbtn").click(); await page.locator("#r3").click(); }
+  await expect(page.locator("#donetitle")).toHaveText("Klaar met je fouten!");
+  await expect(page.locator("#again")).toBeHidden();
+  await expect(page.locator("#foutbar")).toBeHidden(); // maar één knop terug
+  await page.locator("#foutdone").click();
+  await expect(page.locator("#foutbar")).toBeHidden();
+  expect(await hz(page, "st.les")).toBe("all");
+  await expect(page.locator("#flipbtn")).toBeVisible();
+  // opnieuw starten en herladen: de gewone selectie is terug
+  await page.goto("/#vandaag");
+  await hz(page, `(()=>{ const items = [{d:DK.c.find(x=>x.hz==="五")}];
+    stopEx(); ex = {kind:"mix", items, i:1, ok:0, wrong: items.map(q=>({q, d:q.d, got:"x"})), t0:Date.now()}; results(); })()`);
+  await exv(page).locator("#exhard").click();
+  await expect(page.locator("#foutbar")).toContainText("Je oefent je fout van deze ronde");
+  await page.locator("#foutend").isVisible();
+  await page.reload();
+  await expect(page.locator("#foutbar")).toBeHidden();
+  expect(await hz(page, "st.les")).toBe("all");
 });
 
 test("Toets: de score bovenaan telt meteen mee bij Juist!", async ({ page }) => {
@@ -1098,7 +1135,7 @@ test("Wereld: muiswiel scrolt de pagina, Ctrl + wiel zoomt", async ({ page }) =>
   await page.setViewportSize({ width: 1000, height: 600 });
   await page.goto("/#spelen/wereld");
   await expect(page.locator("#geocv")).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator("#geo")).toHaveCSS("touch-action", "pan-x pan-y");
+  await expect(page.locator("#geo")).toHaveCSS("touch-action", "none");
   await page.locator("#geo").evaluate((e) => e.scrollIntoView({ block: "center" }));
   // de bol mag het wiel niet tegenhouden (anders scrolt de pagina niet)
   await page.evaluate(() => addEventListener("wheel", (e) => { window.__wheelBlocked = e.defaultPrevented; }));
@@ -1166,5 +1203,37 @@ test.describe("gsm (375 x 812): plaats van Tekens/Woorden, knoppen, grammaticazi
     const last = await exv(page).locator(".opt").last().boundingBox();
     const tabs = await page.locator("#tabs").boundingBox();
     expect(last.y + last.height).toBeLessThanOrEqual(tabs.y);
+  });
+});
+
+// ---------- 26. Wereld op een gsm: één vinger draait de bol, naast de bol scrolt de pagina ----------
+test.describe("gsm (375 x 812): Wereld met de vinger", () => {
+  test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+  test("Wereld: 1 vinger op de bol draait (pagina blijft staan), naast de bol scrolt de pagina, bol max. 70% hoog", async ({ page }) => {
+    await page.goto("/#spelen/wereld");
+    await expect(page.locator("#geocv")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("#geo")).toHaveCSS("touch-action", "none");
+    const geo = page.locator("#geo");
+    expect((await geo.boundingBox()).height).toBeLessThanOrEqual(812 * 0.7 + 1);
+    // echte aanraking met één vinger (touchStart, touchMove, touchEnd via Chromium)
+    const cdp = await page.context().newCDPSession(page);
+    const drag = async (x, y, dx, dy) => {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      for (let i = 1; i <= 10; i++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + dx * i / 10, y: y + dy * i / 10 }] }); await page.waitForTimeout(16); }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await page.waitForTimeout(300);
+    };
+    await page.evaluate(() => scrollTo(0, 0));
+    let b = await geo.boundingBox();
+    const y0 = await page.evaluate(() => scrollY), r0 = await hz(page, "JSON.stringify(G.rot)");
+    await drag(Math.round(b.x + b.width / 2), Math.round(b.y + b.height / 2), -100, -60);
+    expect(await hz(page, "JSON.stringify(G.rot)"), "1 vinger op de bol draait de bol").not.toBe(r0);
+    expect(await page.evaluate(() => scrollY), "en de pagina scrolt niet mee").toBe(y0);
+    // in de rand naast de bol: de pagina scrolt (en de bol draait niet)
+    const r1 = await hz(page, "JSON.stringify(G.rot)");
+    expect(await page.evaluate(([x, y]) => !document.elementFromPoint(x, y).closest("#geo"), [6, Math.round(b.y + b.height / 2)])).toBe(true);
+    await drag(6, Math.round(b.y + b.height / 2), 0, -200);
+    expect(await page.evaluate(() => scrollY), "naast de bol scrolt de pagina").toBeGreaterThan(y0);
+    expect(await hz(page, "JSON.stringify(G.rot)")).toBe(r1);
   });
 });
