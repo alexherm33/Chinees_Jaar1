@@ -96,6 +96,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* Tekens/Woorden en de vraagrichting op een rij */
 .selrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin-top:10px}
 .selrow>.bar{margin-top:0}
+.fxvol{display:flex;align-items:center;gap:14px;margin-top:10px}
+.fxvol input{flex:1;min-width:0;height:32px;accent-color:var(--red);cursor:pointer}
+.fxvol output{min-width:3.2ch;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 /* knop "Les: Familie" en het paneel met alle lessen (dicht tot je op de knop tikt) */
 .lesbtn{min-height:48px;padding:0 14px 0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;display:inline-flex;align-items:center;gap:5px}
 .lesbtn>span{color:var(--mut);font-weight:600}
@@ -619,7 +622,7 @@ const GOALS = [5,10,20,30];
 const goal = () => GOALS.includes(+st.goal) ? +st.goal : 10;
 let days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0});
 let hist = store.get("hz-hist",{});   // per dag: hoeveel kaarten of antwoorden (voor de kalender bij Vandaag)
-const ST_DEF = {deck:"c",les:"all",mode:"nl",view:"today",lastOef:"cards",numc:"mix",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",goal:10,autoplay:0,tmix:false,gview:"mem",glab:"hz",fx:true,gpair:"nl",ppy:true,zview:"read",rpd:0,rpr:"B",rpl:"text"};
+const ST_DEF = {deck:"c",les:"all",mode:"nl",view:"today",lastOef:"cards",numc:"mix",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",goal:10,autoplay:0,tmix:false,gview:"mem",glab:"hz",fx:true,fxvol:50,gpair:"nl",ppy:true,zview:"read",rpd:0,rpr:"B",rpl:"text"};
 let st = Object.assign({}, ST_DEF, store.get("hz-pref",{}));
 if(!DK[st.deck]) st.deck="c"; D = DK[st.deck];
 if(st.les!=="all" && !(st.les==="hard" ? D.some(d=>hard.has(d.id)) : st.les==="due" ? D.some(isDue) : D.some(d=>d.les===st.les))) st.les="all";
@@ -681,6 +684,8 @@ function cycleTheme(){ setTheme({auto:"light", light:"dark", dark:"auto"}[st.the
 // playFx("good"|"bad"|"done") speelt het effect en geeft terug hoeveel ms je moet wachten voor er een Chinees woord mag
 // klinken (het effect + 250 ms). Effecten na elkaar komen in een rij, nooit door elkaar.
 let fxCtx = null, fxEnd = 0, fxGoal = false;
+// volume 0-100 (schuifje in Instellingen; 0 = uit, 50 = standaard). Wie vroeger "Uit" koos, blijft uit.
+const fxVol = () => st.fx===false ? 0 : Math.max(0, Math.min(100, +st.fxvol || 0));
 // de AudioContext pas maken bij de eerste tik (een iPhone laat anders geen geluid toe)
 function fxUnlock(){
   if(!fxCtx){ const A = window.AudioContext || window.webkitAudioContext; if(!A) return;
@@ -689,7 +694,7 @@ function fxUnlock(){
 }
 for(const ev of ["pointerdown","touchend","keydown"]) addEventListener(ev, fxUnlock, {capture:true, passive:true});
 function fxNotes(kind, t0){
-  const c = fxCtx, out = c.createGain(); out.gain.value = .15; out.connect(c.destination);
+  const c = fxCtx, out = c.createGain(); out.gain.value = .3 * fxVol() / 100; out.connect(c.destination);
   const tone = (f, s, len, type, f2, vol=.8) => {
     const o = c.createOscillator(), g = c.createGain(), a = t0+s;
     o.type = type; o.frequency.setValueAtTime(f, a); if(f2) o.frequency.exponentialRampToValueAtTime(f2, a+len);
@@ -697,6 +702,7 @@ function fxNotes(kind, t0){
     o.connect(g); g.connect(out); o.start(a); o.stop(a+len+.02);
   };
   if(kind==="good"){ tone(880, 0, .14, "sine"); tone(1318.5, .07, .21, "sine"); return t0 + .3; }            // zacht "ding" omhoog
+  if(kind==="mid"){ tone(660, 0, .18, "sine", 0, .6); return t0 + .2; }                                     // Bijna: kort en neutraal
   if(kind==="bad"){ tone(190, 0, .24, "triangle", 95, .9); tone(95, 0, .26, "sine", 70, .6); return t0 + .28; }  // laag "bonk"
   if(kind==="done"){ tone(523.25, 0, .17, "sine"); tone(659.25, .13, .17, "sine"); tone(783.99, .26, .5, "sine"); return t0 + .78; }  // do-mi-sol
   return t0;
@@ -704,7 +710,7 @@ function fxNotes(kind, t0){
 // "none": speelt niets, behalve een klaar-geluidje als je net je dagdoel haalde
 function playFx(kind){
   const goalNow = fxGoal; if(kind!=="done") fxGoal = false;
-  if(st.fx===false || !fxCtx || (kind==="none" && !goalNow)) return 0;
+  if(!fxVol() || !fxCtx || (kind==="none" && !goalNow)) return 0;
   const c = fxCtx; if(c.state==="suspended") c.resume().catch(()=>{});
   let t = Math.max(c.currentTime + .02, fxEnd);
   t = fxNotes(kind, t);
@@ -726,8 +732,8 @@ function setRender(){
     + GOALS.map(n=>c("goal", n, n, goal()===n)).join("") + `</div></section>`;
   h += `<section class="setsec"><h3>Uitspraak</h3><p>Meteen afspelen als je een kaart omdraait.</p><div class="bar">`
     + [["0","Uit"],["1","Normaal"],["0.6","Langzaam"]].map(([v,n])=>c("auto", v, n, String(+st.autoplay||0)===v)).join("") + `</div></section>`;
-  h += `<section class="setsec"><h3>Geluidseffecten</h3><p>Een zacht geluidje bij juist, fout en als je klaar bent.</p><div class="bar">`
-    + c("fx", 1, "Aan", st.fx!==false) + c("fx", 0, "Uit", st.fx===false) + `</div></section>`;
+  h += `<section class="setsec"><h3>Geluidseffecten</h3><p>Een zacht geluidje bij juist, fout en als je klaar bent. Helemaal links is uit.</p>`
+    + `<div class="fxvol"><input type="range" id="fxvol" min="0" max="100" step="5" value="${fxVol()}" aria-label="Volume van de geluidseffecten"><output id="fxvolv">${fxVol() ? fxVol() : "uit"}</output></div></section>`;
   if(IOS && SR){
     let kb = false, test = false; try{ kb = localStorage.getItem("hz-reload")==="no"; test = localStorage.getItem("hz-test")==="1"; }catch(e){}
     h += `<section class="setsec"><h3>Inspreken op iPhone</h3><p>${kb ? "Na de eerste keer spreek je in via het microfoontje van je toetsenbord. Heeft Apple de bug opgelost? Probeer dan opnieuw met de knop."
@@ -741,11 +747,15 @@ function setApply(k, v){
   if(k==="theme") setTheme(v);
   else if(k==="goal"){ st.goal = +v; store.set("hz-pref",st); showStreak(); }
   else if(k==="auto"){ st.autoplay = +v; store.set("hz-pref",st); }
-  else if(k==="fx"){ st.fx = v==="1"; store.set("hz-pref",st); if(st.fx){ fxUnlock(); playFx("good"); } }
+
   else if(k==="iosreset"){ try{ localStorage.removeItem("hz-reload"); localStorage.removeItem("hz-kbtip"); }catch(e){} if($("dsay") && !srObj) setDictBtn(false); }
   else if(k==="test"){ try{ localStorage.setItem("hz-test", v); }catch(e){} const g = $("ddiag"); if(g) g.hidden = v!=="1"; }
   setRender();
 }
+// volume-schuifje: getal meteen aanpassen; bij loslaten bewaren en een voorbeeld laten horen
+document.addEventListener("input", e=>{ if(e.target.id==="fxvol"){ const v = +e.target.value; $("fxvolv").textContent = v ? v : "uit"; } });
+document.addEventListener("change", e=>{ if(e.target.id!=="fxvol") return;
+  st.fxvol = +e.target.value; st.fx = st.fxvol > 0; store.set("hz-pref", st); fxUnlock(); playFx("good"); });
 // tik naast het venster = sluiten
 $("setdlg").addEventListener("click", e => { if(e.target.id==="setdlg") e.target.close(); });
 function setTheme(v){
@@ -943,7 +953,7 @@ function rate(r){
   if(!cur||!flipped) return;
   if(r===1) queue.splice(Math.min(3,queue.length),0,cur);
   if(r===2) queue.splice(Math.min(8,queue.length),0,cur);
-  srsSet(cur, r); practiced();
+  srsSet(cur, r); practiced(); playFx(r===3 ? "good" : r===1 ? "bad" : "mid");
   const was=st.les; chips(); if(was!==st.les){ build(); return; }
   next(); cardInView();
 }
