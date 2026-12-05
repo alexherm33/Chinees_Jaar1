@@ -18,7 +18,13 @@ test.beforeEach(async ({ page }) => {
     try {
       localStorage.setItem("hz-intro", "1"); // geen uitleg bij het eerste bezoek
       localStorage.setItem("hz-test", "1"); // window.__hz: de test mag de app bekijken
+      // Lichte modus: geen vraag "Gaat het traag?" (de testcomputer kan traag zijn) ...
+      if (!localStorage.getItem("hz-liteask")) localStorage.setItem("hz-liteask", "no");
     } catch (e) {}
+    // ... en een gewoon toestel (geen databesparing, genoeg geheugen), zodat Automatisch = uit, ook op de server van GitHub.
+    // Een test kan dit daarna met een eigen addInitScript veranderen (configurable).
+    Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => 8, configurable: true });
+    Object.defineProperty(Navigator.prototype, "connection", { get: () => ({ saveData: false }), configurable: true });
   });
   // alles buiten de eigen server (Cloudflare-statistieken, MyMemory) leeg beantwoorden:
   // geen bezoekjes in de statistieken en geen afhankelijkheid van andere diensten
@@ -1236,4 +1242,151 @@ test.describe("gsm (375 x 812): Wereld met de vinger", () => {
     expect(await page.evaluate(() => scrollY), "naast de bol scrolt de pagina").toBeGreaterThan(y0);
     expect(await hz(page, "JSON.stringify(G.rot)")).toBe(r1);
   });
+});
+
+// ---------- 27. Lichte modus (Instellingen): voor trage toestellen en weinig mobiele data ----------
+const isLite = (page) => page.evaluate(() => document.documentElement.classList.contains("lite"));
+const liteOn = (page) => page.addInitScript(() => localStorage.setItem("hz-pref", JSON.stringify({ lite: "on" })));
+
+test("Lichte modus: Automatisch, Uit, Aan; Aan = geen patroon, schaduw of animatie, trekvolgorde pas bij de knop", async ({ page }) => {
+  await open(page);
+  expect(await isLite(page), "gewoon toestel: Automatisch = uit").toBe(false);
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundImage)).not.toBe("none");
+  await page.locator("#setbtn").click();
+  const sec = page.locator("#lite");
+  await expect(sec).toContainText("Voor trage of oudere gsm's en weinig mobiele data.");
+  await expect(sec.locator('[data-set="lite"][aria-pressed="true"]')).toHaveText("Automatisch");
+  await expect(page.locator("#litenow")).toContainText("uit op dit toestel");
+  await sec.locator('[data-set="lite"][data-v="on"]').click();
+  expect(await isLite(page)).toBe(true);
+  await expect(page.locator("#litechip"), "zelf aangezet: geen chip in de kop").toBeHidden();
+  await page.locator("#setclose").click();
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundImage)).toBe("none");
+  expect(await page.locator(".face").first().evaluate((e) => getComputedStyle(e).boxShadow)).toBe("none");
+  expect(await hz(page, "AU.preload"), "geen audio vooraf laden").toBe("none");
+  // na herladen meteen licht (het scriptje bovenaan, nog voor de rest)
+  await page.reload();
+  expect(await isLite(page)).toBe(true);
+  // Kaarten: het teken staat er meteen; de trekvolgorde speelt pas bij de knop Trekvolgorde
+  await tab(page, "oef");
+  await page.locator('#subnav [data-view="cards"]').click();
+  await expect.poll(() => hz(page, "!!W")).toBe(true);
+  await hz(page, "W.animateCharacter = () => { window.__anim = (window.__anim||0) + 1; }; 0");
+  await page.locator("#flipbtn").click();
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => window.__anim || 0), "geen animatie bij het omdraaien").toBe(0);
+  await page.locator("#play").click();
+  expect(await page.evaluate(() => window.__anim || 0)).toBe(1);
+});
+
+test("Lichte modus Automatisch: aan bij databesparing, 1 GB geheugen of 2G-internet, met chip in de kop naar de instelling", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => 1, configurable: true }));
+  await open(page);
+  expect(await isLite(page)).toBe(true);
+  const chip = page.locator("#litechip");
+  await expect(chip).toBeVisible();
+  await expect(chip).toHaveText("Lichte modus aan");
+  await chip.click();
+  await expect(page.locator("#setdlg")).toBeVisible();
+  await expect(page.locator("#litenow")).toContainText("Nu aan");
+  await page.locator('#lite [data-set="lite"][data-v="off"]').click();
+  expect(await isLite(page)).toBe(false);
+  await expect(chip).toBeHidden();
+  // databesparing telt ook; 4 kernen of 2 GB niet
+  expect(await page.evaluate(() => { Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => 2, configurable: true });
+    Object.defineProperty(Navigator.prototype, "hardwareConcurrency", { get: () => 2, configurable: true }); return hzLiteAuto(); })).toBe(false);
+  expect(await page.evaluate(() => { Object.defineProperty(Navigator.prototype, "connection", { get: () => ({ saveData: true }), configurable: true }); return hzLiteAuto(); })).toBe(true);
+  // heel traag internet (Chrome en Edge): 2G en trager wel, 3G niet
+  const net = (t) => page.evaluate((t) => { Object.defineProperty(Navigator.prototype, "connection", { get: () => ({ saveData: false, effectiveType: t }), configurable: true }); return hzLiteAuto(); }, t);
+  expect(await net("slow-2g")).toBe(true);
+  expect(await net("2g")).toBe(true);
+  expect(await net("3g")).toBe(false);
+  expect(await net("4g")).toBe(false);
+});
+
+test("Lichte modus Automatisch: het internet wordt heel traag, dan gaat hij aan; weer snel, dan uit", async ({ page }) => {
+  await page.addInitScript(() => {
+    const c = new EventTarget(); c.saveData = false; c.effectiveType = "4g"; window.__net = c;
+    Object.defineProperty(Navigator.prototype, "connection", { get: () => c, configurable: true });
+  });
+  await open(page);
+  expect(await isLite(page)).toBe(false);
+  await page.evaluate(() => { __net.effectiveType = "2g"; __net.dispatchEvent(new Event("change")); });
+  expect(await isLite(page)).toBe(true);
+  await expect(page.locator("#litechip")).toBeVisible();
+  await page.evaluate(() => { __net.effectiveType = "4g"; __net.dispatchEvent(new Event("change")); });
+  expect(await isLite(page)).toBe(false);
+  await expect(page.locator("#litechip")).toBeHidden();
+  // zelf op Uit gezet: dan verandert traag internet niets
+  await hz(page, "st.lite = 'off'; 0");
+  await page.evaluate(() => { __net.effectiveType = "slow-2g"; __net.dispatchEvent(new Event("change")); });
+  expect(await isLite(page)).toBe(false);
+});
+
+test("Lichte modus: Wereld zonder bol (geo.js en world.json niet geladen), lijst met vlaggen, vragen tot het eindscherm", async ({ page }) => {
+  await liteOn(page);
+  const geo = [];
+  page.on("request", (r) => { if (/geo\.js|world\.json/.test(r.url())) geo.push(r.url()); });
+  await open(page);
+  await tab(page, "spel");
+  await page.locator('#subnav [data-gview="geo"]').click();
+  const ex = exv(page);
+  await expect(ex.locator("#glist .gpl")).toHaveCount(await hz(page, "geoPlaces().length"));
+  await expect(ex.locator("canvas")).toHaveCount(0);
+  await ex.locator("#glist .gpl").first().click();
+  await expect(ex.locator("#geoinfo .gbig")).toBeVisible();
+  await ex.locator("#exstart").click();
+  for (let i = 0; i < 10; i++) {
+    await expect(ex.locator(".opt:not([disabled])").first()).toBeVisible();
+    const k = await hz(page, "ex.items[ex.i].opts.indexOf(ex.items[ex.i].ans)");
+    // de eerste vraag fout: dan zegt hij hoe ver het ernaast ligt
+    await ex.locator(`[data-opt="${i === 0 ? (k + 1) % 4 : k}"]`).click();
+    if (i === 0) await expect(ex.locator("#fb")).toContainText("km verder");
+    await ex.locator("#exnext").click();
+  }
+  await expect(ex.locator(".res h2")).toHaveText("9 / 10");
+  expect(geo, "geen bol geladen").toEqual([]);
+});
+
+test("Lichte modus: Gaat het traag? één keer vragen; Nee wordt onthouden, Aanzetten zet hem aan", async ({ page }) => {
+  await page.addInitScript(() => { if (!sessionStorage.getItem("t")) { localStorage.removeItem("hz-liteask"); sessionStorage.setItem("t", "1"); } });
+  await open(page);
+  // de meting zelf: 3 seconden beelden tellen
+  await hz(page, "fpsProbe(); 0");
+  await expect.poll(() => page.evaluate(() => window.__fps || 0), { timeout: 8000 }).toBeGreaterThan(0);
+  await page.evaluate(() => { document.getElementById("litebar")?.remove(); localStorage.removeItem("hz-liteask"); });
+  const bar = page.locator("#litebar");
+  await hz(page, "fpsDone(40); 0");
+  await expect(bar, "vlot genoeg: niets vragen").toHaveCount(0);
+  await hz(page, "fpsDone(12); 0");
+  await expect(bar).toContainText("Gaat het traag? Lichte modus aanzetten");
+  await bar.getByRole("button", { name: "Nee, bedankt" }).click();
+  await expect(bar).toHaveCount(0);
+  await page.reload();
+  await hz(page, "fpsDone(12); 0");
+  await expect(bar, "na Nee nooit meer").toHaveCount(0);
+  await page.evaluate(() => localStorage.removeItem("hz-liteask"));
+  await hz(page, "fpsDone(12); 0");
+  await bar.getByRole("button", { name: "Aanzetten" }).click();
+  expect(await isLite(page)).toBe(true);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("hz-pref")).lite)).toBe("on");
+  expect(await page.evaluate(() => localStorage.getItem("hz-liteask"))).toBe("yes");
+});
+
+test("Lichte modus: Opzoeken zoekt pas bij Enter; alle audio bewaren zegt eerst hoeveel MB", async ({ page }) => {
+  await liteOn(page);
+  const dict = [];
+  page.on("request", (r) => { if (r.url().includes("/dict/")) dict.push(r.url()); });
+  await open(page);
+  await tab(page, "dict");
+  await expect(exv(page).locator("#dlite")).toContainText("Enter");
+  await exv(page).locator("#dq").fill("mingzi");
+  await page.waitForTimeout(800);
+  expect(dict, "niets tijdens het typen").toEqual([]);
+  await exv(page).locator("#dq").press("Enter");
+  await expect(exv(page).locator("#dres")).toContainText("名字");
+  expect(dict.length).toBeGreaterThan(0);
+  await page.locator("#setbtn").click();
+  await page.locator("#offline").click();
+  await expect(page.locator("#appmsg")).toContainText(/ongeveer \d+ MB/);
 });

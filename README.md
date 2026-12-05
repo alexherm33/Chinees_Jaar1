@@ -150,7 +150,7 @@ laadt alleen de stukken die hij nodig heeft). Komen er nieuwe Chinese tekens in 
 restaurant), draai dan `node tools/make_fonts.js` (Node 18 of nieuwer). De test meldt welke tekens ontbreken.
 Licenties: `site/fonts/OFL-*.txt` (SIL Open Font License).
 
-Met het tandwieltje bovenaan open je de **Instellingen**: licht of donker, het dagdoel
+Met het tandwieltje bovenaan open je de **Instellingen**: licht of donker, de **Lichte modus** (zie hieronder), het dagdoel
 (5, 10, 20 of 30 kaarten), **automatisch afspelen bij omdraaien** (uit, aan of langzaam),
 **Pinyin verbergen** (geen pinyin bij de tekens in Zinnen, het Rollenspel, Grammatica, de Zinpuzzel
 en op de wereldbol, ook als het daar aan staat; bij de antwoorden en in Opzoeken blijft ze staan),
@@ -197,6 +197,17 @@ beginnen met `/`, omdat ze op elk (ook diep) adres kan verschijnen.
 De site is ook als app te installeren (Android: menu > *App installeren*,
 iPhone: Safari > Deel > *Zet op beginscherm*) en werkt dan offline.
 
+**Lichte modus** (Instellingen, onder Weergave): voor trage of oudere gsm's en weinig mobiele data.
+Automatisch (de standaard), Uit of Aan. Automatisch zet hem alleen aan als het toestel data spaart
+(`navigator.connection.saveData`), 1 GB geheugen of minder heeft, of heel traag internet heeft (2G of trager; dat geven
+alleen Chrome en Edge door, Safari en Firefox niet; wordt het internet weer sneller, dan gaat hij vanzelf weer uit); dan staat bovenaan een chip *Lichte modus aan*
+(tik = naar de instelling). Verder meet de app 3 seconden lang hoe vlot het gaat (op de wereldbol en bij het omdraaien
+van een kaart): gemiddeld minder dan 25 beelden per seconde, dan vraagt een balkje één keer *Gaat het traag?*
+(Aanzetten of Nee, bedankt; de keuze wordt onthouden). In de lichte modus:
+Wereld zonder bol (een lijst met vlaggen; de bol, `geo.js` en `world.json`, laadt dan niet; dezelfde vragen als
+keuzevragen), geen animaties, schaduwen of patroon op de achtergrond, de trekvolgorde pas bij de knop Trekvolgorde,
+geluid pas bij Luister, Opzoeken pas bij Enter, en *Alle audio offline bewaren* zegt eerst hoeveel MB het is.
+
 ## Online zetten op GitHub Pages
 
 1. Maak op github.com een nieuwe **public** repository, bijvoorbeeld `hanzi`.
@@ -235,6 +246,10 @@ test, dan gaat er niets online en blijft de vorige versie staan. De test kijkt o
   erachter op dezelfde plaats blijft; dat de wereldbol geen horizontale scrollbalk geeft; dat de balk met
   Kaarten, Toets, ... rechts vervaagt als er nog knoppen zijn, en links nadat je opzij scrolde;
 - de service worker, het manifest en de icoontjes werken;
+- de Lichte modus: Automatisch (aan bij databesparing, 1 GB geheugen of 2G-internet, met de chip in de kop), Uit en Aan; Wereld
+  zonder bol tot het eindscherm, de vraag *Gaat het traag?* (Nee wordt onthouden), Opzoeken pas bij Enter, de
+  waarschuwing in MB bij alle audio bewaren. Elke test doet alsof het een gewoon toestel is (genoeg geheugen, geen
+  databesparing, `hz-liteask` = nee), zodat de lichte modus niet vanzelf aangaat op de server van GitHub;
 - Ongedaan maken, de adressen (#oefenen/toets, Terug en Vooruit), de instellingen Pinyin verbergen,
   automatisch afspelen en Grootte tekens, Oefen je fouten, Chinese tekst aantikken en het
   overzicht met sneltoetsen werken;
@@ -279,7 +294,7 @@ Zie je toch de oude versie, sluit de app dan helemaal af en open ze opnieuw.
 Bij Instellingen staat **Versie**: het nummer van de publicatie, met de datum en het uur
 (GitHub vult dat zelf in, bv. `57 (04-12-2026 21:30)`). Zo zie je of je klasgenoten de nieuwste versie hebben.
 Lokaal geopend staat er *lokaal (nog niet gepubliceerd)*.
-Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v4`, dan `v5`).
+Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v5`, dan `v6`).
 De lettertypes neemt de service worker zelf uit `fonts/fonts.css`: daarvoor hoeft niets te veranderen.
 Verander je een bestaande opname (ander teken in `tools/speak.json`), zet die dan in
 `AUDIO_STALE` in `site/sw.js`: zo gooit de app de oude opname meteen weg. GitHub maakt

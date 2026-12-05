@@ -20,7 +20,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c8102e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#ff5a6a" media="(prefers-color-scheme: dark)">
-<script>try{var p=JSON.parse(localStorage.getItem("hz-pref")||"{}"),t=p.theme,r=document.documentElement;if(t==="light"||t==="dark")r.setAttribute("data-theme",t);if(p.hzs)r.style.setProperty("--hzs",Math.min(140,Math.max(80,+p.hzs))/100);if(p.nopy)r.classList.add("nopy")}catch(e){}</script>
+<script>window.hzLiteAuto=function(){try{var n=navigator,c=n.connection,m=n.deviceMemory;return!!(c&&c.saveData===true)||(m>0&&m<=1)||!!(c&&/^(slow-2g|2g)$/.test(c.effectiveType||""))}catch(e){return false}};try{var p=JSON.parse(localStorage.getItem("hz-pref")||"{}"),t=p.theme,r=document.documentElement,l=p.lite||"auto";if(t==="light"||t==="dark")r.setAttribute("data-theme",t);if(p.hzs)r.style.setProperty("--hzs",Math.min(140,Math.max(80,+p.hzs))/100);if(p.nopy)r.classList.add("nopy");if(l==="on"||l==="auto"&&hzLiteAuto())r.classList.add("lite")}catch(e){}</script>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Chinees">
@@ -261,7 +261,7 @@ body.touring main.wrap{padding-bottom:260px}
 .setend .go{width:100%;max-width:360px;min-height:56px;font-size:18px}
 /* paneel open: de pagina erachter staat vast (iOS scrolt anders de achtergrond) */
 body.locked{position:fixed;left:0;right:0;overflow:hidden}
-.setsec{border-bottom:1px solid var(--line);padding:12px 0 14px}
+.setsec{border-bottom:1px solid var(--line);padding:12px 0 14px;scroll-margin-top:72px}
 .setsec:last-child{border-bottom:0}
 .setsec h3{margin:0 0 4px;font-size:16px;color:var(--ink)}
 .setsec > p{margin:0 0 8px;font-size:14px;color:var(--mut)}
@@ -758,6 +758,28 @@ body.kb .tabs{display:none} body.kb{padding-bottom:0}
 .rpres{font-size:13px;font-weight:700}.rpres.yes{color:#1d9b4a}.rpres.nope{color:var(--red)}
 #rpgo svg{width:20px;height:20px;fill:currentColor;vertical-align:-4px;margin-right:6px}
 #rpgo.listen{animation:recp 1.2s ease-in-out infinite}
+/* Lichte modus (Instellingen > Lichte modus): geen animaties, schaduwen of vervaging, effen achtergrond */
+html.lite body{background-image:none}
+html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.lite .face{background:var(--paper)}
+html.lite .card.lift{scale:none}
+.litechip{display:inline-block;margin-top:8px;font:inherit;font-size:12px;font-weight:700;line-height:1;padding:6px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.65);background:transparent;color:#fff;cursor:pointer;white-space:nowrap}
+.litechip[hidden],.litebar[hidden]{display:none}
+.litebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;width:min(520px,calc(100% - 24px));box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;padding:12px 14px;border-radius:14px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 30px -8px rgba(0,0,0,.35)}
+.litebar span{flex:1 1 100%;text-align:center;font-weight:600}
+.litebar .go{margin:0;padding:8px 18px;font-size:15px}
+@media (max-width:760px){.litebar{bottom:calc(74px + env(safe-area-inset-bottom))}}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0;width:100%;align-self:stretch;box-sizing:border-box}
+.glist h3{grid-column:1/-1;margin:8px 0 0;font-size:15px;color:var(--mut)}
+.gpl{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.gpl[aria-pressed=true]{border-color:var(--red);background:var(--redsoft)}
+.gpl .gpn{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.gpl .gpn small{color:var(--mut)}
+.gflag{font-size:22px;line-height:1;flex:none}
+.gflag:empty{display:none}
+.gplace{display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px;font-weight:700}
+.gplace .gflag{font-size:40px}
+.opt .gflag{font-size:22px;margin-right:6px}
 @media(prefers-reduced-motion:reduce){.card,.card.fly,.face{transition:none}.card.enter{animation:none}.card.lift{scale:none}.say.rec.on,.dsay.on,#rpgo.listen{animation:none}}
 </style>
 </head>
@@ -768,6 +790,7 @@ body.kb .tabs{display:none} body.kb{padding-bottom:0}
   <div class="topr"><span class="streak" id="streak" role="status"></span><button class="themebtn" id="theme" type="button"></button><button class="themebtn" id="setbtn" type="button" aria-label="Instellingen" title="Instellingen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3.3h-4l-.4 2.7a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button></div>
   </div>
   <p class="tsub" id="tsub">48 tekens en 360 woorden uit CHIN1</p>
+  <button type="button" class="litechip" id="litechip" data-openset="lite" title="Naar de instelling Lichte modus" hidden>Lichte modus aan</button>
 </header>
 <nav class="tabs" id="tabs" aria-label="Oefenvorm"></nav>
 <main class="wrap">
@@ -1101,6 +1124,10 @@ function setRender(){
   const c = (k, v, label, on) => `<button class="chip" type="button" data-set="${k}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
   let h = `<section class="setsec"><h3>Weergave</h3><p>Automatisch doet hetzelfde als je gsm of computer.</p><div class="bar">`
     + [["auto","Automatisch"],["light","Licht"],["dark","Donker"]].map(([k,n])=>c("theme", k, n, st.theme===k)).join("") + `</div></section>`;
+  h += `<section class="setsec" id="lite"><h3>Lichte modus</h3><p>Voor trage of oudere gsm's en weinig mobiele data.</p><div class="bar">`
+    + [["auto","Automatisch"],["off","Uit"],["on","Aan"]].map(([k,n])=>c("lite", k, n, liteSet()===k)).join("") + `</div>`
+    + (liteSet()==="auto" ? `<p class="hint" id="litenow">Nu ${liteAuto() ? "aan: je toestel spaart data, heeft weinig geheugen of heel traag internet" : "uit op dit toestel"}.</p>` : "")
+    + `<details class="litemore"><summary>Wat verandert er?</summary><p>Wereld zonder draaiende bol (een lijst met vlaggen, dezelfde vragen). Geen animaties, schaduwen of patroon op de achtergrond. De trekvolgorde speelt pas als je op Trekvolgorde tikt. Geluid laadt pas als je op Luister tikt. Opzoeken zoekt pas als je op Enter drukt.</p></details></section>`;
   h += `<section class="setsec"><h3>Dagdoel</h3><p>Zoveel kaarten of antwoorden per dag. Haal je het elke dag, dan groeit je reeks bovenaan.</p><div class="bar">`
     + GOALS.map(n=>c("goal", n, n, goal()===n)).join("") + `</div></section>`;
   h += `<section class="setsec"><h3>Automatisch afspelen bij omdraaien</h3><p>De uitspraak meteen horen als je een kaart omdraait.</p><div class="bar">`
@@ -1127,6 +1154,7 @@ function setApply(k, v){
   else if(k==="auto"){ st.autoplay = +v; store.set("hz-pref",st); }
   else if(k==="nopy"){ st.nopy = v==="1"; store.set("hz-pref",st); applyLook(); if(!ex && st.view!=="cards") startView(); else if(G.ready) geoReq(); }
 
+  else if(k==="lite"){ st.lite = v; store.set("hz-pref",st); applyLite(); liteBarHide(); if(ex && ex.kind==="geo") stopEx(); if(!ex && st.view!=="cards") startView(); }
   else if(k==="intro"){ $("setdlg").close(); introOpen(); return; }
   else if(k==="tour"){ tourStart(); return; }
   else if(k==="iosreset"){ try{ localStorage.removeItem("hz-reload"); localStorage.removeItem("hz-kbtip"); }catch(e){} if($("dsay") && !srObj) setDictBtn(false); }
@@ -1368,6 +1396,50 @@ document.addEventListener("click", e=>{ const h = e.target.closest && e.target.c
 document.addEventListener("keydown", e=>{ const h = e.target.closest && e.target.closest("[data-hear]"); if(h && (e.key==="Enter" || e.key===" ")){ e.preventDefault(); e.stopPropagation(); hearEl(h); } }, true);
 // één audio-element hergebruiken: dan mag iOS ook afspelen zonder nieuwe tik
 const AU = new Audio(); AU.preload="auto";
+// ---- Lichte modus (Instellingen): voor trage toestellen en weinig mobiele data ----
+// Automatisch = aan als het toestel data spaart (navigator.connection.saveData), 1 GB geheugen of minder heeft, of als
+// het internet heel traag is (effectiveType 2g of slow-2g; dat geven alleen Chrome en Edge door, Safari en Firefox niet)
+// (hzLiteAuto staat in het scriptje bovenaan, zodat de klasse lite er meteen is). Verder meet de app of het traag gaat
+// (fpsProbe) en vraagt dan één keer of de lichte modus aan mag.
+const liteSet = () => ["auto","off","on"].includes(st.lite) ? st.lite : "auto";
+const liteAuto = () => !!(window.hzLiteAuto && hzLiteAuto());
+const lite = () => liteSet()==="on" || (liteSet()==="auto" && liteAuto());
+const calm = () => lite() || matchMedia("(prefers-reduced-motion: reduce)").matches;
+function applyLite(){
+  const on = lite(); document.documentElement.classList.toggle("lite", on);
+  AU.preload = on ? "none" : "auto";   // geluid pas ophalen als je op Luister tikt
+  const b = $("litechip"); if(b) b.hidden = !(on && liteSet()==="auto");
+}
+// het internet wordt trager of weer sneller: bij Automatisch meteen aan- of uitzetten (een lopende oefening blijft zoals ze is)
+try{ const nc = navigator.connection; if(nc && typeof nc.addEventListener==="function") nc.addEventListener("change", ()=>{
+  if(liteSet()!=="auto") return; const was = document.documentElement.classList.contains("lite"); applyLite();
+  if($("setdlg")?.open) setRender();
+  if(was!==lite() && !ex && st.view!=="cards") startView(); }); }catch(e){}
+// Gaat het traag? 3 seconden lang de beelden per seconde tellen (op de wereldbol, bij het omdraaien van een kaart).
+// Gemiddeld minder dan 25: één keer een balkje. "Nee, bedankt" of "Aanzetten" onthouden (hz-liteask), dan nooit meer.
+const LITE_FPS = 25;
+const liteAsked = () => { try{ return !!localStorage.getItem("hz-liteask"); }catch(e){ return true; } };
+function fpsProbe(){
+  if(fpsProbe.on || fpsProbe.done || lite() || liteSet()!=="auto" || document.hidden || liteAsked()) return;
+  fpsProbe.on = true; let n = 0, t0 = 0;
+  const step = t => {
+    if(document.hidden){ fpsProbe.on = false; return; }   // tabblad op de achtergrond: telt niet, later opnieuw
+    if(!t0) t0 = t; n++;
+    if(t - t0 < 3000){ requestAnimationFrame(step); return; }
+    fpsProbe.on = false; fpsProbe.done = true; fpsDone((n-1)*1000/(t-t0));
+  };
+  requestAnimationFrame(step);
+}
+function fpsDone(fps){
+  window.__fps = fps;
+  if(fps >= LITE_FPS || lite() || liteSet()!=="auto" || liteAsked() || $("litebar")) return;
+  document.body.insertAdjacentHTML("beforeend", `<div class="litebar" id="litebar" role="dialog" aria-labelledby="litebart"><span id="litebart">Gaat het traag? Lichte modus aanzetten</span><button class="go" type="button" id="liteyes">Aanzetten</button><button class="chip" type="button" id="liteno">Nee, bedankt</button></div>`);
+  $("liteyes").addEventListener("click", ()=>{ try{ localStorage.setItem("hz-liteask", "yes"); }catch(e){}
+    liteBarHide(); st.lite = "on"; store.set("hz-pref", st); applyLite(); if($("setdlg").open) setRender();
+    if(ex && ex.kind==="geo") stopEx(); if(!ex && st.view!=="cards") startView(); });
+  $("liteno").addEventListener("click", ()=>{ try{ localStorage.setItem("hz-liteask", "no"); }catch(e){} liteBarHide(); });
+}
+function liteBarHide(){ $("litebar")?.remove(); }
 function stopSound(){ try{ AU.pause(); }catch(e){} try{ if(speech) speech.cancel(); }catch(e){} }
 function say(rate, btn, d=cur, onend){
   if(!d) return;
@@ -1489,7 +1561,9 @@ function flip(){ if(!cur) return; flipped=!flipped; const c=$("card"); c.classLi
   c.classList.add("lift"); clearTimeout(flip.t); flip.t=setTimeout(()=>{ c.classList.remove("lift"); swFits(); },250); swFits();
   // instelling: uitspraak meteen afspelen als je omdraait
   if(flipped && +st.autoplay){ const sb = $("back").querySelector("[data-say]"); say(+st.autoplay, sb, cur); }
-  if(W){ if(flipped){ setTimeout(()=>{ if(flipped&&W&&$("quiz")?.getAttribute("aria-pressed")!=="true") W.animateCharacter(); },450); } else endQuiz(); } }
+  if(flipped) fpsProbe();
+  // lichte modus: het teken staat er meteen, de trekvolgorde speelt pas bij de knop Trekvolgorde
+  if(W){ if(flipped){ if(!lite()) setTimeout(()=>{ if(flipped&&W&&$("quiz")?.getAttribute("aria-pressed")!=="true") W.animateCharacter(); },450); } else endQuiz(); } }
 function rateState(){
   // onder elke knop: wanneer de kaart dan terugkomt (FSRS)
   ["r1","r2","r3","r4"].forEach((id,i)=>{ const b = $(id); b.disabled = !flipped; b.querySelector("small").textContent = cur ? fsrsLabel(srs[cur.id], i+1) : ""; }); $("flipbtn").textContent = flipped?"Terug naar de vraag":"Draai om"; }
@@ -1564,7 +1638,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.view){ st.view=t.dataset.view; savePref(); show(); if(!t.closest(".subnav")) window.scrollTo({top:0}); return; }
   if(exClick(t)) return;
   if(t.dataset.deck){st.deck=t.dataset.deck; D=DK[st.deck]; st.les="all"; lesOpen=false; savePref(); chips(); refresh();}
-  else if(t.dataset.ci){ci=+t.dataset.ci; render(); if(flipped&&W) W.animateCharacter();}
+  else if(t.dataset.ci){ci=+t.dataset.ci; render(); if(flipped&&W&&!lite()) W.animateCharacter();}
   else if(t.dataset.lesbtn){ lesShow(!lesOpen); }
   else if(t.dataset.les){st.les=t.dataset.les; deckD(); lesOpen=false; savePref(); chips(); refresh();}
   else if(t.dataset.mode){st.mode=t.dataset.mode; store.set("hz-pref",st); chips(); if(cur){flipped=false;$("card").classList.remove("flip");render();rateState();}}
@@ -1874,7 +1948,8 @@ function exClick(t){
   if(t.dataset.pz){ st.pz = t.dataset.pz; savePref(); puzIntro(); return true; }
   if(t.id==="dsay"){ dictListen(); return true; }
   if(t.dataset.dto){ st.dlang = t.dataset.dto; savePref(); srStop(); dictView(); return true; }   // zelfde zoekterm, andere taal
-  if(t.dataset.glab){ st.glab = t.dataset.glab; savePref(); document.querySelectorAll("[data-glab]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.glab===st.glab)); geoReq(); return true; }
+  if(t.dataset.glab){ st.glab = t.dataset.glab; savePref(); document.querySelectorAll("[data-glab]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.glab===st.glab)); if(lite() && !ex && $("glist")) geoView(); else geoReq(); return true; }
+  if(t.dataset.gpl){ const p = geoPlaces()[+t.dataset.gpl]; if(!p) return true; document.querySelectorAll("[data-gpl]").forEach(b=>b.setAttribute("aria-pressed", b===t)); geoBox(p); return true; }
   if(t.dataset.gmode){ st.gmode = t.dataset.gmode; savePref(); document.querySelectorAll("[data-gmode]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.gmode===st.gmode));
     const h = $("gmodehint"); if(h) h.textContent = geoModeHint(st.gmode); const s = $("exstart"); if(s) s.textContent = geoStartTxt(); return true; }
   if(t.dataset.dlang){ if(st.dlang!==t.dataset.dlang) st.dq = ""; st.dlang = t.dataset.dlang; savePref(); srStop(); dictView(); return true; }
@@ -2123,7 +2198,9 @@ function playKlank(s){
   step();
 }
 document.addEventListener("input", e=>{ if(e.target.id==="kq"){ st.kq = e.target.value; klankList(); } });
-document.addEventListener("input", e=>{ if(e.target.id==="dq"){ clearTimeout(dDeb); const v = e.target.value; dDeb = setTimeout(()=>{ st.dq = v; savePref(); dictLookup(v); }, 350); } });
+// Opzoeken: zoekt al tijdens het typen; in de lichte modus pas bij Enter (zo laadt het woordenboek alleen wat je echt zoekt)
+document.addEventListener("input", e=>{ if(e.target.id==="dq"){ clearTimeout(dDeb); const v = e.target.value; if(lite()){ st.dq = v; savePref(); return; } dDeb = setTimeout(()=>{ st.dq = v; savePref(); dictLookup(v); }, 350); } });
+document.addEventListener("keydown", e=>{ if(e.target.id==="dq" && e.key==="Enter" && !e.isComposing){ e.preventDefault(); clearTimeout(dDeb); const v = e.target.value; st.dq = v; savePref(); dictLookup(v); } });
 
 // ---- 4. Pinyin typen met toonnummers ----
 const TYPE_N = 10;
@@ -2748,7 +2825,7 @@ function dictView(){
   const ph = {zh:"Of typ tekens of pinyin, bv. 名字 of mingzi", nl:"Of typ een woord, bv. fiets", en:"Of typ een woord, bv. bicycle"}[L];
   EXV.innerHTML = `<div class="exbox"><h2 id="dtitle">Opzoeken</h2><div class="bar dlbar"><span class="lbl">Ik zoek in het</span>${DLANG.map(([k,n])=>`<button class="chip" type="button" data-dlang="${k}" aria-pressed="${k===L}">${n}</button>`).join("")}</div><p>${intro}</p>`
     + (SR ? `<button class="go dsay" type="button" id="dsay" aria-pressed="false">${MIC}${iosKb() ? "Inspreken via toetsenbord" : "Zeg een woord"}</button>` : `<p class="hint">Je browser heeft geen spraakherkenning (die zit in Chrome, Edge en Safari). Typ hieronder.</p>`)
-    + `<input class="search" id="dq" type="search" placeholder="${esc(ph)}" aria-label="Woord opzoeken" autocomplete="off" spellcheck="false" lang="${SRLANG[L].slice(0,2)}" value="${esc(st.dq||"")}">`
+    + `<input class="search" id="dq" type="search" placeholder="${esc(ph)}" aria-label="Woord opzoeken" autocomplete="off" spellcheck="false" lang="${SRLANG[L].slice(0,2)}" value="${esc(st.dq||"")}">` + (lite() ? `<p class="hint" id="dlite">Lichte modus: druk op Enter om te zoeken.</p>` : "")
     + `<div class="saymsg" id="dmsg" aria-live="polite"></div>${IOS && SR ? `<div class="saymsg" id="ddiag" style="font-size:.75em;opacity:.75"${localStorage.getItem("hz-test")==="1" ? "" : " hidden"}></div>` + IOS_HELP : ""}</div><div id="dres" aria-live="polite"></div>`
     + `<details class="dsrc"><summary>Bronnen en tips</summary>`
     + (L==="zh" ? "<p>Pinyin mag met of zonder tonen: <i>mingzi</i>, <i>ming2 zi</i> of <i>míngzi</i>. Traditionele tekens worden omgezet. Staat het woord in je lessen, dan zie je ook de Nederlandse betekenis. Klopt het teken niet na het inspreken, zeg dan een heel woord of zinnetje.</p>"
@@ -3765,12 +3842,12 @@ function bouwRender(){
 // het hele teken groot, met de trekken zoals op de kaarten
 function bouwDraw(ch){
   const el = $("bbig"); if(!el || !S[ch] || !window.HanziWriter) return;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, size = el.clientWidth || 150, cs = getComputedStyle(el);
+  const still = calm(), size = el.clientWidth || 150, cs = getComputedStyle(el);
   el.innerHTML = "";
   try{
-    const w = HanziWriter.create(el, ch, {width:size, height:size, padding:Math.round(size*.06), showOutline:true, showCharacter:calm, strokeColor:cs.color, radicalColor:cs.borderTopColor,
+    const w = HanziWriter.create(el, ch, {width:size, height:size, padding:Math.round(size*.06), showOutline:true, showCharacter:still, strokeColor:cs.color, radicalColor:cs.borderTopColor,
       outlineColor:"rgba(140,120,115,.28)", strokeAnimationSpeed:1.6, delayBetweenStrokes:120, charDataLoader:(c,done)=>done(S[c])});
-    if(!calm) w.animateCharacter();
+    if(!still) w.animateCharacter();
   }catch(e){ el.innerHTML = `<span class="hz">${esc(ch)}</span>`; }
 }
 function bouwPick(j){
@@ -4346,7 +4423,8 @@ function geoLearn(p, good){
   if(ex && good && n < GEO_KNOW && m >= GEO_KNOW) (ex.newKnown ||= []).push(p.hz);
 }
 // afstand (km) en richting van a naar b, voor de uitleg na een fout antwoord
-const geoKm = (a, b) => d3.geoDistance(a, b) * 6371;
+const geoKm = (a, b) => { const r = Math.PI/180, x = Math.sin((b[1]-a[1])*r/2)**2 + Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin((b[0]-a[0])*r/2)**2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(x))); };   // grootcirkel, zonder d3 (de lichte modus laadt geo.js niet)
 const kmTxt = km => (km < 100 ? Math.max(10, Math.round(km/10)*10) : Math.round(km/50)*50).toLocaleString("nl-BE");
 function geoDir(a, b){
   const r = Math.PI/180, [l1,f1] = [a[0]*r, a[1]*r], [l2,f2] = [b[0]*r, b[1]*r];
@@ -4472,7 +4550,7 @@ function geoZoom(x, y, k){
   geoReq();
 }
 const geoStill = () => { cancelAnimationFrame(G.anim); G.anim = 0; };
-const geoCalm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const geoCalm = calm;
 // rustig naar een plaats draaien (en zoomen)
 function geoFly(ll, k, ms=700){
   geoStill(); const from = G.rot.slice(), k0 = G.k, ip = d3.geoInterpolate(from, ll), t0 = performance.now();
@@ -4567,7 +4645,7 @@ const geoMapHtml = () => `<div class="geo" id="geo" tabindex="0" aria-label="Wer
   + `<div class="geobtn"><button type="button" data-geoz="in" aria-label="Inzoomen">+</button><button type="button" data-geoz="out" aria-label="Uitzoomen">&minus;</button><button type="button" data-geoz="reset">Reset</button></div></div>`;
 function geoMount(then){
   G.el = $("geo"); G.cv = $("geocv"); geoBind();
-  geoLoad().then(()=>{ if(!G.cv.isConnected) return; $("geoload")?.remove(); G.cv.hidden = false; geoSize(); geoDraw(); if(then) then(); })
+  geoLoad().then(()=>{ if(!G.cv.isConnected) return; $("geoload")?.remove(); G.cv.hidden = false; geoSize(); geoDraw(); fpsProbe(); if(then) then(); })
     .catch(()=>{ const l = $("geoload"); if(l) l.textContent = "De kaart kon niet laden. De eerste keer heb je internet nodig."; });
 }
 addEventListener("resize", ()=>{ if(G.ready && G.cv && G.cv.isConnected){ geoSize(); geoDraw(); } });
@@ -4584,7 +4662,10 @@ function geoInfo(hit){
   if(!hit || hit.sea){ G.mark.clear(); geoReq(); box.innerHTML = `<p class="hint">Tik op een gekleurd land of een rood stipje.</p>`; return; }
   G.mark.clear();
   if(hit.f){ G.mark.set(hit.f.id, "other"); geoReq(); box.innerHTML = `<p class="hint">Dit land (${esc(hit.f.properties.name)}) zit niet in je lessen. De gekleurde landen wel.</p>`; return; }
-  const p = hit.p, d = p.d; G.mark.set(p.city ? p.hz : p.iso, "sel"); geoReq();
+  const p = hit.p; G.mark.set(p.city ? p.hz : p.iso, "sel"); geoReq(); geoBox(p);
+}
+function geoBox(p){
+  const box = $("geoinfo"), d = p.d; if(!box) return;
   const n = gknow[p.hz]||0, kt = n >= GEO_KNOW ? `<span class="gkn">Gekend</span>` : `<span class="hint">Nog ${GEO_KNOW-n} keer juist bij het oefenen om ${p.city?"deze stad":"dit land"} te kennen.</span>`;
   box.innerHTML = `<div class="hz gbig">${esc(d.hz)}</div><div class="big">${pinC(d.py)}</div><div>${esc(d.nl)}</div>${sayPair(d)}${geoMore(p)}${kt}<button class="chip" type="button" data-dcard="${d.id}">Open de kaart</button>`;
   say(1, null, d);
@@ -4598,13 +4679,36 @@ function geoProg(){
 }
 function geoView(){
   G.labels = true; G.mark.clear(); G.line = null;
-  const lab = geoLab(), gm = st.gmode || "mix";
-  EXV.innerHTML = gnav() + `<div class="exbox"><h2>Wereld</h2><p>Draai de bol en tik op een gekleurd land of een rood stipje.</p>`
+  const lab = geoLab(), gm = st.gmode || "mix", L = lite();
+  EXV.innerHTML = gnav() + `<div class="exbox"><h2>Wereld</h2><p>${L ? "Lichte modus: geen wereldbol, wel alle landen en steden uit je lessen. Tik op een plaats." : "Draai de bol en tik op een gekleurd land of een rood stipje."}</p>`
     + `<div class="bar dlbar"><span class="lbl">Namen in</span>${[["hz","Tekens"],["py","Pinyin"],["both","Allebei"]].map(([k,n])=>`<button class="chip" type="button" data-glab="${k}" aria-pressed="${k===lab}"${st.nopy && k!=="hz" ? ` disabled title="Pinyin staat uit bij Instellingen"` : ""}>${n}</button>`).join("")}</div>`
-    + geoMapHtml() + geoProg() + `<div class="geoinfo" id="geoinfo"><p class="hint">Zoom in voor kleine landen en de steden in België.</p></div>`
+    + (L ? geoListHtml(lab) : geoMapHtml()) + geoProg() + `<div class="geoinfo" id="geoinfo"><p class="hint">${L ? "Tik op een land of stad." : "Zoom in voor kleine landen en de steden in België."}</p></div>`
     + `<div class="bar dlbar gmodes"><span class="lbl">Oefenen</span>${GEO_MODES.map(([k,n])=>`<button class="chip" type="button" data-gmode="${k}" aria-pressed="${k===gm}">${n}</button>`).join("")}</div>`
     + `<p class="hint" id="gmodehint">${geoModeHint(gm)}</p><button class="go" type="button" id="exstart">${geoStartTxt()}</button></div>`;
-  geoMount();
+  if(!L) geoMount();   // de bol (geo.js en world.json) alleen laden zonder lichte modus
+}
+// ---- Wereld in de lichte modus: geen bol, een lijst met vlaggen; dezelfde vragen, als keuzevragen ----
+const GEO_A2 = {"156":"CN","643":"RU","124":"CA","840":"US","036":"AU","356":"IN","818":"EG","250":"FR","724":"ES","276":"DE","380":"IT","392":"JP","764":"TH","826":"GB","410":"KR","528":"NL","056":"BE"};
+const geoIn = p => p.city ? geoPlaces().find(x=>x.hz===p.inn) : p;
+// vlaggen als emoji; Windows tekent die niet (alleen twee letters): dan geen vlag
+function flagsOk(){
+  if(flagsOk.v !== undefined) return flagsOk.v;
+  try{ const c = document.createElement("canvas"); c.width = c.height = 24; const x = c.getContext("2d", {willReadFrequently:true});
+    x.font = "20px sans-serif"; x.textBaseline = "top"; x.fillText(String.fromCodePoint(0x1F1E7, 0x1F1EA), 0, 0);
+    const d = x.getImageData(0, 0, 24, 24).data; flagsOk.v = false;
+    for(let i=0; i<d.length; i+=4) if(d[i+3] > 100 && (Math.abs(d[i]-d[i+1]) > 40 || Math.abs(d[i+1]-d[i+2]) > 40)){ flagsOk.v = true; break; }
+  }catch(e){ flagsOk.v = false; }
+  return flagsOk.v;
+}
+const geoFlag = p => { const a = flagsOk() && GEO_A2[geoIn(p)?.iso]; return a ? String.fromCodePoint(...[...a].map(c=>0x1F1E6 + c.charCodeAt(0) - 65)) : ""; };
+const geoNl = p => p.city ? `${p.d.nl} (${geoIn(p)?.d.nl || ""})` : p.d.nl;
+const geoNlHtml = p => `<span class="gflag" aria-hidden="true">${geoFlag(p)}</span>${esc(geoNl(p))}`;
+const geoName = (p, lab) => lab==="py" ? `<span class="gpy">${pinC(p.d.py)}</span>` : lab==="both" ? `<span class="hz">${esc(p.hz)}</span> <span class="gpy">${pinC(p.d.py)}</span>` : `<span class="hz">${esc(p.hz)}</span>`;
+function geoListHtml(lab){
+  const ps = geoPlaces(), item = i => { const p = ps[i];
+    return `<button type="button" class="gpl" data-gpl="${i}" aria-pressed="false"><span class="gflag" aria-hidden="true">${geoFlag(p)}</span><span class="gpn">${geoName(p, lab)}<small>${esc(geoNl(p))}</small></span></button>`; };
+  const grp = (t, city) => `<h3>${t}</h3>` + ps.map((p,i)=>i).filter(i=>!!ps[i].city===city).map(item).join("");
+  return `<div class="glist" id="glist">${grp("Landen", false)}${grp("Steden", true)}</div>`;
 }
 const geoModeHint = m => ({mix:"Zoek plaatsen op de bol, herken ze, zoek ze op het gehoor en een paar vragen over taal en inwoners.",
   hoor:"Je hoort de naam (zonder tekens of pinyin) en tikt de plaats aan.",
@@ -4617,7 +4721,7 @@ function geoTap(x, y){
 // "hoor" (hoor de naam, tik op de bol), "taal" en "inw" (welke taal / hoe noem je iemand van daar, kies uit 4)
 function geoItem(p, t){
   const ps = geoPlaces(), q = {d:p.d, p, t, sayFb:true};
-  if(t==="welk"){ const o = shuffle(ps.filter(x=>x!==p && x.city===p.city)).slice(0,3); q.opts = shuffle([p,...o]).map(x=>x.d); q.ans = p.d; q.gotText = o=>`${o.hz} (${o.nl})`; }
+  if(t==="welk" || (lite() && (t==="waar" || t==="hoor"))){ const o = shuffle(ps.filter(x=>x!==p && x.city===p.city)).slice(0,3); q.opts = shuffle([p,...o]).map(x=>x.d); q.ans = p.d; q.gotText = o=>`${o.hz} (${o.nl})`; }
   return q;
 }
 // taal- en inwonervragen uit de woorden van je lessen (法国 -> 法语, 法国人)
@@ -4659,7 +4763,7 @@ function geoOpts(q){
 }
 function geoQ(){
   const q = ex.items[ex.i], d = q.d, p = q.p; ex.answered = false; G.labels = false; G.mark.clear(); G.line = null;
-  const what = p.city ? "stad" : "land", dit = `${p.city ? "deze" : "dit"} ${what}`, tap = q.t==="waar" || q.t==="hoor";
+  const L = lite(), what = p.city ? "stad" : "land", dit = `${p.city ? "deze" : "dit"} ${what}`, tap = !L && (q.t==="waar" || q.t==="hoor");
   const name = `<div class="hz gbig">${esc(p.hz)}</div><div class="big">${pinC(p.d.py)}</div>`;
   const top = {
     waar: `<div class="geoq"><div class="hint">Waar ligt ${dit}? Tik erop.</div>${name}${sayPair(d)}</div>`,
@@ -4668,7 +4772,14 @@ function geoQ(){
     taal: `<div class="geoq"><div class="hint">Welke taal spreken ze in ${dit}?</div>${name}</div>`,
     inw:  `<div class="geoq"><div class="hint">Hoe noem je iemand uit ${dit}?</div>${name}</div>`,
   }[q.t];
-  EXV.innerHTML = gnav() + exHead() + `<div class="exbox">${top}${geoMapHtml()}${tap ? "" : geoOpts(q)}<div class="fb" id="fb" aria-live="polite"></div>${nextBtn}<div class="saymsg"></div></div>`;
+  const liteTop = L && {
+    waar: `<div class="geoq"><div class="hint">Welk${p.city?"e":""} ${what} is dit?</div>${name}${sayPair(d)}</div>`,
+    hoor: `<div class="geoq"><div class="hint">Luister: welk${p.city?"e":""} ${what} hoor je?</div>${sayPair(d, "Nog eens")}</div>`,
+    welk: `<div class="geoq"><div class="hint">Hoe heet ${dit} in het Chinees?</div><div class="gplace">${geoNlHtml(p)}</div></div>`,
+  }[q.t];
+  const opts = L && (q.t==="waar" || q.t==="hoor") ? optsHtml(q, o=>geoNlHtml(geoPlaces().find(x=>x.d===o)), "") : tap ? "" : geoOpts(q);
+  EXV.innerHTML = gnav() + exHead() + `<div class="exbox">${liteTop || top}${L ? "" : geoMapHtml()}${opts}<div class="fb" id="fb" aria-live="polite"></div>${nextBtn}<div class="saymsg"></div></div>`;
+  if(L){ if(q.t==="waar" || q.t==="hoor") say(1, null, d); return; }
   geoMount(()=>{
     geoQuizTop();
     if(!tap){ G.mark.set(geoK(p), "sel"); geoFly(p.ll, geoZoomOf(p)); }
@@ -4702,6 +4813,10 @@ function geoAnswer(hit){
 // fout gekozen: de gekozen plaats wordt grijs, met een lijn naar de juiste en hoe ver die uit elkaar liggen
 function geoAfterOpt(){
   const q = ex.items[ex.i], good = q.chosen===q.ans;
+  if(lite()){ if(q.t==="welk" || q.t==="waar" || q.t==="hoor"){ geoLearn(q.p, good);
+      const c = !good && geoPlaces().find(x=>x.d===q.chosen);
+      if(c) $("fb").insertAdjacentHTML("beforeend", `<span>${esc(geoNl(c))} ligt zo'n ${kmTxt(geoKm(c.ll, q.p.ll))} km verder, meer naar het ${geoDir(q.p.ll, c.ll)}.</span>`); }
+    return; }
   if(good) G.mark.set(geoK(q.p), "ok");
   if(q.t!=="welk"){ geoReq(); return; }
   geoLearn(q.p, good);
@@ -4715,7 +4830,7 @@ function geoAfterOpt(){
 function showNext(){
   const nx = $("exnext"); if(!nx || nx.hidden) return;
   const lim = innerHeight - exGap().bottom - 12, b = nx.getBoundingClientRect().bottom;
-  if(b > lim) scrollBy({top: b - lim, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+  if(b > lim) scrollBy({top: b - lim, behavior: calm() ? "instant" : "smooth"});
 }
 // alleen in de testmodus (5x op de titel van Opzoeken tikken): testpagina's mogen de app bekijken
 try{ if(localStorage.getItem("hz-test")==="1") window.__hz = s => eval(s); }catch(_){}
@@ -4751,7 +4866,7 @@ $("bkfile").addEventListener("change", async e=>{
   srs = srsLoad();   // een oude back-up zonder hz-srs wordt hier omgezet uit hz-box
   days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0}); hist = store.get("hz-hist",{}); zhard = new Set(store.get("hz-zhard",[]));  gknow = store.get("hz-geok",{});
   st = Object.assign({}, ST_DEF, store.get("hz-pref",{})); gbest = store.get("hz-gbest",{});
-  applyTheme(); applyLook(); showStreak();
+  applyTheme(); applyLook(); applyLite(); showStreak();
   if(!DK[st.deck]) st.deck = "c"; D = DK[st.deck];
   if(st.les!=="all" && st.les!=="hard" && st.les!=="due" && !D.some(d=>d.les===st.les)) st.les = "all";
   if(!VIEWS.some(v=>v[0]===st.view)) st.view = "today";
@@ -4785,8 +4900,12 @@ async function audioUrls(){
 }
 async function saveOffline(){
   if(!window.caches) return;
-  const b = $("offline"), m = $("appmsg"); b.disabled = true;
+  const b = $("offline"), m = $("appmsg");
   const urls = await audioUrls();
+  // lichte modus: eerst zeggen hoeveel het is (gemiddeld ± 12 kB per opname); nog eens tikken = toch bewaren
+  if(lite() && !saveOffline.ok){ saveOffline.ok = true;
+    m.textContent = `Let op: dat is ongeveer ${Math.max(1, Math.round(urls.length*12/1024))} MB (${urls.length} opnames). Tik nog eens om toch alles te bewaren.`; return; }
+  b.disabled = true;
   let k = 0, done = 0, bad = 0;
   try{
     const c = await caches.open("hanzi-audio");
@@ -4799,7 +4918,7 @@ async function saveOffline(){
   b.disabled = false;
 }
 { const v = $("ver"); if(!/^\d/.test(v.textContent)) v.textContent = "lokaal (nog niet gepubliceerd)"; }
-applyTheme(); applyLook(); showStreak();
+applyTheme(); applyLook(); applyLite(); showStreak();
 if(hashRead()) savePref();   // een link als #oefenen/toets opent meteen dat onderdeel
 // kop en voetregel: aantallen en versie uit de app zelf; #privacy opent Instellingen bij Privacy
 $("tsub").textContent = `${DK.c.length} tekens en ${DK.w.length} woorden uit CHIN1`;
