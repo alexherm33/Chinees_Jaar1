@@ -95,11 +95,28 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen of Oefen
      (duurt een paar minuten)
 
 Met het tandwieltje bovenaan open je de **Instellingen**: licht of donker, het dagdoel
-(5, 10, 20 of 30 kaarten), de uitspraak meteen laten afspelen als je een kaart omdraait,
+(5, 10, 20 of 30 kaarten), **automatisch afspelen bij omdraaien** (uit, aan of langzaam),
+**Pinyin verbergen** (geen pinyin bij de tekens in Zinnen, het Rollenspel, Grammatica, de Zinpuzzel
+en op de wereldbol, ook als het daar aan staat; bij de antwoorden en in Opzoeken blijft ze staan),
+**Grootte tekens** (80 tot 140 %, voor alle Chinese tekst behalve het oefenrooster op de kaart),
 **geluidseffecten** (een zacht geluidje bij juist, fout en als je klaar bent; niet bij Luisteren,
 Tonen en het Rollenspel) en op een iPhone hoe het inspreken gaat. Daar staan ook de **back-up** (een klein
 `.json`-bestand dat je op een ander toestel terugzet), alle audio offline bewaren,
 voortgang wissen en de versie. Voortgang staat alleen in de browser.
+
+Kleine dingen die overal werken:
+
+- **Oefen je fouten**: op het eindscherm van een oefening met fouten start je een ronde met
+  alleen die vragen.
+- **Ongedaan maken**: na een beoordeling bij de kaarten staat er 5 seconden een link (of
+  Ctrl/Cmd+Z) die de kaart en de vorige stand terugzet.
+- **Adres per onderdeel**: bovenaan staat bv. `#oefenen/toets` of `#zinnen/grammatica`. Zo'n link
+  opent meteen dat onderdeel, en Terug en Vooruit van de browser wisselen van tab.
+- **Chinese tekst aantikken** om ze te horen: bij Zinnen, Grammatica, het Rollenspel, Opzoeken,
+  de feedback na een antwoord en de foutenlijst. Een kaart of zin uit de app gebruikt de
+  opname, ander Chinees de stem van je toestel. (In de klankentabel en bij de voorbeeldtonen
+  kon dat al.) Niet bij de vraag zelf, want dan hoor je het antwoord.
+- **?** op de computer toont alle sneltoetsen.
 
 **Jiaojiao**, de dumpling met de rode hoofdband (`site/icons/jiaojiao-stoer.svg`, in de pagina
 getekend door `jiaojiao(mood)`), staat bij Vandaag naast je dagdoel: moe als je vandaag nog niet
@@ -148,7 +165,10 @@ test, dan gaat er niets online en blijft de vorige versie staan. De test kijkt o
 - Opzoeken de juiste woorden geeft (kat, appel, mingzi, 中國);
 - het Rollenspel een juiste zin goed rekent en een zin met een fout teken niet;
 - op een gsm (375 × 812) de kaart en *Draai om* zonder scrollen te zien zijn;
-- de service worker, het manifest en de icoontjes werken.
+- de service worker, het manifest en de icoontjes werken;
+- Ongedaan maken, de adressen (#oefenen/toets, Terug en Vooruit), de instellingen Pinyin verbergen,
+  automatisch afspelen en Grootte tekens, Oefen je fouten, Chinese tekst aantikken en het
+  overzicht met sneltoetsen werken.
 
 Mislukt hij, open dan bij **Actions** de publicatie en download onderaan *testverslag* (screenshots en
 het verslag van Playwright). Mist er audio omdat de dienst van Microsoft even haperde, start de

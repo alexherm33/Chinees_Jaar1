@@ -293,3 +293,150 @@ test("service worker, manifest en icoontjes", async ({ page }) => {
     expect((await r.body()).length, `icoon ${src} niet leeg`).toBeGreaterThan(100);
   }
 });
+
+// ---------- 9. Kaarten: Ongedaan maken (knop en Ctrl/Cmd+Z) ----------
+test("Kaarten: beoordeling ongedaan maken", async ({ page }) => {
+  await open(page);
+  await tab(page, "oef");
+  await page.locator('[data-view="cards"]').click();
+  const state = () => page.evaluate(() => JSON.parse(window.__hz("JSON.stringify({id: cur && cur.id, box, due, hard: [...hard]})")));
+  const undo = page.locator("#undo");
+  await expect(undo).toBeHidden();
+  for (const how of ["knop", "toets"]) {
+    const before = await state();
+    await page.locator("#flipbtn").click();
+    await page.locator("#r3").click(); // Ken ik
+    const after = await state();
+    expect(after.id, "na beoordelen een andere kaart").not.toBe(before.id);
+    await expect(undo).toBeVisible();
+    if (how === "knop") await undo.click();
+    else await page.keyboard.press("ControlOrMeta+z");
+    const back = await state();
+    expect(back, `ongedaan gemaakt met de ${how}: dezelfde kaart en dezelfde stand`).toEqual(before);
+    await expect(undo).toBeHidden();
+  }
+  // na 5 seconden verdwijnt de link vanzelf
+  await page.locator("#flipbtn").click();
+  await page.locator("#r2").click();
+  await expect(undo).toBeVisible();
+  await expect(undo).toBeHidden({ timeout: 7_000 });
+});
+
+// ---------- 10. adres per onderdeel (#tab/onderdeel), Terug en Vooruit ----------
+test("adres: #oefenen/toets opent de Toets, Terug en Vooruit wisselen van tab", async ({ page }) => {
+  await page.goto("/#oefenen/toets");
+  await expect(page.locator('[data-view="test"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(exv(page).locator("h2")).toHaveText("Toets");
+  await tab(page, "zin");
+  await expect(page).toHaveURL(/#zinnen\/(lezen|rollenspel|grammatica)$/);
+  await page.locator('[data-zview="gram"]').first().click();
+  await expect(page).toHaveURL(/#zinnen\/grammatica$/);
+  await tab(page, "spel");
+  await page.locator('[data-gview="geo"]').first().click();
+  await expect(page).toHaveURL(/#spelen\/wereld$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/#spelen\/(memory|zinpuzzel)$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/#zinnen\/grammatica$/);
+  await expect(page.locator('[data-zview="gram"]').first()).toHaveAttribute("aria-pressed", "true");
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveURL(/#oefenen\/toets$/);
+  await expect(page.locator('[data-view="test"]')).toHaveAttribute("aria-pressed", "true");
+  await page.goForward();
+  await expect(page.locator('#tabs [data-tab="zin"]')).toHaveAttribute("aria-pressed", "true");
+  // een link naar een onderdeel na herladen
+  await page.goto("/#spelen/zinpuzzel");
+  await page.reload();
+  await expect(page.locator('[data-gview="puz"]').first()).toHaveAttribute("aria-pressed", "true");
+});
+
+// ---------- 11. Instellingen: Pinyin verbergen, automatisch afspelen, Grootte tekens ----------
+test("Instellingen: pinyin verbergen, afspelen bij omdraaien en grootte tekens", async ({ page }) => {
+  await open(page);
+  await tab(page, "zin"); // Zinnen, Lezen
+  await page.locator('[data-zview="read"]').first().click();
+  const zpy = exv(page).locator(".zpy").first();
+  await expect(zpy).toBeVisible();
+  const size = () => exv(page).locator(".zh").first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  const size0 = await size();
+
+  await page.locator("#setbtn").click();
+  await page.locator('[data-set="nopy"][data-v="1"]').click();
+  await page.locator('[data-set="auto"][data-v="0"]').click();
+  await page.locator('[data-set="auto"][data-v="1"]').click();
+  await page.locator("#hzs").fill("140");
+  await expect(page.locator("#hzsv")).toHaveText("140%");
+  await page.locator("#setclose").click();
+
+  await expect(zpy).toBeHidden();
+  await expect(exv(page).locator('[data-zt="zpy"]')).toBeDisabled(); // de keuze in Zinnen gaat niet meer
+  expect(await size(), "tekens 140%").toBeCloseTo(size0 * 1.4, 0);
+  const pref = await page.evaluate(() => JSON.parse(localStorage.getItem("hz-pref")));
+  expect(pref).toMatchObject({ nopy: true, hzs: 140, autoplay: 1 });
+
+  // blijft na herladen, en afspelen bij omdraaien speelt de opname van de kaart
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/nopy/);
+  expect(await size(), "tekens 140% na herladen").toBeCloseTo(size0 * 1.4, 0);
+  await tab(page, "oef");
+  await page.locator('[data-view="cards"]').click();
+  const req = page.waitForRequest(/\/audio\/[^/]+\.mp3$/);
+  await page.locator("#flipbtn").click();
+  await req;
+
+  // pinyin weer tonen
+  await page.locator("#setbtn").click();
+  await page.locator('[data-set="nopy"][data-v="0"]').click();
+  await page.locator("#setclose").click();
+  await expect(page.locator("html")).not.toHaveClass(/nopy/);
+});
+
+// ---------- 12. eindscherm: Oefen je fouten ----------
+test("eindscherm: Oefen je fouten speelt alleen de foute vragen", async ({ page }) => {
+  await open(page);
+  await tab(page, "oef");
+  await page.locator('[data-view="test"]').click();
+  await exv(page).locator("#exstart").click();
+  await playToEnd(page, "Toets"); // altijd het eerste antwoord: bijna zeker een paar fout
+  const n = +(await exv(page).locator(".res h3").innerText()).match(/\d+/)[0];
+  await exv(page).locator("#exredo").click();
+  await expect(exv(page).locator(".exhead")).toContainText(`Vraag 1 / ${n}`);
+  await playToEnd(page, "Fouten");
+  await expect(exv(page).locator(".res h2")).toContainText(`/ ${n}`);
+});
+
+// ---------- 13. Chinese tekst aantikken om te horen ----------
+test("Chinese tekst in Grammatica, Opzoeken en Zinnen speelt af bij aantikken", async ({ page }) => {
+  await open(page);
+  await tab(page, "zin");
+  await page.locator('[data-zview="gram"]').first().click();
+  await exv(page).locator("details.gram summary").first().click();
+  let req = page.waitForRequest(/\/audio\/s\d+-\d+\.mp3$/);
+  await exv(page).locator(".gline .hz[data-hear]").first().click();
+  await req;
+  await page.locator('[data-zview="read"]').first().click();
+  req = page.waitForRequest(/\/audio\/s\d+-\d+\.mp3$/);
+  await exv(page).locator(".zl .zh[data-hear]").first().click();
+  await req;
+  await tab(page, "dict");
+  await page.locator('[data-dlang="zh"]').click();
+  await page.locator("#dq").fill("mingzi");
+  const w = page.locator("#dres .dhz[data-hear]").first();
+  await expect(w).toHaveText("名字");
+  req = page.waitForRequest(/\/audio\/w\d+\.mp3$/); // 名字 staat in je woordenlijst: de opname
+  await w.click();
+  await req;
+});
+
+// ---------- 14. computer: ? toont de sneltoetsen ----------
+test("? opent het overzicht met sneltoetsen", async ({ page }) => {
+  await open(page);
+  const dlg = page.locator("#keysdlg");
+  await expect(dlg).toBeHidden();
+  await page.keyboard.press("?");
+  await expect(dlg).toBeVisible();
+  await expect(dlg).toContainText(/ongedaan maken/i);
+  await page.keyboard.press("Escape");
+  await expect(dlg).toBeHidden();
+});
