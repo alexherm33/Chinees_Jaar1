@@ -1311,7 +1311,7 @@ $("setdlg").addEventListener("click", e => { if(e.target.id==="setdlg" && !phone
 function setTheme(v){
   st.theme = THEMES[v] ? v : "auto";
   store.set("hz-pref",st); applyTheme();
-  if(st.view==="cards" && cur){ const f=flipped; render(); if(f && W) W.showCharacter(); }
+  if(st.view==="cards" && cur){ const f=flipped; render(); if(f && hw()) W.showCharacter(); }
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function build(){
@@ -1365,7 +1365,7 @@ function render(){
     ? `<div class="facts">${one?"":`<div class="hz hzw${long?" long":""}">${esc(d.hz)}</div>`}<div class="big">${pinC(d.py)}</div>${tonesHtml(d.py)}${sandhiHtml(d)}${sayBtns()}<div class="mean">${esc(d.nl)}</div>${d.ex?`<dl><dt>Let op</dt><dd class="hz">${esc(d.ex)}</dd></dl>`:""}${wordPartsHtml(d)}${d.add?`<div class="addn">Pinyin en betekenis aangevuld, stonden niet op je lijst.</div>`:""}</div>`
     : `<div class="facts"><div class="big">${pinC(d.py)}</div>${tonesHtml(d.py)}${sandhiHtml(d)}${sayBtns()}<div class="mean">${esc(d.nl)}</div><dl>${d.key?`<dt>Opbouw</dt><dd class="hz">${esc(d.key)}</dd>`:""}${sameHtml(d)}<dt>Trekjes</dt><dd>${d.n}</dd>${d.ex?`<dt>Voorbeeld</dt><dd class="hz">${esc(d.ex)}</dd>`:""}${relHtml(d)}</dl></div>`;
   $("back").innerHTML = head+`<div class="backgrid"><div class="sw">${cell}${pick}${ctrl}</div>${facts}</div>`;
-  mkWriter();
+  mkWriterSoon();
 }
 const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
 const sayBtns = () => `<div class="sayrow"><button class="say" type="button" data-say="1" aria-label="Uitspraak afspelen">${SPK}Luister</button><button class="say slow" type="button" data-say="0.6" aria-label="Uitspraak langzaam afspelen">Langzaam</button>${recBtns()}</div><div class="saymsg" aria-live="polite"></div><div class="chkres" aria-live="polite"></div>`;
@@ -1519,8 +1519,13 @@ function tonesHtml(py){
 }
 function sc(d){const ch=cjk(d)[ci]; return ch&&S[ch]?ch:null}
 function msg(t){const m=$("swmsg"); if(m) m.textContent=t}
+// De trekvolgorde (Hanzi Writer) pas maken nadat de kaart op het scherm staat: zo verschijnt een nieuwe kaart
+// sneller op een tragere gsm of tablet. hw() maakt hem meteen als je hem al eerder nodig hebt.
+let wLazy = false, wTok = 0;
+function mkWriterSoon(){ W = null; wLazy = true; const t = ++wTok; requestAnimationFrame(()=>setTimeout(()=>{ if(t===wTok && wLazy){ wLazy = false; mkWriter(); } }, 0)); }
+function hw(){ if(wLazy){ wLazy = false; mkWriter(); } return W; }
 function mkWriter(){
-  W=null; const c=cur&&sc(cur); if(!c||!window.HanziWriter) return;
+  W=null; wLazy=false; const c=cur&&sc(cur); if(!c||!window.HanziWriter) return;
   $("hw").innerHTML="";
   const cell=$("bcell"), size=cell.clientWidth-4, ink=getComputedStyle(cell).color, red=getComputedStyle(cell).borderTopColor;
   try{
@@ -1539,9 +1544,9 @@ function endQuiz(){
   const q=$("quiz"); if(q) q.setAttribute("aria-pressed","false"); msg("");
   if($("bcell")?.classList.contains("big")) setBig(false); else { W.showOutline(); W.showCharacter(); }
 }
-function play(){ if(!W) return; endQuiz(); if(W) W.animateCharacter(); }
+function play(){ if(!hw()) return; endQuiz(); if(W) W.animateCharacter(); }
 function quiz(){
-  if(!W) return; const q=$("quiz"), on=q.getAttribute("aria-pressed")!=="true";
+  if(!hw()) return; const q=$("quiz"), on=q.getAttribute("aria-pressed")!=="true";
   if(!on){ endQuiz(); return; }
   W.cancelQuiz();
   if(phone()) setBig(true);
@@ -1569,7 +1574,7 @@ function flip(){ if(!cur) return; flipped=!flipped; const c=$("card"); c.classLi
   if(flipped && +st.autoplay){ const sb = $("back").querySelector("[data-say]"); say(+st.autoplay, sb, cur); }
   if(flipped) fpsProbe();
   // lichte modus: het teken staat er meteen, de trekvolgorde speelt pas bij de knop Trekvolgorde
-  if(W){ if(flipped){ if(!lite()) setTimeout(()=>{ if(flipped&&W&&$("quiz")?.getAttribute("aria-pressed")!=="true") W.animateCharacter(); },450); } else endQuiz(); } }
+  if(hw()){ if(flipped){ if(!lite()) setTimeout(()=>{ if(flipped&&W&&$("quiz")?.getAttribute("aria-pressed")!=="true") W.animateCharacter(); },450); } else endQuiz(); } }
 function rateState(){
   // onder elke knop: wanneer de kaart dan terugkomt (FSRS)
   ["r1","r2","r3","r4"].forEach((id,i)=>{ const b = $(id); b.disabled = !flipped; b.querySelector("small").textContent = cur ? fsrsLabel(srs[cur.id], i+1) : ""; }); $("flipbtn").textContent = flipped?"Terug naar de vraag":"Draai om"; }
@@ -1644,7 +1649,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.view){ st.view=t.dataset.view; savePref(); show(); if(!t.closest(".subnav")) window.scrollTo({top:0}); return; }
   if(exClick(t)) return;
   if(t.dataset.deck){st.deck=t.dataset.deck; D=DK[st.deck]; st.les="all"; lesOpen=false; savePref(); chips(); refresh();}
-  else if(t.dataset.ci){ci=+t.dataset.ci; render(); if(flipped&&W&&!lite()) W.animateCharacter();}
+  else if(t.dataset.ci){ci=+t.dataset.ci; render(); if(flipped&&hw()&&!lite()) W.animateCharacter();}
   else if(t.dataset.lesbtn){ lesShow(!lesOpen); }
   else if(t.dataset.les){st.les=t.dataset.les; deckD(); lesOpen=false; savePref(); chips(); refresh();}
   else if(t.dataset.mode){st.mode=t.dataset.mode; store.set("hz-pref",st); chips(); if(cur){flipped=false;$("card").classList.remove("flip");render();rateState();}}
@@ -4150,16 +4155,18 @@ document.addEventListener("pointerdown", e=>{
   e.preventDefault(); try{ bxs.setPointerCapture(e.pointerId); }catch(_){}
   const r = bs[b].getBoundingClientRect(), ch = bxs.closest(".srow").dataset.ch, k = {b, p:[[(e.clientX-r.left)/r.width, (e.clientY-r.top)/r.width, inkP(e)]]};
   if(!INK.has(ch)) INK.set(ch, []); INK.get(ch).push(k); inkHist.push(ch);
-  inkCur = {id:e.pointerId, bxs, k, r, c:inkCanvas(bxs)}; inkSeg(inkCur.c, bxs, k, 0); inkBtns();
+  inkCur = {id:e.pointerId, bxs, k, r, c:inkCanvas(bxs), done:1, raf:0}; inkSeg(inkCur.c, bxs, k, 0); inkBtns();
 });
 document.addEventListener("pointermove", e=>{
   if(!inkCur || e.pointerId!==inkCur.id) return;
   e.preventDefault();
-  const {k, r, c, bxs} = inkCur, n = k.p.length, evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+  const cur = inkCur, {k, r} = cur, evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
   for(const v of evs.length ? evs : [e]) k.p.push([(v.clientX-r.left)/r.width, (v.clientY-r.top)/r.width, inkP(v)]);
-  inkSeg(c, bxs, k, n);
+  // één keer tekenen per beeldje: een pen geeft tot 240 punten per seconde, het scherm toont er 60 of 120
+  if(!cur.raf) cur.raf = requestAnimationFrame(()=>inkFlush(cur));
 });
-const inkEnd = e => { if(inkCur && e.pointerId===inkCur.id) inkCur = null; };
+function inkFlush(cur){ cur.raf = 0; if(cur.done < cur.k.p.length){ inkSeg(cur.c, cur.bxs, cur.k, cur.done); cur.done = cur.k.p.length; } }
+const inkEnd = e => { if(inkCur && e.pointerId===inkCur.id){ const cur = inkCur; inkCur = null; if(cur.raf) cancelAnimationFrame(cur.raf); inkFlush(cur); } };
 document.addEventListener("pointerup", inkEnd); document.addEventListener("pointercancel", inkEnd);
 // iPad: de Apple Pencil laat de pagina anders scrollen in plaats van schrijven
 const inkTouch = e => { if(e.target.closest?.(".bxs") && [...e.touches].some(t=>t.touchType==="stylus")) e.preventDefault(); };
