@@ -97,6 +97,16 @@ Tonen en het Rollenspel) en op een iPhone hoe het inspreken gaat. Daar staan ook
 `.json`-bestand dat je op een ander toestel terugzet), alle audio offline bewaren,
 voortgang wissen en de versie. Voortgang staat alleen in de browser.
 
+Wie de site voor het eerst opent, krijgt een korte uitleg in 3 stappen (Vandaag, de kaarten,
+de app installeren). Die staat ook bij Instellingen > Uitleg. Daar staat ook de **Rondleiding
+door alles**: die gaat in 16 stappen langs elk onderdeel (Vandaag, alle oefeningen, Zinnen,
+de spelletjes, Opzoeken en de instellingen) en opent telkens dat scherm, zodat je het meteen
+ziet. Je kunt intussen gewoon op het scherm tikken; stoppen kan altijd (of met Esc).
+
+Deel je de link (WhatsApp, Teams, Smartschool), dan toont die een titel, een korte uitleg en
+het beeld `site/og.png` (1200×630). Verandert het adres van de site, pas dan `og:url` en
+`og:image` bovenaan in `site/index.html` aan.
+
 De site is ook als app te installeren (Android: menu > *App installeren*,
 iPhone: Safari > Deel > *Zet op beginscherm*) en werkt dan offline.
 

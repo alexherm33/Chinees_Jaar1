@@ -3,7 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hanzi flashcards</title>
+<title>Chinees oefenen · CHIN1</title>
+<meta name="description" content="Oefen de tekens en woorden van CHIN1: flashcards, toets, luisteren, tonen, getallen en een wereldbol. Gratis, werkt ook offline.">
+<!-- voorbeeld als je de link deelt (WhatsApp, Teams, Smartschool); het beeld moet een volledig adres hebben -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chinees oefenen">
+<meta property="og:title" content="Chinees oefenen · CHIN1">
+<meta property="og:description" content="Flashcards, toets, tonen, getallen en een wereldbol voor de tekens en woorden uit de les. Gratis, werkt ook offline.">
+<meta property="og:url" content="https://chineesoefenen.be/">
+<meta property="og:image" content="https://chineesoefenen.be/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="汉字 op een rood oefenrooster, met de tekst Chinees oefenen, CHIN1">
+<meta property="og:locale" content="nl_BE">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
 <script>try{var t=JSON.parse(localStorage.getItem("hz-pref")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
@@ -196,6 +209,38 @@ h2.sec{font-size:22px;margin:40px 0 4px}
 /* instellingen */
 .setdlg{border:0;border-radius:18px;padding:0;width:min(560px,calc(100% - 20px));max-height:calc(100% - 20px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .setdlg::backdrop{background:rgba(0,0,0,.45)}
+/* korte uitleg bij het eerste bezoek */
+.introdlg{border:0;border-radius:22px;padding:0;width:min(440px,calc(100% - 32px));background:var(--card);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.4)}
+.introdlg::backdrop{background:rgba(0,0,0,.5)}
+.intro{padding:28px 24px 20px;text-align:center}
+.intro .iic{width:64px;height:64px;border-radius:18px;background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);display:grid;place-items:center;margin:0 auto 14px}
+.intro .iic svg{width:34px;height:34px;fill:currentColor}
+.intro .istep{font-size:13px;font-weight:700;color:var(--mut);letter-spacing:.05em;text-transform:uppercase}
+.intro h2{margin:6px 0 10px;font-size:26px}
+.intro p{margin:0 0 10px;color:var(--mut);line-height:1.5;font-size:16px;min-height:6em}
+.intro p b{color:var(--ink)}
+.idots{display:flex;justify-content:center;gap:7px;margin:14px 0 18px}
+.idots i{width:8px;height:8px;border-radius:4px;background:var(--line);transition:width .2s}
+.idots i.on{background:var(--red);width:22px}
+.inav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+/* rondleiding: kaartje onderaan (gsm: boven de tabbalk), de juiste knop omlijnd */
+.tour{position:fixed;z-index:60;right:24px;bottom:24px;width:min(390px,calc(100% - 24px));background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.28);padding:14px 18px 14px}
+.tourtop{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--mut)}
+.tourx{background:none;border:0;color:var(--mut);font-weight:700;text-decoration:underline;padding:6px 2px;cursor:pointer}
+.tourbar{height:4px;border-radius:2px;background:var(--line);margin:6px 0 10px;overflow:hidden}
+.tourbar i{display:block;height:100%;background:var(--red);transition:width .25s}
+.tour h3{margin:0 0 6px;font-size:21px}
+.tour p{margin:0 0 12px;color:var(--mut);line-height:1.45;font-size:15px}
+.tour p b{color:var(--ink)}
+.tournav{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tour .go{min-height:44px;padding:0 22px;font-size:16px}
+.tour .chip{margin:0}
+body.touring main.wrap{padding-bottom:260px}
+.tourhl{outline:3px solid var(--gold)!important;outline-offset:2px;border-radius:12px;animation:tourpulse 1.4s ease-in-out infinite}
+@keyframes tourpulse{50%{outline-color:color-mix(in srgb,var(--gold) 25%,transparent)}}
+@media(prefers-reduced-motion:reduce){.tourhl{animation:none}}
+@media(max-width:600px){.tour{left:10px;right:10px;width:auto;bottom:calc(68px + max(4px,env(safe-area-inset-bottom)));padding:12px 14px}.tour p{font-size:14px}}
+.inav .skip{background:none;border:0;color:var(--mut);font-weight:600;padding:10px 4px;text-decoration:underline;cursor:pointer}
 .sethead{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1.5px solid var(--line)}
 .sethead h2{margin:0;font-size:22px}
 .setbody{padding:4px 18px 18px}
@@ -587,6 +632,8 @@ body.kb .tabs{display:none} body.kb{padding-bottom:0}
     </section>
   </div>
 </dialog>
+<dialog class="introdlg" id="introdlg" aria-labelledby="introtitle"><div class="intro" id="introbody"></div></dialog>
+<div class="tour" id="tour" role="region" aria-label="Rondleiding" aria-live="polite" hidden></div>
 <script>/**
  * Hanzi Writer v3.7.2 | https://chanind.github.io/hanzi-writer
  */
@@ -623,6 +670,8 @@ const goal = () => GOALS.includes(+st.goal) ? +st.goal : 10;
 let days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0});
 let hist = store.get("hz-hist",{});   // per dag: hoeveel kaarten of antwoorden (voor de kalender bij Vandaag)
 const ST_DEF = {deck:"c",les:"all",mode:"nl",view:"today",lastOef:"cards",numc:"mix",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",goal:10,autoplay:0,tmix:false,gview:"mem",glab:"hz",fx:true,fxvol:50,gpair:"nl",ppy:true,zview:"read",rpd:0,rpr:"B",rpl:"text"};
+// eerste bezoek (nog niets bewaard, uitleg nog niet gezien): straks de korte uitleg tonen
+const FIRST = (()=>{ try{ return !localStorage.getItem("hz-pref") && !localStorage.getItem("hz-intro"); }catch(_){ return false; } })();
 let st = Object.assign({}, ST_DEF, store.get("hz-pref",{}));
 if(!DK[st.deck]) st.deck="c"; D = DK[st.deck];
 if(st.les!=="all" && !(st.les==="hard" ? D.some(d=>hard.has(d.id)) : st.les==="due" ? D.some(isDue) : D.some(d=>d.les===st.les))) st.les="all";
@@ -732,6 +781,7 @@ function setRender(){
     + GOALS.map(n=>c("goal", n, n, goal()===n)).join("") + `</div></section>`;
   h += `<section class="setsec"><h3>Uitspraak</h3><p>Meteen afspelen als je een kaart omdraait.</p><div class="bar">`
     + [["0","Uit"],["1","Normaal"],["0.6","Langzaam"]].map(([v,n])=>c("auto", v, n, String(+st.autoplay||0)===v)).join("") + `</div></section>`;
+  h += `<section class="setsec"><h3>Uitleg</h3><p>De rondleiding gaat langs alle onderdelen van de app, één voor één. De korte uitleg is die van het begin (3 stappen).</p><div class="bar">${c("tour", 1, "Rondleiding door alles", false)}${c("intro", 1, "Korte uitleg", false)}</div></section>`;
   h += `<section class="setsec"><h3>Geluidseffecten</h3><p>Een zacht geluidje bij juist, fout en als je klaar bent. Helemaal links is uit.</p>`
     + `<div class="fxvol"><input type="range" id="fxvol" min="0" max="100" step="5" value="${fxVol()}" aria-label="Volume van de geluidseffecten"><output id="fxvolv">${fxVol() ? fxVol() : "uit"}</output></div></section>`;
   if(IOS && SR){
@@ -748,6 +798,8 @@ function setApply(k, v){
   else if(k==="goal"){ st.goal = +v; store.set("hz-pref",st); showStreak(); }
   else if(k==="auto"){ st.autoplay = +v; store.set("hz-pref",st); }
 
+  else if(k==="intro"){ $("setdlg").close(); introOpen(); return; }
+  else if(k==="tour"){ tourStart(); return; }
   else if(k==="iosreset"){ try{ localStorage.removeItem("hz-reload"); localStorage.removeItem("hz-kbtip"); }catch(e){} if($("dsay") && !srObj) setDictBtn(false); }
   else if(k==="test"){ try{ localStorage.setItem("hz-test", v); }catch(e){} const g = $("ddiag"); if(g) g.hidden = v!=="1"; }
   setRender();
@@ -756,6 +808,91 @@ function setApply(k, v){
 document.addEventListener("input", e=>{ if(e.target.id==="fxvol"){ const v = +e.target.value; $("fxvolv").textContent = v ? v : "uit"; } });
 document.addEventListener("change", e=>{ if(e.target.id!=="fxvol") return;
   st.fxvol = +e.target.value; st.fx = st.fxvol > 0; store.set("hz-pref", st); fxUnlock(); playFx("good"); });
+// ---- korte uitleg in 3 stappen (eerste bezoek, of via Instellingen) ----
+let introI = 0;
+const INSTALLED = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+function introSteps(){
+  const inst = INSTALLED() ? "Je gebruikt de app al vanaf je beginscherm. Hij werkt ook zonder internet."
+    : IOS ? "In Safari: tik op de deelknop (vierkantje met een pijl omhoog) en dan op <b>Zet op beginscherm</b>. Daarna werkt hij ook zonder internet."
+    : "Op Android: tik op het menu (de drie puntjes) en dan op <b>App installeren</b>. Op de computer staat er een knopje in de adresbalk. Daarna werkt hij ook zonder internet.";
+  return [
+    {ic:TICON.today, h:"Vandaag", p:"Eén knop per dag: <b>Start</b> geeft je 12 vragen met de kaarten die je moet herhalen. Bovenaan zie je je dagdoel.<br>Bij de tabs <b>Oefenen</b>, <b>Zinnen</b>, <b>Spelen</b> en <b>Opzoeken</b> vind je de rest."},
+    {ic:TICON.oef, h:"Flashcards", p:"Bij Oefenen &gt; Kaarten draai je de kaart om en zeg je eerlijk hoe goed je hem kent. "
+      + (phone() ? "Veeg naar rechts voor <b>Ken ik</b>, naar links voor <b>Nog niet</b> en omhoog voor <b>Bijna</b>."
+                 : "Druk op spatie om om te draaien en dan op <b>1</b> (Nog niet), <b>2</b> (Bijna) of <b>3</b> (Ken ik).")
+      + " Wat je nog niet kent, komt vaker terug."},
+    {ic:"M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 3v15h10V4zm4 16.5h2v1h-2z", h:INSTALLED() ? "Al geïnstalleerd" : "Zet hem op je gsm", p:inst,
+      btn: !INSTALLED() && installEvt ? `<button class="chip" type="button" data-intro="inst">Installeer nu</button>` : ""},
+  ];
+}
+function introRender(){
+  const S = introSteps(), s = S[introI], last = introI===S.length-1;
+  $("introbody").innerHTML = `<div class="iic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${s.ic}"/></svg></div>`
+    + `<div class="istep">Stap ${introI+1} van ${S.length}</div><h2 id="introtitle">${s.h}</h2><p>${s.p}</p>${s.btn||""}`
+    + `<div class="idots" aria-hidden="true">${S.map((_,i)=>`<i class="${i===introI?"on":""}"></i>`).join("")}</div>`
+    + `<div class="inav">${last ? `<button type="button" class="skip" data-intro="tour">Rondleiding door alles</button>` : `<button type="button" class="skip" data-intro="skip">Overslaan</button>`}`
+    + `<button type="button" class="go" data-intro="${last?"done":"next"}">${last?"Aan de slag":"Volgende"}</button></div>`;
+  $("introbody").querySelector(".go").focus({preventScroll:true});
+}
+// ---- rondleiding: gaat langs elk onderdeel, met een kaartje uitleg en de juiste knop omlijnd ----
+// [onderdeel, Zinnen/Spelen-tab, wat omlijnen, titel, uitleg]
+const TOUR = [
+  ["today", "", '[data-tab="today"]', "Vandaag", "Eén knop per dag: <b>Start</b> geeft je 12 vragen met de kaarten die je moet herhalen, tonen, getallen en een zinnetje. Daaronder je voortgang: hoeveel dagen je oefende en hoeveel kaarten je kent."],
+  ["cards", "", '[data-view="cards"]', "Kaarten", "Draai de kaart om en zeg eerlijk hoe goed je hem kent: <b>Nog niet</b>, <b>Bijna</b> of <b>Ken ik</b> (op je gsm vegen, op de computer 1, 2, 3). Bovenaan kies je Tekens of Woorden en een les. Op de achterkant: trekvolgorde, zelf tekenen, uitspraak en jezelf opnemen."],
+  ["test", "", '[data-view="test"]', "Toets", "20 vragen, 15 seconden per vraag, met je score en een lijst van je fouten. Fouten komen bij <b>Moeilijk</b>."],
+  ["listen", "", '[data-view="listen"]', "Luisteren", "Je hoort een teken of woord en kiest het juiste uit 4."],
+  ["tones", "", '[data-view="tones"]', "Tonen", "Je hoort een klank en kiest de toon, in stappen: eerst 1 of 4, dan 2 of 3, dan alle tonen. Bij <b>Alle klanken</b> hoor je elke klank in de 4 tonen."],
+  ["type", "", '[data-view="type"]', "Typen", "Typ de pinyin met toonnummers, bijvoorbeeld <b>ni3 hao3</b> (v = ü)."],
+  ["num", "", '[data-view="num"]', "Getallen", "Getallen, de klok, dagen en datums, en geld. Je hoort of leest het en kiest het antwoord, of omgekeerd."],
+  ["print", "", '[data-view="print"]', "Oefenblad", "Een blad om af te drukken, met vakjes om de tekens over te trekken en de trekvolgorde."],
+  ["zin", "read", '[data-zview="read"]', "Zinnen", "Korte dialogen met audio. Tik op een zin om hem te horen, of neem jezelf op en vergelijk."],
+  ["zin", "role", '[data-zview="role"]', "Rollenspel", "De app speelt de ene persoon, jij zegt de zinnen van de andere. Je browser luistert mee of je de juiste woorden zegt."],
+  ["zin", "gram", '[data-zview="gram"]', "Grammatica", "10 zinspatronen (吗, 呢, 很, 不 ...) met een korte uitleg. Oefenen doe je door het ontbrekende woord te kiezen."],
+  ["spel", "mem", '[data-gview="mem"]', "Memory", "Zoek de paren: een teken en zijn betekenis, pinyin of klank. Hoe minder beurten, hoe beter."],
+  ["spel", "puz", '[data-gview="puz"]', "Zinpuzzel", "Zet de woorden van een zin uit Zinnen in de juiste volgorde."],
+  ["spel", "geo", '[data-gview="geo"]', "Wereld", "Een wereldbol met de landen en steden uit je lessen. Draai, zoom en tik op een land, of oefen 10 plaatsen."],
+  ["dict", "", '[data-tab="dict"]', "Opzoeken", "Zoek een woord in het Chinees (tekens of pinyin), het Nederlands of het Engels. Typen of inspreken mag allebei."],
+  ["today", "", "#setbtn", "Instellingen", "Achter het tandwieltje: licht of donker, je dagdoel, de uitspraak, het volume van de geluidjes, een back-up en alle audio offline bewaren. Veel plezier!"],
+];
+let tourI = -1;
+function tourGo(i){
+  tourI = i; const [v, sub, hl, h, p] = TOUR[i], last = i===TOUR.length-1;
+  if(v==="zin" && sub) st.zview = sub; if(v==="spel" && sub) st.gview = sub;
+  if(st.view!==v || sub){ st.view = v; savePref(); show(); }
+  scrollTo({top:0, behavior:"instant"});
+  document.querySelectorAll(".tourhl").forEach(e=>e.classList.remove("tourhl"));
+  const tabK = tabOf(v)[0];
+  for(const s of hl==="#setbtn" ? [hl] : [`#tabs [data-tab="${tabK}"]`, hl]) document.querySelector(s)?.classList.add("tourhl");
+  const T = $("tour"); T.hidden = false; document.body.classList.add("touring");
+  T.innerHTML = `<div class="tourtop"><span>Rondleiding · ${i+1} van ${TOUR.length}</span><button type="button" class="tourx" data-tour="stop">Stoppen</button></div>`
+    + `<div class="tourbar" aria-hidden="true"><i style="width:${(i+1)/TOUR.length*100}%"></i></div><h3>${h}</h3><p>${p}</p>`
+    + `<div class="tournav">${i ? `<button type="button" class="chip" data-tour="back">Terug</button>` : "<span></span>"}`
+    + `<button type="button" class="go" data-tour="${last?"stop":"next"}">${last?"Klaar":"Volgende"}</button></div>`;
+}
+function tourStop(){
+  tourI = -1; $("tour").hidden = true; document.body.classList.remove("touring");
+  document.querySelectorAll(".tourhl").forEach(e=>e.classList.remove("tourhl"));
+}
+function tourStart(){ if($("introdlg").open) $("introdlg").close(); if($("setdlg").open) $("setdlg").close(); tourGo(0); }
+$("tour").addEventListener("click", e=>{
+  e.stopPropagation();   // niet doorgeven aan de app (bv. de kaart omdraaien)
+  const b = e.target.closest("[data-tour]"); if(!b) return;
+  const k = b.dataset.tour;
+  if(k==="next") tourGo(tourI+1); else if(k==="back") tourGo(tourI-1); else tourStop();
+});
+document.addEventListener("keydown", e=>{ if(tourI>=0 && e.key==="Escape") tourStop(); });
+// meteen als gezien bewaren: zo komt hij nooit twee keer, ook niet als je de pagina tussendoor sluit
+function introOpen(){ introI = 0; introRender(); try{ localStorage.setItem("hz-intro","1"); }catch(_){} const d = $("introdlg"); if(d.showModal) d.showModal(); else d.setAttribute("open",""); }
+$("introdlg").addEventListener("click", e=>{
+  const b = e.target.closest("[data-intro]");
+  if(!b){ if(e.target.id==="introdlg") e.target.close(); return; }   // naast de uitleg tikken = sluiten
+  const k = b.dataset.intro;
+  if(k==="next"){ introI++; introRender(); }
+  else if(k==="inst") installApp();
+  else if(k==="tour") tourStart();
+  else $("introdlg").close();
+});
+if(FIRST) setTimeout(introOpen, 400);
 // tik naast het venster = sluiten
 $("setdlg").addEventListener("click", e => { if(e.target.id==="setdlg") e.target.close(); });
 function setTheme(v){
