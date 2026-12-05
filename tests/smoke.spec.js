@@ -1423,6 +1423,7 @@ test("Oefenblad op het scherm: met pen of muis in de vakjes schrijven, vinger sc
   await stroke("touch");
   expect(await ink()).toBe(one);
   await stroke("pen");
+  await expect(bxs.locator("canvas.inkp"), "voorspelling weg na het neerleggen van de pen").toHaveCount(0);
   const two = await ink();
   expect(two).toBeGreaterThan(one);
   await expect(exv(page).locator("#inkundo")).toBeEnabled();

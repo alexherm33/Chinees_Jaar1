@@ -510,7 +510,7 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
 .sheet.ink .srow{margin-bottom:22px}
 .sheet.ink .bxs{position:relative;grid-template-columns:repeat(5,minmax(0,1fr));touch-action:pan-y;cursor:crosshair}
 .sheet.ink.finger .bxs{touch-action:none}
-.inkc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.inkc,.inkp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .inkclr{margin-left:auto;font:inherit;font-size:13px;color:#555;background:none;border:1px solid #ccc;border-radius:999px;padding:2px 12px;cursor:pointer}
 .cell .hw{touch-action:none}
 .cell.big{width:min(340px,84vw)}
@@ -4106,34 +4106,60 @@ function srow(r, f){
 const INK = new Map(), inkHist = []; let inkCur = null;
 const inkBoxes = bxs => [...bxs.children].filter(c=>c.classList.contains("bx"));
 const inkRow = ch => EXV.querySelector(`.srow[data-ch="${CSS.escape(ch)}"] .bxs`);
-function inkCanvas(bxs){
-  let c = bxs.querySelector("canvas.inkc");
-  if(!c){ c = document.createElement("canvas"); c.className = "inkc"; c.setAttribute("aria-hidden","true"); bxs.append(c); }
+function inkCanvas(bxs, cls="inkc"){
+  let c = bxs.querySelector("canvas."+cls);
+  if(!c){
+    c = document.createElement("canvas"); c.className = cls; c.setAttribute("aria-hidden","true"); bxs.append(c);
+    // desynchronized: de browser mag de canvas meteen tonen, zonder op de rest van de pagina te wachten (minder vertraging)
+    try{ c.getContext("2d", {desynchronized:true}); }catch(_){}
+  }
   // echte schermpixels per CSS-pixel: bij een ingezoomde pagina (CSS zoom op brede schermen) meer dan devicePixelRatio
   const zm = bxs.getBoundingClientRect().width / (bxs.offsetWidth||1) || 1;
   const dpr = Math.min(4, (window.devicePixelRatio||1) * zm), w = Math.round(bxs.clientWidth*dpr), h = Math.round(bxs.clientHeight*dpr);
   if(c.width!==w || c.height!==h){ c.width = w; c.height = h; }
   return c;
 }
-function inkSeg(c, bxs, k, from){
-  const b = inkBoxes(bxs)[k.b]; if(!b) return;
-  // getBoundingClientRect geeft schermpixels (met CSS zoom), de canvas tekent in CSS-pixels: k rekent om
-  const x = c.getContext("2d"), dpr = c.width / (bxs.clientWidth||1), o = bxs.getBoundingClientRect(), r = b.getBoundingClientRect();
-  const kz = (bxs.offsetWidth||1) / (o.width||1), s = r.width * kz;
-  const X0 = (r.left - o.left) * kz - bxs.clientLeft, Y0 = (r.top - o.top) * kz - bxs.clientTop, P = k.p;
+// plaats en grootte van het vakje van trek k, in pixels van de canvas (getBoundingClientRect geeft schermpixels, met CSS zoom)
+function inkGeo(c, bxs, k){
+  const b = inkBoxes(bxs)[k.b]; if(!b) return null;
+  const o = bxs.getBoundingClientRect(), r = b.getBoundingClientRect(), kz = (bxs.offsetWidth||1) / (o.width||1);
+  return {dpr: c.width / (bxs.clientWidth||1), s: r.width * kz, X0: (r.left - o.left) * kz - bxs.clientLeft, Y0: (r.top - o.top) * kz - bxs.clientTop};
+}
+function inkCtx(c, g){ const x = c.getContext("2d"); x.setTransform(g.dpr,0,0,g.dpr,0,0); x.lineCap = x.lineJoin = "round"; x.strokeStyle = x.fillStyle = "#111"; return x; }
+// trek k tekenen vanaf punt "from", met vloeiende bochten (door de middens van de stukjes);
+// fin: ook het laatste halve stukje tot aan de pen (anders tekent de voorspelling dat)
+function inkSeg(c, bxs, k, from, fin, g){
+  g = g || inkGeo(c, bxs, k); if(!g) return;
+  const x = inkCtx(c, g), P = k.p, n = P.length, {s, X0, Y0} = g;
   const at = i => [X0 + P[i][0]*s, Y0 + P[i][1]*s], wd = i => s * .05 * (.5 + P[i][2]);
-  x.setTransform(dpr,0,0,dpr,0,0); x.lineCap = x.lineJoin = "round"; x.strokeStyle = x.fillStyle = "#111";
-  if(P.length===1){ const [px,py] = at(0); x.beginPath(); x.arc(px, py, wd(0)/2, 0, 7); x.fill(); return; }
-  for(let i=Math.max(1,from); i<P.length; i++){
-    const [ax,ay] = at(i-1), [bx,by] = at(i);
-    x.lineWidth = (wd(i-1) + wd(i)) / 2; x.beginPath(); x.moveTo(ax,ay); x.lineTo(bx,by); x.stroke();
+  const mid = i => { const [a,b] = at(i-1), [c2,d] = at(i); return [(a+c2)/2, (b+d)/2]; };
+  if(n===1){ if(from===0){ const [px,py] = at(0); x.beginPath(); x.arc(px, py, wd(0)/2, 0, 7); x.fill(); } return; }
+  for(let i=Math.max(1,from); i<n; i++){
+    x.lineWidth = (wd(i-1) + wd(i)) / 2; x.beginPath();
+    if(i===1){ const [a,b] = at(0), m = mid(1); x.moveTo(a,b); x.lineTo(m[0],m[1]); }
+    else { const m0 = mid(i-1), [cx,cy] = at(i-1), m1 = mid(i); x.moveTo(m0[0],m0[1]); x.quadraticCurveTo(cx,cy,m1[0],m1[1]); }
+    x.stroke();
   }
+  if(fin){ const m = mid(n-1), [a,b] = at(n-1); x.lineWidth = wd(n-1); x.beginPath(); x.moveTo(m[0],m[1]); x.lineTo(a,b); x.stroke(); }
+}
+// Voorspelling, zoals tekenapps doen: het laatste stukje plus waar de pen over ongeveer 1 beeldje zal zijn,
+// op een aparte canvas die elk beeldje opnieuw getekend wordt. Zo loopt de inkt minder achter de punt aan.
+function inkPredict(cur){
+  const c = cur.pc, x = c.getContext("2d"); x.setTransform(1,0,0,1,0,0); x.clearRect(0, 0, c.width, c.height);
+  const P = cur.k.p, T = cur.t, n = P.length; if(n<2) return;
+  const g = cur.g, s = g.s, at = p => [g.X0 + p[0]*s, g.Y0 + p[1]*s], wd = s * .05 * (.5 + P[n-1][2]);
+  let j = n-2; while(j>0 && T[n-1]-T[j] < 24) j--;
+  const dt = T[n-1] - T[j], ahead = Math.min(22, dt);
+  const last = P[n-1], vx = dt>0 ? (last[0]-P[j][0])/dt : 0, vy = dt>0 ? (last[1]-P[j][1])/dt : 0;
+  const lim = .25, px = Math.max(-lim, Math.min(lim, vx*ahead)), py = Math.max(-lim, Math.min(lim, vy*ahead));
+  const y = inkCtx(c, g), [a0,b0] = at(P[n-2]), [a1,b1] = at(last), [a2,b2] = at([last[0]+px, last[1]+py]);
+  y.lineWidth = wd; y.beginPath(); y.moveTo((a0+a1)/2, (b0+b1)/2); y.lineTo(a1,b1); y.lineTo(a2,b2); y.stroke();
 }
 function inkRedraw(bxs){
   const list = INK.get(bxs.closest(".srow").dataset.ch) || [];
   if(!list.length){ bxs.querySelector("canvas.inkc")?.remove(); return; }
   const c = inkCanvas(bxs); c.getContext("2d").clearRect(0, 0, c.width, c.height);
-  for(const k of list) inkSeg(c, bxs, k, 0);
+  for(const k of list) inkSeg(c, bxs, k, 0, true);
 }
 function inkBtns(){ const u = $("inkundo"), a = $("inkclear"); if(u) u.disabled = !inkHist.length; if(a) a.disabled = !inkHist.length; }
 function inkUndoLast(){
@@ -4155,18 +4181,24 @@ document.addEventListener("pointerdown", e=>{
   e.preventDefault(); try{ bxs.setPointerCapture(e.pointerId); }catch(_){}
   const r = bs[b].getBoundingClientRect(), ch = bxs.closest(".srow").dataset.ch, k = {b, p:[[(e.clientX-r.left)/r.width, (e.clientY-r.top)/r.width, inkP(e)]]};
   if(!INK.has(ch)) INK.set(ch, []); INK.get(ch).push(k); inkHist.push(ch);
-  inkCur = {id:e.pointerId, bxs, k, r, c:inkCanvas(bxs), done:1, raf:0}; inkSeg(inkCur.c, bxs, k, 0); inkBtns();
+  const c = inkCanvas(bxs), pc = inkCanvas(bxs, "inkp");
+  inkCur = {id:e.pointerId, bxs, k, r, c, pc, g:inkGeo(c, bxs, k), t:[e.timeStamp], done:1};
+  inkSeg(c, bxs, k, 0, false, inkCur.g); inkBtns();
 });
 document.addEventListener("pointermove", e=>{
   if(!inkCur || e.pointerId!==inkCur.id) return;
   e.preventDefault();
   const cur = inkCur, {k, r} = cur, evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-  for(const v of evs.length ? evs : [e]) k.p.push([(v.clientX-r.left)/r.width, (v.clientY-r.top)/r.width, inkP(v)]);
-  // één keer tekenen per beeldje: een pen geeft tot 240 punten per seconde, het scherm toont er 60 of 120
-  if(!cur.raf) cur.raf = requestAnimationFrame(()=>inkFlush(cur));
+  for(const v of evs.length ? evs : [e]){ k.p.push([(v.clientX-r.left)/r.width, (v.clientY-r.top)/r.width, inkP(v)]); cur.t.push(v.timeStamp); }
+  // meteen tekenen: de browser geeft de bewegingen al per beeldje (getCoalescedEvents bevat alle tussenpunten)
+  inkSeg(cur.c, cur.bxs, k, cur.done, false, cur.g); cur.done = k.p.length;
+  inkPredict(cur);
 });
-function inkFlush(cur){ cur.raf = 0; if(cur.done < cur.k.p.length){ inkSeg(cur.c, cur.bxs, cur.k, cur.done); cur.done = cur.k.p.length; } }
-const inkEnd = e => { if(inkCur && e.pointerId===inkCur.id){ const cur = inkCur; inkCur = null; if(cur.raf) cancelAnimationFrame(cur.raf); inkFlush(cur); } };
+const inkEnd = e => {
+  if(!inkCur || e.pointerId!==inkCur.id) return;
+  const cur = inkCur; inkCur = null;
+  inkSeg(cur.c, cur.bxs, cur.k, cur.done, true, cur.g); cur.pc.remove();
+};
 document.addEventListener("pointerup", inkEnd); document.addEventListener("pointercancel", inkEnd);
 // iPad: de Apple Pencil laat de pagina anders scrollen in plaats van schrijven
 const inkTouch = e => { if(e.target.closest?.(".bxs") && [...e.touches].some(t=>t.touchType==="stylus")) e.preventDefault(); };
