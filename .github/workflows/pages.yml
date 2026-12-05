@@ -35,9 +35,11 @@ jobs:
             audio-v3-
       - name: Uitspraak opnemen (mp3 per kaart)
         id: audio
+        # het script stopt zelf na 20 minuten met nieuwe opnames (BUDGET_MIN); dit is een vangnet
+        timeout-minutes: 45
         run: |
           pip install edge-tts==7.4.2
-          python tools/make_audio.py
+          python -u tools/make_audio.py
       - name: Opnames bewaren voor de volgende publicatie
         if: steps.audio.outputs.changed == 'true'
         uses: actions/cache/save@v4
