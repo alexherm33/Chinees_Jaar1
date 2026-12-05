@@ -40,20 +40,22 @@
    COLOUR paper white ground, lacquer red #c8102e, ink black, gold #e3a417 accent for "ken ik"
    TYPE Noto Serif SC for hanzi + Figtree for text
    LAYOUT modest title + lesson chips, card centred full width, rating buttons beneath, list of all cards below */
-:root{color-scheme:light dark;--bg:light-dark(#fbf7f2,#17110f);--ink:light-dark(#1b1414,#f4ece6);--mut:light-dark(#6d5f5a,#b9aaa3);--red:light-dark(#c8102e,#ff5a6a);--redsoft:light-dark(#f6d7d9,#4a1f24);--card:light-dark(#ffffff,#231917);--line:light-dark(#ead9d4,#3c2c29);--gold:light-dark(#b97c00,#f0b43a);--goldsoft:light-dark(#fcefc9,#3d3018);--grid:light-dark(#f0a7ae,#7a2c35);--paper:light-dark(#faf8f5,#241c19);--paperink:light-dark(#1c1917,#f4ece6);--paperline:light-dark(#ebe6dc,#3a2e2a);--pink:light-dark(#c2577a,#f08fae);
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f2,#17110f);--ink:light-dark(#1b1414,#f4ece6);--mut:light-dark(#6d5f5a,#b9aaa3);--red:light-dark(#c8102e,#ff5a6a);--redsoft:light-dark(#f6d7d9,#4a1f24);--card:light-dark(#ffffff,#231917);--navbg:light-dark(#fbf7f2,#231917);--line:light-dark(#ead9d4,#3c2c29);--gold:light-dark(#b97c00,#f0b43a);--goldsoft:light-dark(#fcefc9,#3d3018);--grid:light-dark(#f0a7ae,#7a2c35);--paper:light-dark(#faf8f5,#241c19);--paperink:light-dark(#1c1917,#f4ece6);--paperline:light-dark(#ebe6dc,#3a2e2a);--pink:light-dark(#c2577a,#f08fae);
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E")}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-html{background:var(--bg)}
+/* iPhone-app: buiten de pagina (onder de tabbalk, boven de kop, bij het doorschieten) kleurt iOS wit (licht) of zwart (donker).
+   Daarom: pagina en html crème, en kop en tabbalk lopen ruim voorbij de rand van het scherm door. */
+html,body{background-color:var(--bg)}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 .hz{font-family:"Noto Serif SC","Songti SC","SimSun",serif}
 /* één kolom voor alles: titel, tabs en inhoud beginnen op dezelfde lijn */
 :root{--pad:max(clamp(16px,4vw,24px),env(safe-area-inset-left),env(safe-area-inset-right));--edge:max(var(--pad),calc((100% - 880px)/2 + var(--pad)))}
-.top{background:var(--red);color:#fff;padding:calc(20px + env(safe-area-inset-top)) var(--edge) 18px}
+.top{background:var(--red);background-image:none;opacity:1;color:#fff;padding:calc(20px + env(safe-area-inset-top)) var(--edge) 18px}
 /* iPhone-app: de rode kop loopt door achter de klok en de batterij; dit strookje blijft daar staan als je scrolt
    (anders schuift de pagina onder de witte klok). Zonder inkeping/statusbalk is het 0 hoog. */
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--red);z-index:40;pointer-events:none}
+body::before{content:"";position:fixed;top:-120px;left:0;right:0;height:calc(120px + env(safe-area-inset-top));background:var(--red);z-index:40;pointer-events:none}
 .top h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:800;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 .top h1 .hz{font-weight:700}
 .top p{margin:6px 0 0;opacity:.9}
@@ -513,7 +515,8 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
    (Instellingen zit achter het tandwieltje), kleinere knoppen boven de kaart */
 .top{padding:calc(8px + env(safe-area-inset-top)) var(--pad) 8px}
 .top h1{font-size:22px}
-.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0 max(14px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));border-bottom:0;border-top:1.5px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0 max(14px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));border-bottom:0;border-top:1.5px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.06);background:var(--navbg);-webkit-backdrop-filter:none;backdrop-filter:none;opacity:1}
+.tabs::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:var(--navbg)}
 .tabs button{min-height:58px;padding:7px 0 5px;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;letter-spacing:-.01em}
 .tabs button[aria-pressed=true]{color:var(--red);border:0}
 .tabs .ti{display:block;width:24px;height:24px;fill:currentColor}
