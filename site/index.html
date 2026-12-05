@@ -18,7 +18,8 @@
 <meta property="og:locale" content="nl_BE">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#c8102e">
+<meta name="theme-color" content="#c8102e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#ff5a6a" media="(prefers-color-scheme: dark)">
 <script>try{var p=JSON.parse(localStorage.getItem("hz-pref")||"{}"),t=p.theme,r=document.documentElement;if(t==="light"||t==="dark")r.setAttribute("data-theme",t);if(p.hzs)r.style.setProperty("--hzs",Math.min(140,Math.max(80,+p.hzs))/100);if(p.nopy)r.classList.add("nopy")}catch(e){}</script>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -44,6 +45,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+html{background:var(--bg)}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 .hz{font-family:"Noto Serif SC","Songti SC","SimSun",serif}
 /* één kolom voor alles: titel, tabs en inhoud beginnen op dezelfde lijn */
@@ -245,7 +247,12 @@ body.touring main.wrap{padding-bottom:260px}
 .inav .skip{background:none;border:0;color:var(--mut);font-weight:600;padding:10px 4px;text-decoration:underline;cursor:pointer}
 .sethead{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1.5px solid var(--line)}
 .sethead h2{margin:0;font-size:22px}
-.setbody{padding:4px 18px 18px}
+.setdlg{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.setbody{padding:4px 18px calc(18px + env(safe-area-inset-bottom))}
+.setend{display:flex;justify-content:center;padding:16px 0 4px}
+.setend .go{width:100%;max-width:360px;min-height:56px;font-size:18px}
+/* paneel open: de pagina erachter staat vast (iOS scrolt anders de achtergrond) */
+body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .setsec{border-bottom:1px solid var(--line);padding:12px 0 14px}
 .setsec:last-child{border-bottom:0}
 .setsec h3{margin:0 0 4px;font-size:16px;color:var(--ink)}
@@ -275,7 +282,8 @@ main.wrap{flex:1 0 auto;width:100%}
    (zoom maakt ook vh groter, daarom deelt body hierboven door --z) */
 @media(min-width:1600px){html{--z:1.15;zoom:var(--z)}}
 @media(min-width:2000px){html{--z:1.3}}
-@media(max-width:600px){.setdlg{width:100%;max-width:100%;max-height:100%;height:100%;border-radius:0;margin:0}}
+@media(max-width:600px){.setdlg{position:fixed;inset:0;width:100%;max-width:100%;max-height:none;height:100vh;height:100dvh;border-radius:0;margin:0}
+  .setdlg .sethead{padding-top:calc(12px + env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;background:var(--card);border-bottom:1.5px solid var(--line);padding:0 max(12px,calc(var(--edge) - 13px))}
 .tabs button{flex:none;min-height:50px;padding:0 13px;border:0;border-bottom:3px solid transparent;background:none;font-weight:700;color:var(--mut)}
 .tabs button[aria-pressed=true]{color:var(--red);border-bottom-color:var(--red)}
@@ -376,7 +384,8 @@ span.ktone.none{display:grid;place-items:center;min-height:58px;border-radius:10
 .mini svg{width:18px;height:18px;fill:currentColor;vertical-align:-4px;margin-right:4px}
 .exhead .bar .chip{min-height:40px}
 /* Spelen > Wereld: draaibare wereldbol */
-.geo{position:relative;width:100%;border-radius:14px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:3px}
+.exbox:has(.geo){max-width:100%;overflow-x:hidden}
+.geo{position:relative;width:100%;max-width:100%;border-radius:14px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:3px}
 .geo.drag{cursor:grabbing}
 .geo canvas{display:block}
 .geobtn{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
@@ -480,7 +489,7 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
 .cell.big{width:min(340px,84vw)}
 .card.drawing .facts{display:none}
 @media(max-width:600px){
-.exbox .geo{width:calc(100% + 32px);margin:0 -16px;border-radius:0}
+.exbox .geo{width:calc(100% + 32px);max-width:none;margin:0 -16px;border-radius:0}
 .geobtn{right:8px;bottom:8px;gap:4px} .geobtn button{min-width:40px;min-height:40px;font-size:20px}
 /* gsm: elke kant even hoog als zijn eigen inhoud (anders is de voorkant even hoog als de lange achterkant
    en moet je voor elke kaart scrollen). De kant die je niet ziet, telt niet mee voor de hoogte. */
@@ -716,6 +725,7 @@ body.kb .tabs{display:none} body.kb{padding-bottom:0}
       <li>Lettertypes komen van Google Fonts (tot we ze zelf hosten).</li>
     </ul>
   </section>
+  <div class="setend"><button type="button" class="go" id="setclose2">Sluiten</button></div>
   </div>
 </dialog>
 <dialog class="setdlg keysdlg" id="keysdlg" aria-labelledby="keystitle">
@@ -825,6 +835,9 @@ const THEMES = {auto:["◐","automatisch"], light:["☀","licht"], dark:["☾","
 function applyTheme(){
   if(!THEMES[st.theme]) st.theme="auto";
   if(st.theme==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",st.theme);
+  // kleur van de statusbalk (iPhone, Android) = kleur van de kop, ook als je zelf licht of donker kiest
+  const hc = getComputedStyle(document.querySelector(".top")).backgroundColor;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{ if(st.theme==="auto") m.content = m.media.includes("dark") ? "#ff5a6a" : "#c8102e"; else m.content = hc; });
   const [ic,nm]=THEMES[st.theme], b=$("theme"); b.textContent=ic; b.title=`Thema: ${nm} (tik om te wisselen)`; b.setAttribute("aria-label",`Thema: ${nm}. Tik om te wisselen.`);
 }
 function cycleTheme(){ setTheme({auto:"light", light:"dark", dark:"auto"}[st.theme] || "auto"); }
@@ -873,7 +886,7 @@ const FX_KINDS = ["test","type","num","gram","geo"];   // niet bij Luisteren, To
 // Instellingen (tandwieltje bovenaan): thema, dagdoel, uitspraak, iPhone-spraak; daaronder back-up en versie
 // to: id van een deel van Instellingen (privacy, versie) om er meteen naartoe te scrollen
 function openSettings(to){
-  setRender(); const d = $("setdlg"); if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+  setRender(); panelOpen($("setdlg"));
   const el = typeof to==="string" && to!=="1" && $(to); if(!el) return;
   el.scrollIntoView({block:"start"}); el.classList.remove("setfocus"); void el.offsetWidth; el.classList.add("setfocus");
 }
@@ -914,14 +927,41 @@ function setApply(k, v){
   setRender();
 }
 // "?" (computer): een overzicht van alle sneltoetsen
-function keysOpen(){ const d = $("keysdlg"); if(!d || d.open) return; if(d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+function keysOpen(){ const d = $("keysdlg"); if(d) panelOpen(d); }
+// ---- panelen die op de gsm het hele scherm vullen (Instellingen, Sneltoetsen) ----
+// open: de pagina erachter vastzetten (op de plaats waar je was) en #instellingen in de geschiedenis,
+// zodat de terugknop van de browser of Android het paneel sluit; dicht: alles terug zoals het was
+const PANELS = {setdlg:"#instellingen", keysdlg:"#sneltoetsen"};
+let lockY = null, backPending = false;   // backPending: we gingen zelf een stap terug (paneel dicht), dat komt nog
+function pageLock(on){
+  const b = document.body;
+  if(on && lockY===null){ lockY = scrollY; b.style.top = -lockY + "px"; b.classList.add("locked"); }
+  else if(!on && lockY!==null && !document.querySelector(".setdlg[open]")){ b.classList.remove("locked"); b.style.top = ""; const y = lockY; lockY = null; scrollTo(0, y); }
+}
+function panelOpen(d){
+  if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+  pageLock(true);
+  if(!backPending) panelPush(d.id);
+}
+function panelPush(id){ if(!(history.state && history.state.panel===id)){ try{ history.pushState({panel:id}, "", PANELS[id]); }catch(e){} } }
+for(const id in PANELS){
+  $(id).addEventListener("close", ()=>{
+    pageLock(false);
+    if(history.state && history.state.panel===id && !backPending){ backPending = true; history.back(); }   // het #instellingen-adres weer weg
+  });
+}
+addEventListener("popstate", ()=>{
+  // onze eigen stap terug: niets sluiten; is er intussen weer een paneel open, dan zijn adres opnieuw zetten
+  if(backPending){ backPending = false; for(const id in PANELS) if($(id).open) panelPush(id); return; }
+  for(const id in PANELS){ const d = $(id); if(d.open && !(history.state && history.state.panel===id)) d.close(); }
+});
 document.addEventListener("keydown", e=>{
   if(e.key!=="?" || e.ctrlKey || e.metaKey || e.altKey) return;
   if(e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return;
   if(document.querySelector("dialog[open]:not(#keysdlg)")) return;
   e.preventDefault(); keysOpen();
 });
-document.addEventListener("click", e=>{ if(e.target.id==="keysclose") $("keysdlg").close(); else if(e.target.id==="keysdlg") $("keysdlg").close(); });
+document.addEventListener("click", e=>{ if(e.target.id==="keysclose") $("keysdlg").close(); else if(e.target.id==="keysdlg" && !phone()) $("keysdlg").close(); });
 // Grootte tekens (80 tot 140 %) en Pinyin verbergen: op de hele pagina
 const hzsVal = () => Math.min(140, Math.max(80, Math.round((+st.hzs || 100)/10)*10));
 function applyLook(){
@@ -1022,7 +1062,7 @@ $("introdlg").addEventListener("click", e=>{
 });
 if(FIRST) setTimeout(introOpen, 400);
 // tik naast het venster = sluiten
-$("setdlg").addEventListener("click", e => { if(e.target.id==="setdlg") e.target.close(); });
+$("setdlg").addEventListener("click", e => { if(e.target.id==="setdlg" && !phone()) e.target.close(); });   // naast het paneel tikken (niet als het het hele scherm vult)
 function setTheme(v){
   st.theme = THEMES[v] ? v : "auto";
   store.set("hz-pref",st); applyTheme();
@@ -1318,7 +1358,7 @@ document.addEventListener("click",e=>{
   else if(t.id==="undo") undoRate();
   else if(t.id==="theme") cycleTheme();
   else if(t.id==="setbtn" || t.dataset.openset) openSettings(t.dataset.openset);
-  else if(t.id==="setclose") $("setdlg").close();
+  else if(t.id==="setclose" || t.id==="setclose2") $("setdlg").close();
   else if(t.dataset.set) setApply(t.dataset.set, t.dataset.v);
   else if(t.id==="flipbtn") flip();
   else if(t.id==="play") play(); else if(t.id==="quiz") quiz(); else if(t.id==="blind") toggleBlind(t);
@@ -3805,6 +3845,7 @@ $("flinks").innerHTML = [`<button type="button" data-openset="privacy">Privacy</
   REPORT_URL ? `<a href="${esc(REPORT_URL)}" target="_blank" rel="noopener">Fout gezien?</a>` : "",
   `<button type="button" data-openset="versie">Versie ${esc($("ver").textContent)}</button>`].filter(Boolean).join(" · ");
 if(OPEN_PRIVACY) openSettings("privacy");
+addEventListener("hashchange", ()=>{ if(location.hash.toLowerCase()==="#privacy") openSettings("privacy"); });
 chips(); show();
 // iPhone: na het herladen (zie dictListenIOS) meteen weer luisteren
 if(IOS && SR){ let rt = 0; try{ rt = +sessionStorage.getItem("hz-relisten") || 0; sessionStorage.removeItem("hz-relisten"); }catch(e){}

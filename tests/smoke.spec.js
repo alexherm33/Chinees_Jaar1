@@ -295,6 +295,51 @@ test.describe("gsm (375 x 812)", () => {
     expect(nb, "Volgende niet achter de tabbalk").toBeLessThanOrEqual(m.bottom);
     expect(await page.evaluate(() => scrollY), "pagina niet gescrold").toBe(0);
   });
+
+  test("Instellingen: Sluiten in beeld, paneel scrolt, pagina blijft staan, terugknop sluit", async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => scrollTo(0, 300));
+    const y0 = await page.evaluate(() => scrollY);
+    expect(y0, "pagina kan scrollen").toBeGreaterThan(0);
+    const dlg = page.locator("#setdlg");
+    await page.locator("#setbtn").evaluate((b) => b.click()); // zonder eerst naar boven te scrollen
+    await expect(dlg).toBeVisible();
+    // de sluitknop ligt helemaal binnen het scherm
+    const b = await page.locator("#setclose").boundingBox();
+    expect(b.y, "Sluiten niet boven het scherm").toBeGreaterThanOrEqual(0);
+    expect(b.x + b.width, "Sluiten niet rechts buiten het scherm").toBeLessThanOrEqual(375);
+    expect(b.y + b.height, "Sluiten niet onder het scherm").toBeLessThanOrEqual(812);
+    // het paneel zelf scrolt tot onderaan, de grote Sluiten-knop is dan in beeld; de kop blijft staan
+    await dlg.evaluate((d) => d.scrollTo(0, d.scrollHeight));
+    await expect(page.locator("#setclose2")).toBeInViewport();
+    await expect(page.locator("#setclose")).toBeInViewport();
+    await page.locator("#setclose").click();
+    await expect(dlg).toBeHidden();
+    expect(await page.evaluate(() => scrollY), "pagina op dezelfde plaats").toBe(y0);
+    // terugknop sluit het paneel; het adres is daarna weer dat van de tab
+    await page.locator("#setbtn").click();
+    await expect(page).toHaveURL(/#instellingen$/);
+    await page.goBack();
+    await expect(dlg).toBeHidden();
+    await expect(page).toHaveURL(/#vandaag$/);
+    // Escape en de grote knop onderaan sluiten ook
+    await page.locator("#setbtn").click();
+    await page.keyboard.press("Escape");
+    await expect(dlg).toBeHidden();
+    await page.locator("#setbtn").click();
+    await page.locator("#setclose2").click();
+    await expect(dlg).toBeHidden();
+    await expect(page).toHaveURL(/#vandaag$/);
+  });
+
+  test("Wereld: geen horizontale scrollbalk", async ({ page }) => {
+    await page.goto("/#spelen/wereld");
+    await expect(page.locator("#geocv")).toBeVisible({ timeout: 20_000 });
+    const over = await page.evaluate(() => [...document.querySelectorAll("#v-ex, #v-ex *")].filter((e) => {
+      const cs = getComputedStyle(e); return /auto|scroll/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 1; }).map((e) => e.className || e.tagName));
+    expect(over, "elementen met een horizontale scrollbalk").toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), "pagina niet breder dan het scherm").toBeLessThanOrEqual(375);
+  });
 });
 
 // ---------- 8. service worker, manifest en icoontjes ----------

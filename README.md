@@ -172,6 +172,8 @@ test, dan gaat er niets online en blijft de vorige versie staan. De test kijkt o
 - Opzoeken de juiste woorden geeft (kat, appel, mingzi, 中國);
 - het Rollenspel een juiste zin goed rekent en een zin met een fout teken niet;
 - op een gsm (375 × 812) de kaart en *Draai om* zonder scrollen te zien zijn, en een vraag van Bouw het teken;
+  dat Instellingen daar scrolt, Sluiten in beeld blijft, de terugknop het paneel sluit en de pagina
+  erachter op dezelfde plaats blijft; dat de wereldbol geen horizontale scrollbalk geeft;
 - de service worker, het manifest en de icoontjes werken;
 - Ongedaan maken, de adressen (#oefenen/toets, Terug en Vooruit), de instellingen Pinyin verbergen,
   automatisch afspelen en Grootte tekens, Oefen je fouten, Chinese tekst aantikken en het
