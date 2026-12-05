@@ -52,8 +52,12 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen of Oefen
   **Wereld** is een wereldbol met de landen en steden uit je lessen. Draaien met je vinger of
   de muis, zoomen door te knijpen of te scrollen (of met + en -). Tik op een land of stad voor
   de tekens, de klank, de inwoner en de taal. Bij *Namen in* kies je of de namen op de bol
-  (en de antwoorden bij het oefenen) in tekens, in pinyin of allebei staan. Bij *Oefen 10 plaatsen* zoek je een plaats op de
-  bol of kies je welk land er gekleurd is. De bol gebruikt `site/geo.js` (d3-geo en
+  (en de antwoorden bij het oefenen) in tekens, in pinyin of allebei staan. Oefenen kan op 3 manieren:
+  *Gemengd* (een plaats zoeken op de bol, kiezen welk land er gekleurd is, een plaats zoeken die je
+  alleen hoort, en een paar vragen over taal en inwoners), *Luister en zoek* (je hoort de naam en tikt
+  de plaats aan) en *Taal en inwoner* (法国 → 法语, 法国人). Tik je mis, dan zie je hoe ver ernaast
+  je zat en in welke richting het ligt, met een lijn op de bol. Een plaats die je 3 keer juist hebt
+  (een fout telt 1 terug), is **gekend** en wordt goud op de bol; onder de bol staat hoeveel je er kent. De bol gebruikt `site/geo.js` (d3-geo en
   topojson-client, ISC) en `site/world.json` (world-atlas, Natural Earth, publiek domein); die
   laadt de app pas als je het spel opent.
 - **Opzoeken**: kies de taal waarin je zoekt.
@@ -97,6 +101,11 @@ Tonen en het Rollenspel) en op een iPhone hoe het inspreken gaat. Daar staan ook
 `.json`-bestand dat je op een ander toestel terugzet), alle audio offline bewaren,
 voortgang wissen en de versie. Voortgang staat alleen in de browser.
 
+**Jiaojiao**, de dumpling met de rode hoofdband (`site/icons/jiaojiao-stoer.svg`, in de pagina
+getekend door `jiaojiao(mood)`), staat bij Vandaag naast je dagdoel: moe als je vandaag nog niet
+geoefend hebt, klaar voor de start tijdens de dag en blij als je dagdoel gehaald is. Tijdens een
+oefening kijkt hij geconcentreerd naast het vraagnummer, en op het eindscherm is hij blij als alles juist was.
+
 Wie de site voor het eerst opent, krijgt een korte uitleg in 3 stappen (Vandaag, de kaarten,
 de app installeren). Die staat ook bij Instellingen > Uitleg. Daar staat ook de **Rondleiding
 door alles**: die gaat in 16 stappen langs elk onderdeel (Vandaag, alle oefeningen, Zinnen,
@@ -114,7 +123,8 @@ iPhone: Safari > Deel > *Zet op beginscherm*) en werkt dan offline.
 
 1. Maak op github.com een nieuwe **public** repository, bijvoorbeeld `hanzi`.
 2. Klik op **uploading an existing file** en sleep de inhoud van deze map erin
-   (de mappen `site`, `tools`, `.github` en dit bestand). Klik **Commit changes**.
+   (de mappen `site`, `tools`, `tests`, `.github`, de bestanden `package.json` en
+   `playwright.config.js`, en dit bestand). Klik **Commit changes**.
    Zie je de map `.github` niet? Zet verborgen bestanden aan, of maak het bestand
    `.github/workflows/pages.yml` aan via **Add file > Create new file** en plak de inhoud.
 3. Ga naar **Settings > Pages** en kies bij *Source*: **GitHub Actions**.
@@ -125,6 +135,24 @@ Bij elke publicatie maakt GitHub zelf een mp3 per kaart (Chinese stem van
 Microsoft Edge, via `edge-tts`). Daardoor werkt het geluid op elke pc en gsm,
 ook als daar geen Chinese stem geïnstalleerd is. Lukt een bestand niet, dan
 gebruikt de pagina de stem van je toestel.
+
+## Automatische test
+
+Voor elke publicatie test GitHub de site (`tests/smoke.spec.js`, met Playwright in Chromium). Mislukt de
+test, dan gaat er niets online en blijft de vorige versie staan. De test kijkt of:
+
+- de pagina laadt zonder fouten, en elk tabblad en onderdeel inhoud toont;
+- elke oefening (Vandaag, Toets, Luisteren, Typen, Getallen, Grammatica, Memory, Zinpuzzel, Wereld)
+  tot het eindscherm loopt;
+- elke opname bestaat (de ontbrekende staan met naam in het verslag);
+- Opzoeken de juiste woorden geeft (kat, appel, mingzi, 中國);
+- het Rollenspel een juiste zin goed rekent en een zin met een fout teken niet;
+- op een gsm (375 × 812) de kaart en *Draai om* zonder scrollen te zien zijn;
+- de service worker, het manifest en de icoontjes werken.
+
+Mislukt hij, open dan bij **Actions** de publicatie en download onderaan *testverslag* (screenshots en
+het verslag van Playwright). Mist er audio omdat de dienst van Microsoft even haperde, start de
+publicatie dan opnieuw: de opnames die wel lukten, zijn bewaard.
 
 ## Nieuwe lessen
 

@@ -373,6 +373,15 @@ span.ktone.none{display:grid;place-items:center;min-height:58px;border-radius:10
 .geomore{font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center}
 .geomore .hz{color:var(--ink);font-size:17px}
 .geoq{display:flex;flex-direction:column;align-items:center;gap:6px}
+.geoprog{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;margin:10px 0 2px;font-size:14px;color:var(--mut)}
+.geoprog b{color:var(--ink)}
+.gpbar{flex:1 1 100%;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.gpbar i{display:block;height:100%;background:#d9a531;border-radius:3px}
+.gleg{display:inline-flex;align-items:center;gap:5px;font-size:13px}
+.gsw{display:inline-block;width:12px;height:12px;border-radius:3px;background:light-dark(#f3c3c8,#6b2a34);margin-left:6px}
+.gsw.kn{background:light-dark(#efc25a,#94711f)}
+.gkn{font-weight:700;color:light-dark(#a87b12,#e3b84e)}
+.gmodes{margin-top:14px}
 .fb{min-height:1.6em;font-size:17px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .fb .hz{font-size:28px}
 .fb .yes{color:#1d9b4a;font-weight:800}.fb .nope{color:var(--red);font-weight:800}
@@ -382,6 +391,22 @@ span.ktone.none{display:grid;place-items:center;min-height:58px;border-radius:10
 .tform input{flex:1;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:20px;padding:0 14px}
 .tform input:focus{outline:none;border-color:var(--red)}
 .res h2{font-size:56px}
+.jj{display:inline-block;flex:none;line-height:0;color:var(--mut)}
+.jj svg{width:100%;height:100%;display:block;overflow:visible}
+.jjrow{display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}
+.jjrow .jj{width:76px;height:76px}
+.jjrow p{margin:0;max-width:34ch}
+.jjres{width:60px;height:60px;margin-bottom:-10px}
+.jjq{display:inline-flex;align-items:center;gap:6px}
+.jjs{width:24px;height:24px}
+@media (prefers-reduced-motion:no-preference){
+  .jj-win svg{animation:jjhop .45s cubic-bezier(.3,.7,.4,1) both}
+  .jj-win .jjknot{animation:jjflap .45s ease-in-out both;transform-box:fill-box;transform-origin:0 50%}
+  .jj-tired .jjz{animation:jjz .5s ease-out both}
+}
+@keyframes jjhop{0%{transform:none}40%{transform:translateY(-16%)}75%{transform:scale(1.05,.95)}100%{transform:none}}
+@keyframes jjflap{0%,100%{transform:none}30%{transform:rotate(-20deg)}65%{transform:rotate(14deg)}}
+@keyframes jjz{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 .wl{list-style:none;padding:0;margin:0;width:100%;max-width:600px;text-align:left;display:grid;gap:6px}
 .wl li{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;padding:8px 12px;border-radius:10px;background:var(--bg);border:1.5px solid var(--line)}
 .wl .hz{font-size:24px}
@@ -669,7 +694,7 @@ const GOALS = [5,10,20,30];
 const goal = () => GOALS.includes(+st.goal) ? +st.goal : 10;
 let days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0});
 let hist = store.get("hz-hist",{});   // per dag: hoeveel kaarten of antwoorden (voor de kalender bij Vandaag)
-const ST_DEF = {deck:"c",les:"all",mode:"nl",view:"today",lastOef:"cards",numc:"mix",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",goal:10,autoplay:0,tmix:false,gview:"mem",glab:"hz",fx:true,fxvol:50,gpair:"nl",ppy:true,zview:"read",rpd:0,rpr:"B",rpl:"text"};
+const ST_DEF = {deck:"c",les:"all",mode:"nl",view:"today",lastOef:"cards",numc:"mix",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",goal:10,autoplay:0,tmix:false,gview:"mem",glab:"hz",gmode:"mix",fx:true,fxvol:50,gpair:"nl",ppy:true,zview:"read",rpd:0,rpr:"B",rpl:"text"};
 // eerste bezoek (nog niets bewaard, uitleg nog niet gezien): straks de korte uitleg tonen
 const FIRST = (()=>{ try{ return !localStorage.getItem("hz-pref") && !localStorage.getItem("hz-intro"); }catch(_){ return false; } })();
 let st = Object.assign({}, ST_DEF, store.get("hz-pref",{}));
@@ -850,7 +875,7 @@ const TOUR = [
   ["zin", "gram", '[data-zview="gram"]', "Grammatica", "10 zinspatronen (吗, 呢, 很, 不 ...) met een korte uitleg. Oefenen doe je door het ontbrekende woord te kiezen."],
   ["spel", "mem", '[data-gview="mem"]', "Memory", "Zoek de paren: een teken en zijn betekenis, pinyin of klank. Hoe minder beurten, hoe beter."],
   ["spel", "puz", '[data-gview="puz"]', "Zinpuzzel", "Zet de woorden van een zin uit Zinnen in de juiste volgorde."],
-  ["spel", "geo", '[data-gview="geo"]', "Wereld", "Een wereldbol met de landen en steden uit je lessen. Draai, zoom en tik op een land, of oefen 10 plaatsen."],
+  ["spel", "geo", '[data-gview="geo"]', "Wereld", "Een wereldbol met de landen en steden uit je lessen. Draai, zoom en tik op een land. Bij het oefenen zoek je plaatsen, ook op het gehoor, en krijg je vragen over taal en inwoners. Wat je 3 keer juist hebt, wordt goud op de bol."],
   ["dict", "", '[data-tab="dict"]', "Opzoeken", "Zoek een woord in het Chinees (tekens of pinyin), het Nederlands of het Engels. Typen of inspreken mag allebei."],
   ["today", "", "#setbtn", "Instellingen", "Achter het tandwieltje: licht of donker, je dagdoel, de uitspraak, het volume van de geluidjes, een back-up en alle audio offline bewaren. Veel plezier!"],
 ];
@@ -1156,7 +1181,7 @@ document.addEventListener("click",e=>{
   else if(t.id==="play") play(); else if(t.id==="quiz") quiz(); else if(t.id==="blind") toggleBlind(t);
   else if(t.id==="r1") rate(1); else if(t.id==="r2") rate(2); else if(t.id==="r3") rate(3);
   else if(t.id==="again") build();
-  else if(t.id==="reset"){ if(!confirm("Al je voortgang en je lijst met moeilijke kaarten wissen?")) return; box={}; store.set("hz-box",box); hard.clear(); saveHard(); TH={}; store.set("hz-thist",TH); due={}; store.set("hz-due",due); zhard.clear(); saveZhard(); chips(); refresh();}
+  else if(t.id==="reset"){ if(!confirm("Al je voortgang en je lijst met moeilijke kaarten wissen?")) return; box={}; store.set("hz-box",box); hard.clear(); saveHard(); TH={}; store.set("hz-thist",TH); due={}; store.set("hz-due",due); zhard.clear(); saveZhard(); gknow={}; store.set("hz-geok",gknow); chips(); refresh();}
 });
 function openCard(id){
   let d=D.find(x=>x.id==id);
@@ -1308,7 +1333,7 @@ function intro(title, text, n=pool().length, extra="", selTxt=null){
   const sel = selTxt ?? `${esc(selName())[0].toUpperCase()+esc(selName()).slice(1)} (${n} ${n===1?"kaart":"kaarten"})`;
   EXV.innerHTML = `<div class="exbox"><h2>${title}</h2><p>${text}</p>${extra}${sel ? `<p class="hint">${sel}</p>` : ""}<button class="go" type="button" id="exstart"${n?"":" disabled"}>Start</button></div>`;
 }
-const exHead = () => `<div class="exhead"><span>Vraag ${ex.i+1} / ${ex.items.length}</span><span>${ex.ok} goed</span><button class="link" type="button" id="exstop">Stoppen</button></div>`;
+const exHead = () => `<div class="exhead"><span class="jjq">${jiaojiao("focus", "jjs")}Vraag ${ex.i+1} / ${ex.items.length}</span><span>${ex.ok} goed</span><button class="link" type="button" id="exstop">Stoppen</button></div>`;
 const optsHtml = (q, lab, cls) => `<div class="opts ${cls}">${q.opts.map((o,k)=>`<button type="button" class="opt${cls==="ohz"&&[...o.hz].length>3?" lw":""}" data-opt="${k}"><b>${cls.startsWith("otn")&&o.length===1?o:k+1}</b>${lab(o)}</button>`).join("")}</div>`;
 const sayPair = (d, a="Luister") => { const r=ref(d); return `<div class="sayrow big"><button class="say" type="button" data-say="1" data-ref="${r}">${SPK}${a}</button><button class="say slow" type="button" data-say="0.6" data-ref="${r}">Langzaam</button></div>`; };
 const nextBtn = `<div class="exnav"><button class="go" type="button" id="exnext" hidden>Volgende</button></div>`;
@@ -1354,7 +1379,10 @@ function results(){
   const msg = MSG[p>=90 ? 0 : p>=70 ? 1 : 2];
   const note = ex.kind==="puz" ? `<p class="hint">Deze zinnen komen terug bij <b>Moeilijke zinnen</b>, en bij Zinnen staat er een rode streep naast.</p>` : toHard ? `<p class="hint">Je fouten staan nu ook bij <b>Moeilijk</b>.</p>` : "";
   if(ex.kind!=="listen") playFx("done");
-  EXV.innerHTML = (ex.kind==="puz"||ex.kind==="geo" ? gnav() : ex.kind==="gram" ? znav() : "") + `<div class="exbox res"><h2>${ex.ok} / ${n}</h2><p><b>${p}% juist${tm}.</b> ${msg}</p>`
+  // Wereld: hoeveel plaatsen je nu kent, en welke er deze ronde bij kwamen
+  const gk = ex.kind==="geo" ? (()=>{ const ps = geoPlaces(), k = ps.filter(geoKnown).length, nw = ex.newKnown || [];
+    return `<p>${nw.length ? `Nieuw gekend: <span class="hz">${nw.map(esc).join("、")}</span>. ` : ""}Je kent nu <b>${k} van ${ps.length}</b> plaatsen; die zijn goud op de bol.</p>`; })() : "";
+  EXV.innerHTML = (ex.kind==="puz"||ex.kind==="geo" ? gnav() : ex.kind==="gram" ? znav() : "") + `<div class="exbox res">${jiaojiao(p===100 ? "win" : "ready", "jjres")}<h2>${ex.ok} / ${n}</h2><p><b>${p}% juist${tm}.</b> ${msg}</p>${gk}`
     + (w.length ? `<h3>Fouten (${w.length})</h3><ul class="wl">${w.map(x=>`<li><span class="hz">${esc(x.d.hz)}</span><b>${pinC(x.d.py)}</b><span>${esc(x.d.nl)}</span><small>jij: ${esc(x.got)}</small></li>`).join("")}</ul>${note}` : "<p>Geen enkele fout. Knap!</p>")
     + `<div class="exnav"><button class="go" type="button" id="exstart">Nog een keer</button>${w.length&&toHard?`<button class="chip" type="button" id="exhard">Fouten oefenen als kaarten</button>`:""}</div></div>`;
   ex = null; chips();
@@ -1380,6 +1408,8 @@ function exClick(t){
   if(t.id==="dsay"){ dictListen(); return true; }
   if(t.dataset.dto){ st.dlang = t.dataset.dto; savePref(); srStop(); dictView(); return true; }   // zelfde zoekterm, andere taal
   if(t.dataset.glab){ st.glab = t.dataset.glab; savePref(); document.querySelectorAll("[data-glab]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.glab===st.glab)); geoReq(); return true; }
+  if(t.dataset.gmode){ st.gmode = t.dataset.gmode; savePref(); document.querySelectorAll("[data-gmode]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.gmode===st.gmode));
+    const h = $("gmodehint"); if(h) h.textContent = geoModeHint(st.gmode); const s = $("exstart"); if(s) s.textContent = geoStartTxt(); return true; }
   if(t.dataset.dlang){ if(st.dlang!==t.dataset.dlang) st.dq = ""; st.dlang = t.dataset.dlang; savePref(); srStop(); dictView(); return true; }
   if(t.dataset.dcard){ const id = t.dataset.dcard; st.view = "cards"; savePref(); show(); openCard(id); return true; }
   if(t.dataset.ppy){ st.ppy = t.dataset.ppy==="1"; savePref(); if(ex && ex.kind==="puz") puzRender(); else puzIntro(); return true; }
@@ -2589,7 +2619,7 @@ function memDone(){
   if(rec){ gbest[k] = ex.moves; store.set("hz-gbest", gbest); }
   playFx("done");
   const note = prev ? (rec ? "Nieuw record!" : `Je record is ${prev} beurten.`) : "";
-  EXV.innerHTML = gnav() + `<div class="exbox res"><h2>Klaar!</h2><p><b>${ex.moves} beurten</b> in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}. ${note} Perfect is ${ex.n} beurten.</p>`
+  EXV.innerHTML = gnav() + `<div class="exbox res">${jiaojiao(ex.moves<=ex.n ? "win" : "ready", "jjres")}<h2>Klaar!</h2><p><b>${ex.moves} beurten</b> in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}. ${note} Perfect is ${ex.n} beurten.</p>`
     + `<ul class="wl">${ex.pairs.map(d=>`<li><span class="hz">${esc(d.hz)}</span><b>${pinC(d.py)}</b><span>${esc(d.nl)}</span><button class="say" type="button" data-say="1" data-ref="${ref(d)}" aria-label="Uitspraak van ${esc(d.hz)}">${SPK}</button></li>`).join("")}</ul><div class="saymsg" aria-live="polite"></div>`
     + `<div class="exnav"><button class="go" type="button" id="exstart">Nog een keer</button></div></div>`;
   ex = null;
@@ -2954,10 +2984,42 @@ function deckSum(deck, name){
     + (nd||nh ? `<div class="bar">` + (nd ? `<button class="chip duec" type="button" data-pdeck="${deck}" data-ples="due">Vandaag herhalen ${nd}</button>` : "")
     + (nh ? `<button class="chip hardc" type="button" data-pdeck="${deck}" data-ples="hard">Moeilijk ${nh}</button>` : "") + `</div>` : "") + `</div>`;
 }
+// ---- Jiaojiao, de dumpling van de site (zelfde tekening als icons/jiaojiao-stoer.svg) ----
+// Per stemming veranderen alleen de wenkbrauwen, de ogen en de mond (en bij moe ook de hoofdband en de knoop).
+// ready = gewoon, win = dagdoel gehaald of alles juist, focus = tijdens een oefening, tired = vandaag nog niet geoefend
+const JJ_O = "#2a1d18";
+const jjLn = (d, w=2.4) => `<path d="${d}" fill="none" stroke="${JJ_O}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const jjEyes = (r=2.4, y=44.5) => `<circle cx="24" cy="${y}" r="${r}" fill="${JJ_O}"/><circle cx="40" cy="${y}" r="${r}" fill="${JJ_O}"/>`;
+const JJ_FACE = {
+  ready: jjLn("M19.5 39.5 L27 41.5 M44.5 39.5 L37 41.5") + jjEyes() + jjLn("M27.5 49.5 Q33 52 37.5 48", 2),
+  // wenkbrauwen omhoog, knipoog links, brede open grijns
+  win:   jjLn("M19.5 38.5 Q23.5 36.5 27.5 38.8 M44.5 38.5 Q40.5 36.5 36.5 38.8") + jjLn("M21.4 44.8 Q24 42.6 26.6 44.8", 2.2)
+       + `<circle cx="40" cy="44.5" r="2.4" fill="${JJ_O}"/><path d="M26 47.6 Q32.5 49.6 39 47.2 Q38 53.4 32.5 53.4 Q27.2 53.4 26 47.6 Z" fill="${JJ_O}" stroke="${JJ_O}" stroke-width="1.2" stroke-linejoin="round"/>`,
+  // wenkbrauwen laag, mond een rechte streep
+  focus: jjLn("M19.5 41.2 L27.5 42.4 M44.5 41.2 L36.5 42.4") + jjEyes(2.2, 45) + jjLn("M28.5 50 L36.5 50", 2),
+  // wenkbrauwen naar buiten toe omlaag, ogen half dicht
+  tired: jjLn("M20 42 L27 40.2 M44 42 L37 40.2") + `<path d="M21.4 44.6 A2.6 2.6 0 0 0 26.6 44.6 Z M37.4 44.6 A2.6 2.6 0 0 0 42.6 44.6 Z" fill="${JJ_O}"/>`
+       + jjLn("M21 44.6 H27 M37 44.6 H43", 1.8) + jjLn("M29 50.8 Q32.5 49.8 36 50.8", 2),
+};
+function jiaojiao(mood="ready", cls=""){
+  const m = JJ_FACE[mood] ? mood : "ready", tired = m==="tired", O = JJ_O, R = "#c8102e";
+  // moe: de hoofdband zakt links wat af en de knoop hangt naar beneden
+  const band = tired ? "M10 34.6 Q32 28 54 32.6 L54 37 Q32 32.6 10 39 Z" : "M10 33 Q32 27 54 33 L54 37.5 Q32 31.5 10 37.5 Z";
+  const knot = tired ? "M53 34.6 l4.2 5.6 l-4.6 .6 z M53.4 36.6 l1.4 6.6 l-4.4 -1.6 z" : "M53 34 l6 -4 l-1 6 z M53 36 l6 3 l-5 3 z";
+  return `<span class="jj jj-${m}${cls ? " "+cls : ""}" aria-hidden="true"><svg viewBox="4 6 58 56" focusable="false">`
+    + `<ellipse cx="32" cy="57" rx="21" ry="3.5" fill="#000" opacity=".2"/>`
+    + `<path d="M7 45 C7 29 18 19 32 19 C46 19 57 29 57 45 C57 52 47 55 32 55 C17 55 7 52 7 45 Z" fill="#f6ead6" stroke="${O}" stroke-width="2.4"/>`
+    + jjLn("M18 25 Q21 18 24 23 Q27 16 30 22 Q32 15 34 22 Q37 16 40 23 Q43 18 46 25", 2.2)
+    + `<path d="${band}" fill="${R}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`
+    + `<path class="jjknot" d="${knot}" fill="${R}" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`
+    + JJ_FACE[m]
+    + (tired ? `<g class="jjz" fill="currentColor" font-family="system-ui,sans-serif" font-weight="800"><text x="51" y="16" font-size="10">z</text><text x="57.5" y="9" font-size="7">z</text></g>` : "")
+    + `</svg></span>`;
+}
 function todayView(){
   const t = dayNo(), n = days.day===t ? days.n : 0, g = goal(), alive = days.last>=t-1 ? days.streak : 0;
   const nd = [...DK.c, ...DK.w].filter(isDue).length;
-  EXV.innerHTML = `<div class="exbox"><h2>Vandaag</h2><p>${n>=g ? `Dagdoel gehaald (${n}/${g}). Nog een ronde mag altijd.` : `Nog ${g-n} om je dagdoel te halen (${n}/${g}).`}${alive ? ` Je reeks: ${alive} ${alive===1?"dag":"dagen"} op rij.` : ""}</p>`
+  EXV.innerHTML = `<div class="exbox"><h2>Vandaag</h2><div class="jjrow">${jiaojiao(n>=g ? "win" : n ? "ready" : "tired")}<p>${n>=g ? `Dagdoel gehaald (${n}/${g}). Nog een ronde mag altijd.` : `Nog ${g-n} om je dagdoel te halen (${n}/${g}).`}${alive ? ` Je reeks: ${alive} ${alive===1?"dag":"dagen"} op rij.` : ""}</p></div>`
     + `<button class="go" type="button" id="exstart">Start</button><p class="hint">${MIX_N} vragen: ${nd ? `${nd} om te herhalen, ` : ""}nieuwe kaarten, tonen, getallen en een zinnetje.</p></div>`
     + `<div class="exbox prog2"><h2>Voortgang</h2>${calHtml()}`
     + `${deckSum("c","Tekens")}<details class="pdet"><summary>Per les</summary>${progRows("c", LESC)}</details>`
@@ -2974,8 +3036,31 @@ const GEO_P = [["中国","156",[104,35]],["俄罗斯","643",[95,61]],["加拿大
 // talen die bij een land horen (de rest: 法国 -> 法语)
 const GEO_LANG = {"中国":["汉语","中文","普通话"],"比利时":["荷兰语","佛兰芒语","法语"],"美国":["英语"],"英国":["英语"],"加拿大":["英语","法语"],"澳大利亚":["英语"]};
 const GEO_N = 10, GEO_MIN = 1, GEO_MAX = 32, GEO_HOME = [40, 32];
-const G = {ready:false, loading:null, rot:GEO_HOME.slice(), k:1, mark:new Map(), labels:true, sel:null, raf:0, anim:0};
+const G = {ready:false, loading:null, rot:GEO_HOME.slice(), k:1, mark:new Map(), labels:true, sel:null, raf:0, anim:0, line:null};
 const geoPlaces = () => G.places || (G.places = GEO_P.map(([hz,iso,ll,inn])=>({d:DK.w.find(x=>x.hz===hz), hz, iso, ll, city:!iso, inn})).filter(p=>p.d));
+const geoK = p => p.city ? p.hz : p.iso;
+// gekend = een plaats 3 keer juist gevonden of herkend (een fout telt 1 terug); gekende plaatsen worden goud op de bol
+const GEO_KNOW = 3;
+let gknow = store.get("hz-geok",{});
+const geoKnown = p => (gknow[p.hz]||0) >= GEO_KNOW;
+function geoLearn(p, good){
+  const n = gknow[p.hz]||0, m = good ? Math.min(n+1, 9) : Math.max(0, n-1);
+  gknow[p.hz] = m; store.set("hz-geok", gknow);
+  if(ex && good && n < GEO_KNOW && m >= GEO_KNOW) (ex.newKnown ||= []).push(p.hz);
+}
+// afstand (km) en richting van a naar b, voor de uitleg na een fout antwoord
+const geoKm = (a, b) => d3.geoDistance(a, b) * 6371;
+const kmTxt = km => (km < 100 ? Math.max(10, Math.round(km/10)*10) : Math.round(km/50)*50).toLocaleString("nl-BE");
+function geoDir(a, b){
+  const r = Math.PI/180, [l1,f1] = [a[0]*r, a[1]*r], [l2,f2] = [b[0]*r, b[1]*r];
+  const th = Math.atan2(Math.sin(l2-l1)*Math.cos(f2), Math.cos(f1)*Math.sin(f2) - Math.sin(f1)*Math.cos(f2)*Math.cos(l2-l1));
+  return ["noorden","noordoosten","oosten","zuidoosten","zuiden","zuidwesten","westen","noordwesten"][Math.round(((th/r)+360)%360/45)%8];
+}
+// naar twee punten draaien en zo ver zoomen dat ze allebei te zien zijn
+function geoFit(a, p){
+  const half = d3.geoDistance(a, p.ll)/2, k = Math.min(geoZoomOf(p), Math.max(1, .75/Math.sin(Math.max(half, 1e-3))));
+  geoFly(d3.geoInterpolate(a, p.ll)(.5), k);
+}
 // kaart en d3-geo pas laden als je dit spel opent (de service worker bewaart ze daarna)
 function geoLoad(){
   if(G.ready) return Promise.resolve();
@@ -2993,8 +3078,8 @@ function geoLoad(){
     .catch(e=>{ G.loading = null; throw e; });
   return G.loading;
 }
-const GEO_COL = {light:{sea:"#dbe7ed",land:"#ece4d8",les:"#f3c3c8",line:"#ffffff",grat:"rgba(40,80,110,.10)",rim:"rgba(40,60,80,.28)",ink:"#1c1917",halo:"rgba(250,248,245,.92)",haloW:4,sel:"#c8102e",ok:"#1d9b4a",other:"#b9aea6"},
-  dark:{sea:"#14232b",land:"#3a312c",les:"#6b2a34",line:"#1d1614",grat:"rgba(255,255,255,.06)",rim:"rgba(255,255,255,.16)",ink:"#ffffff",halo:"rgba(18,13,11,.95)",haloW:2.5,sel:"#ff5a6a",ok:"#3ccf74",other:"#6d625c"}};
+const GEO_COL = {light:{sea:"#dbe7ed",land:"#ece4d8",les:"#f3c3c8",line:"#ffffff",grat:"rgba(40,80,110,.10)",rim:"rgba(40,60,80,.28)",ink:"#1c1917",halo:"rgba(250,248,245,.92)",haloW:4,sel:"#c8102e",ok:"#1d9b4a",other:"#b9aea6",known:"#efc25a"},
+  dark:{sea:"#14232b",land:"#3a312c",les:"#6b2a34",line:"#1d1614",grat:"rgba(255,255,255,.06)",rim:"rgba(255,255,255,.16)",ink:"#ffffff",halo:"rgba(18,13,11,.95)",haloW:2.5,sel:"#ff5a6a",ok:"#3ccf74",other:"#6d625c",known:"#94711f"}};
 function geoCol(){ const m = getComputedStyle(document.body).color.match(/\d+/g)||[0,0,0]; return GEO_COL[(+m[0]+ +m[1]+ +m[2])/3 > 128 ? "dark" : "light"]; }
 function geoProj(){ G.proj.rotate([-G.rot[0], -G.rot[1]]).scale(G.R*G.k).translate([G.w/2, G.h/2]); }
 const geoReq = () => { if(!G.raf) G.raf = requestAnimationFrame(geoDraw); };
@@ -3045,17 +3130,22 @@ function geoDraw(){
   c.setTransform(G.dpr,0,0,G.dpr,0,0); c.clearRect(0,0,G.w,G.h);
   c.beginPath(); path({type:"Sphere"}); c.fillStyle = C.sea; c.fill();
   c.beginPath(); path(G.grat); c.strokeStyle = C.grat; c.lineWidth = .6; c.stroke();
+  // goud = gekend (alleen bij Verkennen, bij het oefenen zou dat voorzeggen)
+  const kn = G.labels ? new Set(geoPlaces().filter(geoKnown).map(geoK)) : new Set();
   for(const f of G.feats){
     const m = G.mark.get(f.id);
-    c.beginPath(); path(f); c.fillStyle = m ? C[m] : G.les.has(f.id) ? C.les : C.land; c.fill();
+    c.beginPath(); path(f); c.fillStyle = m ? C[m] : kn.has(f.id) ? C.known : G.les.has(f.id) ? C.les : C.land; c.fill();
   }
   c.beginPath(); path(G.mesh); c.strokeStyle = C.line; c.lineWidth = .8; c.stroke();
   c.beginPath(); path({type:"Sphere"}); c.strokeStyle = C.rim; c.lineWidth = 1.2; c.stroke();
+  // na een fout: stippellijn van waar je tikte naar de juiste plaats
+  if(G.line){ c.beginPath(); path({type:"LineString", coordinates:G.line}); c.setLineDash([6,5]); c.strokeStyle = C.sel; c.lineWidth = 2.2; c.stroke(); c.setLineDash([]);
+    const q = geoVis(G.line[0]) && P(G.line[0]); if(q){ c.beginPath(); c.arc(q[0], q[1], 4, 0, 7); c.fillStyle = C.sel; c.fill(); } }
   // steden: stipjes; labels (alleen bij Verkennen) zonder dat ze over elkaar staan
   const boxes = [], fits = (x,y,w,h) => !boxes.some(b=>x<b[0]+b[2]+4 && b[0]<x+w+4 && y<b[1]+b[3]+2 && b[1]<y+h+2);
   for(const p of geoPlaces()){ if(!p.city || !geoVis(p.ll)) continue;
     const [x,y] = P(p.ll), m = G.mark.get(p.hz);
-    c.beginPath(); c.arc(x, y, m ? 7 : 4.5, 0, 7); c.fillStyle = m ? C[m] : C.sel; c.fill(); c.lineWidth = 2; c.strokeStyle = C.halo; c.stroke();
+    c.beginPath(); c.arc(x, y, m ? 7 : 4.5, 0, 7); c.fillStyle = m ? C[m] : kn.has(p.hz) ? C.known : C.sel; c.fill(); c.lineWidth = 2; c.strokeStyle = C.halo; c.stroke();
     boxes.push([x-6, y-6, 12, 12]);
   }
   if(!G.labels) return;
@@ -3101,10 +3191,11 @@ function geoHit(x, y){
   let best = null, bd = 1e9;
   for(const p of geoPlaces()){ if(!geoVis(p.ll)) continue; const [px,py] = G.proj(p.ll), dd = Math.hypot(px-x, py-y);
     if(dd < (p.city?16:11) && dd < bd){ best = p; bd = dd; } }
-  if(best) return {p:best};
-  const ll = G.proj.invert([x,y]); if(!ll) return null;
+  const ll = G.proj.invert([x,y]);
+  if(best) return {p:best, ll: best.city ? best.ll : ll};
+  if(!ll) return null;
   const f = G.feats.find(f=>d3.geoContains(f, ll)); if(!f) return {sea:true};
-  const p = geoPlaces().find(p=>p.iso===f.id); return p ? {p} : {f};
+  const p = geoPlaces().find(p=>p.iso===f.id); return p ? {p, ll} : {f, ll};
 }
 // muis en vinger: dezelfde code (Pointer Events). 1 vinger = draaien, 2 = knijpen om te zoomen.
 // Bewoog je meer dan 5px, dan was het slepen en geen tik.
@@ -3190,28 +3281,68 @@ function geoInfo(hit){
   G.mark.clear();
   if(hit.f){ G.mark.set(hit.f.id, "other"); geoReq(); box.innerHTML = `<p class="hint">Dit land (${esc(hit.f.properties.name)}) zit niet in je lessen. De gekleurde landen wel.</p>`; return; }
   const p = hit.p, d = p.d; G.mark.set(p.city ? p.hz : p.iso, "sel"); geoReq();
-  box.innerHTML = `<div class="hz gbig">${esc(d.hz)}</div><div class="big">${pinC(d.py)}</div><div>${esc(d.nl)}</div>${sayPair(d)}${geoMore(p)}<button class="chip" type="button" data-dcard="${d.id}">Open de kaart</button>`;
+  const n = gknow[p.hz]||0, kt = n >= GEO_KNOW ? `<span class="gkn">Gekend</span>` : `<span class="hint">Nog ${GEO_KNOW-n} keer juist bij het oefenen om ${p.city?"deze stad":"dit land"} te kennen.</span>`;
+  box.innerHTML = `<div class="hz gbig">${esc(d.hz)}</div><div class="big">${pinC(d.py)}</div><div>${esc(d.nl)}</div>${sayPair(d)}${geoMore(p)}${kt}<button class="chip" type="button" data-dcard="${d.id}">Open de kaart</button>`;
   say(1, null, d);
 }
+const GEO_MODES = [["mix","Gemengd"],["hoor","Luister en zoek"],["taal","Taal en inwoner"]];
+const geoStartTxt = () => ({mix:`Oefen ${GEO_N} vragen`, hoor:`Luister en zoek ${GEO_N} plaatsen`, taal:`Oefen ${GEO_N} vragen`})[st.gmode] || `Oefen ${GEO_N} vragen`;
+function geoProg(){
+  const ps = geoPlaces(), k = ps.filter(geoKnown).length;
+  return `<div class="geoprog"><div class="gpbar"><i style="width:${Math.round(k/ps.length*100)}%"></i></div>`
+    + `<span><b>${k} van ${ps.length}</b> plaatsen gekend</span><span class="gleg"><i class="gsw"></i>nog te leren <i class="gsw kn"></i>gekend (${GEO_KNOW} keer juist)</span></div>`;
+}
 function geoView(){
-  G.labels = true; G.mark.clear();
-  const lab = st.glab || "hz";
+  G.labels = true; G.mark.clear(); G.line = null;
+  const lab = st.glab || "hz", gm = st.gmode || "mix";
   EXV.innerHTML = gnav() + `<div class="exbox"><h2>Wereld</h2><p>Draai de bol en tik op een gekleurd land of een rood stipje.</p>`
     + `<div class="bar dlbar"><span class="lbl">Namen in</span>${[["hz","Tekens"],["py","Pinyin"],["both","Allebei"]].map(([k,n])=>`<button class="chip" type="button" data-glab="${k}" aria-pressed="${k===lab}">${n}</button>`).join("")}</div>`
-    + geoMapHtml() + `<div class="geoinfo" id="geoinfo"><p class="hint">Zoom in voor kleine landen en de steden in België.</p></div><button class="go" type="button" id="exstart">Oefen ${GEO_N} plaatsen</button></div>`;
+    + geoMapHtml() + geoProg() + `<div class="geoinfo" id="geoinfo"><p class="hint">Zoom in voor kleine landen en de steden in België.</p></div>`
+    + `<div class="bar dlbar gmodes"><span class="lbl">Oefenen</span>${GEO_MODES.map(([k,n])=>`<button class="chip" type="button" data-gmode="${k}" aria-pressed="${k===gm}">${n}</button>`).join("")}</div>`
+    + `<p class="hint" id="gmodehint">${geoModeHint(gm)}</p><button class="go" type="button" id="exstart">${geoStartTxt()}</button></div>`;
   geoMount();
 }
+const geoModeHint = m => ({mix:"Zoek plaatsen op de bol, herken ze, zoek ze op het gehoor en een paar vragen over taal en inwoners.",
+  hoor:"Je hoort de naam (zonder tekens of pinyin) en tikt de plaats aan.",
+  taal:"Welke taal spreken ze er, en hoe noem je iemand die er woont?"})[m];
 function geoTap(x, y){
   const hit = geoHit(x, y);
   if(ex && ex.kind==="geo") geoAnswer(hit); else geoInfo(hit);
 }
-// oefenen: om de beurt "Waar ligt ...?" (tik op de bol) en "Welk land is dit?" (kies uit 4)
+// oefenen. Soorten vragen: "waar" (zie de naam, tik op de bol), "welk" (zie de plaats, kies uit 4),
+// "hoor" (hoor de naam, tik op de bol), "taal" en "inw" (welke taal / hoe noem je iemand van daar, kies uit 4)
+function geoItem(p, t){
+  const ps = geoPlaces(), q = {d:p.d, p, t, sayFb:true};
+  if(t==="welk"){ const o = shuffle(ps.filter(x=>x!==p && x.city===p.city)).slice(0,3); q.opts = shuffle([p,...o]).map(x=>x.d); q.ans = p.d; q.gotText = o=>`${o.hz} (${o.nl})`; }
+  return q;
+}
+// taal- en inwonervragen uit de woorden van je lessen (法国 -> 法语, 法国人)
+function geoTaalQs(){
+  const f = hz => DK.w.find(x=>x.hz===hz), ps = geoPlaces(), langs = new Map(), inws = new Map();
+  for(const p of ps){
+    const i = f(p.hz+"人"); if(i) inws.set(p, i);
+    if(!p.city){ const l = (GEO_LANG[p.hz] || [p.hz.replace(/国$/,"")+"语"]).map(f).filter(Boolean); if(l.length) langs.set(p, l); }
+  }
+  const allL = [...new Map([...langs.values()].flat().map(x=>[x.hz,x])).values()], allI = [...inws.values()], out = [];
+  for(const [p,l] of langs){ const a = shuffle(l.slice())[0], o = shuffle(allL.filter(x=>!l.includes(x))).slice(0,3);
+    out.push({d:a, p, t:"taal", sayFb:true, ans:a, opts:shuffle([a,...o]), gotText:o=>`${o.hz} (${o.nl})`}); }
+  for(const [p,a] of inws){
+    // 北京人 is ook een 中国人: bij een stad het land er niet als fout antwoord bij zetten
+    const no = new Set([a, p.inn && inws.get(ps.find(x=>x.hz===p.inn))]), o = shuffle(allI.filter(x=>!no.has(x))).slice(0,3);
+    out.push({d:a, p, t:"inw", sayFb:true, ans:a, opts:shuffle([a,...o]), gotText:o=>`${o.hz} (${o.nl})`}); }
+  return shuffle(out);
+}
 function geoStart(){
   stopEx();
-  const ps = geoPlaces(), items = shuffle(ps.slice()).slice(0, GEO_N).map((p,i)=>{
-    const t = i%2 ? "welk" : "waar", q = {d:p.d, p, t, sayFb:true};
-    if(t==="welk"){ const o = shuffle(ps.filter(x=>x!==p && x.city===p.city)).slice(0,3); q.opts = shuffle([p,...o]).map(x=>x.d); q.ans = p.d; q.gotText = o=>`${o.hz} (${o.nl})`; }
-    return q; });
+  const ps = shuffle(geoPlaces().slice()), m = st.gmode || "mix";
+  let items;
+  if(m==="hoor") items = ps.slice(0, GEO_N).map(p=>geoItem(p, "hoor"));
+  else if(m==="taal") items = geoTaalQs().slice(0, GEO_N);
+  else {
+    // gemengd: 7 plaatsen (zoeken, herkennen, horen) en 3 vragen over taal of inwoners
+    const loc = ps.slice(0, GEO_N-3).map((p,i)=>geoItem(p, ["waar","welk","hoor"][i%3])), tq = geoTaalQs().slice(0, 3);
+    items = loc.slice(0,3).concat(tq[0]||[], loc.slice(3,5), tq[1]||[], loc.slice(5), tq[2]||[]);
+  }
   ex = {kind:"geo", items, i:0, ok:0, wrong:[], t0:Date.now()};
   geoQ();
 }
@@ -3223,36 +3354,57 @@ function geoOpts(q){
   return optsHtml(q, o=>`<span class="hz">${esc(o.hz)}</span>`, "ohz");
 }
 function geoQ(){
-  const q = ex.items[ex.i], d = q.d; ex.answered = false; G.labels = false; G.mark.clear();
-  const what = q.p.city ? "stad" : "land";
-  const top = q.t==="waar"
-    ? `<div class="geoq"><div class="hint">Waar ligt ${q.p.city ? "deze" : "dit"} ${what}? Tik erop.</div><div class="hz gbig">${esc(d.hz)}</div><div class="big">${pinC(d.py)}</div>${sayPair(d)}</div>`
-    : `<div class="geoq"><div class="hint">Welk${q.p.city?"e":""} ${what} is dit? Kijk naar ${q.p.city?"het grote stipje":"het rode land"}.</div></div>`;
-  EXV.innerHTML = gnav() + exHead() + `<div class="exbox">${top}${geoMapHtml()}${q.t==="welk" ? geoOpts(q) : ""}<div class="fb" id="fb" aria-live="polite"></div>${nextBtn}<div class="saymsg"></div></div>`;
+  const q = ex.items[ex.i], d = q.d, p = q.p; ex.answered = false; G.labels = false; G.mark.clear(); G.line = null;
+  const what = p.city ? "stad" : "land", dit = `${p.city ? "deze" : "dit"} ${what}`, tap = q.t==="waar" || q.t==="hoor";
+  const name = `<div class="hz gbig">${esc(p.hz)}</div><div class="big">${pinC(p.d.py)}</div>`;
+  const top = {
+    waar: `<div class="geoq"><div class="hint">Waar ligt ${dit}? Tik erop.</div>${name}${sayPair(d)}</div>`,
+    hoor: `<div class="geoq"><div class="hint">Luister en tik ${dit} aan op de bol.</div>${sayPair(d, "Nog eens")}</div>`,
+    welk: `<div class="geoq"><div class="hint">Welk${p.city?"e":""} ${what} is dit? Kijk naar ${p.city?"het grote stipje":"het rode land"}.</div></div>`,
+    taal: `<div class="geoq"><div class="hint">Welke taal spreken ze in ${dit}?</div>${name}</div>`,
+    inw:  `<div class="geoq"><div class="hint">Hoe noem je iemand uit ${dit}?</div>${name}</div>`,
+  }[q.t];
+  EXV.innerHTML = gnav() + exHead() + `<div class="exbox">${top}${geoMapHtml()}${tap ? "" : geoOpts(q)}<div class="fb" id="fb" aria-live="polite"></div>${nextBtn}<div class="saymsg"></div></div>`;
   geoMount(()=>{
     geoQuizTop();
-    if(q.t==="welk"){ G.mark.set(q.p.city ? q.p.hz : q.p.iso, "sel"); geoFly(q.p.ll, geoZoomOf(q.p)); }
+    if(!tap){ G.mark.set(geoK(p), "sel"); geoFly(p.ll, geoZoomOf(p)); }
     else { say(1, null, d); if(G.k > 3) geoFly(G.rot.slice(), 1, 500); }
   });
 }
 function geoAnswer(hit){
   const q = ex.items[ex.i];
-  if(ex.answered || q.t!=="waar" || !hit || hit.sea) return;   // op de zee tikken telt niet
+  if(ex.answered || !(q.t==="waar" || q.t==="hoor") || !hit || hit.sea) return;   // op de zee tikken telt niet
   ex.answered = true; practiced();
-  const good = hit.p === q.p, d = q.d, key = p => p.city ? p.hz : p.iso;
+  const good = hit.p === q.p, d = q.d;
+  geoLearn(q.p, good);
   if(good) ex.ok++;
   else { ex.wrong.push({d, got: hit.p ? `${hit.p.hz} (${hit.p.d.nl})` : `een ander land (${hit.f.properties.name})`}); hard.add(d.id); saveHard(); }
-  if(!good) G.mark.set(hit.p ? key(hit.p) : hit.f.id, "sel");
-  G.mark.set(key(q.p), "ok"); geoReq();
-  if(!good) geoFly(q.p.ll, Math.max(G.k, geoZoomOf(q.p)));
-  $("fb").innerHTML = `<span class="${good?"yes":"nope"}">${good?"Juist!":"Niet juist. Hier ligt het (groen)."}</span><span><span class="hz">${esc(d.hz)}</span> ${pinC(d.py)}</span><span>${esc(d.nl)}</span>`;
+  if(!good) G.mark.set(hit.p ? geoK(hit.p) : hit.f.id, "sel");
+  G.mark.set(geoK(q.p), "ok");
+  // fout: hoe ver ernaast en in welke richting het juiste antwoord ligt, met een lijn op de bol
+  let how = "";
+  if(!good && hit.ll){ const km = geoKm(hit.ll, q.p.ll);
+    how = km < 150 ? `Bijna! Maar ${kmTxt(km)} km ernaast.` : `Je zat zo'n ${kmTxt(km)} km ernaast. Het ligt meer naar het ${geoDir(hit.ll, q.p.ll)}.`;
+    G.line = [hit.ll, q.p.ll]; geoFit(hit.ll, q.p); }
+  geoReq();
+  $("fb").innerHTML = `<span class="${good?"yes":"nope"}">${good?"Juist!":"Niet juist. Hier ligt het (groen)."}</span>${how?`<span>${how}</span>`:""}<span><span class="hz">${esc(d.hz)}</span> ${pinC(d.py)}</span><span>${esc(d.nl)}</span>`;
   const fw = playFx(good ? "good" : "bad");
   if(!good) sayAfter(fw, d);
   const nx = $("exnext"); nx.hidden = false; showNext();
   if(good) ex.auto = setTimeout(nextQ, 1300); else nx.focus({preventScroll:true});
 }
 // "Welk land is dit?": na het kiezen kleurt het land groen of blijft het rood
-function geoAfterOpt(){ const q = ex.items[ex.i]; if(q.t==="welk" && q.chosen===q.ans){ G.mark.set(q.p.city ? q.p.hz : q.p.iso, "ok"); geoReq(); } }
+// fout gekozen: de gekozen plaats wordt grijs, met een lijn naar de juiste en hoe ver die uit elkaar liggen
+function geoAfterOpt(){
+  const q = ex.items[ex.i], good = q.chosen===q.ans;
+  if(good) G.mark.set(geoK(q.p), "ok");
+  if(q.t!=="welk"){ geoReq(); return; }
+  geoLearn(q.p, good);
+  const c = !good && geoPlaces().find(x=>x.d===q.chosen);
+  if(c){ G.mark.set(geoK(c), "other"); G.line = [c.ll, q.p.ll]; geoFit(c.ll, q.p);
+    $("fb").insertAdjacentHTML("beforeend", `<span>${esc(c.hz)} (grijs) ligt zo'n ${kmTxt(geoKm(c.ll, q.p.ll))} km verder.</span>`); }
+  geoReq();
+}
 // na een fout antwoord (alle oefeningen): zakt de knop Volgende onder het scherm, dan schuift de pagina net genoeg mee
 // (de rijen boven het vak, zoals Stap en lettergrepen, schuiven dan uit beeld)
 function showNext(){
@@ -3263,7 +3415,7 @@ function showNext(){
 // alleen in de testmodus (5x op de titel van Opzoeken tikken): testpagina's mogen de app bekijken
 try{ if(localStorage.getItem("hz-test")==="1") window.__hz = s => eval(s); }catch(_){}
 
-const BK_KEYS = ["hz-box","hz-hard","hz-pref","hz-tbest","hz-thist","hz-due","hz-days","hz-gbest","hz-zhard","hz-hist"];
+const BK_KEYS = ["hz-box","hz-hard","hz-pref","hz-tbest","hz-thist","hz-due","hz-days","hz-gbest","hz-zhard","hz-hist","hz-geok"];
 async function backupOut(){
   const m = $("bkmsg"), data = {app:"hanzi-flashcards", v:1, saved:new Date().toISOString(), data:{}};
   for(const k of BK_KEYS){ const v = store.get(k, null); if(v!==null) data.data[k] = v; }
@@ -3291,7 +3443,7 @@ $("bkfile").addEventListener("change", async e=>{
   if(!confirm(`Back-up van ${String(j.saved||"").slice(0,10)} terugzetten (${n} gekende kaarten)? Je huidige voortgang op dit toestel wordt vervangen.`)) return;
   for(const k of BK_KEYS){ if(k in j.data) store.set(k, j.data[k]); else try{ localStorage.removeItem(k); }catch(err){} }
   box = store.get("hz-box",{}); hard = new Set(store.get("hz-hard",[])); TH = store.get("hz-thist",{});
-  due = store.get("hz-due",{}); days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0}); hist = store.get("hz-hist",{}); zhard = new Set(store.get("hz-zhard",[]));
+  due = store.get("hz-due",{}); days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0}); hist = store.get("hz-hist",{}); zhard = new Set(store.get("hz-zhard",[]));  gknow = store.get("hz-geok",{});
   st = Object.assign({}, ST_DEF, store.get("hz-pref",{})); gbest = store.get("hz-gbest",{});
   applyTheme(); showStreak();
   if(!DK[st.deck]) st.deck = "c"; D = DK[st.deck];
@@ -3317,11 +3469,16 @@ async function installApp(){
   installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){}
   installEvt = null; $("install").hidden = true; $("installalt").hidden = false;
 }
+// alle opnames die de app gebruikt: tekens, woorden en zinnen (normaal en langzaam), de voorbeeldtonen,
+// de klankentabel en de getallen. Ook de test (tests/smoke.spec.js) kijkt of die allemaal bestaan.
+function audioUrls(){
+  const ids = [...DK.c.map(d=>"c"+d.id), ...DK.w.map(d=>d.id), ...ZINL.map(x=>x.sid), ...TREF.map(x=>x.sid)];
+  return [...ids.flatMap(i=>[`audio/${i}.mp3`, `audio/${i}-slow.mp3`]), ...klanken().flatMap(k=>k.t.filter(Boolean).map(x=>`audio/${x.sid}.mp3`)), ...numSpeak().map(x=>"audio/"+x.file)];
+}
 async function saveOffline(){
   if(!window.caches) return;
   const b = $("offline"), m = $("appmsg"); b.disabled = true;
-  const ids = [...DK.c.map(d=>"c"+d.id), ...DK.w.map(d=>d.id), ...ZINL.map(x=>x.sid), ...TREF.map(x=>x.sid)];
-  const urls = [...ids.flatMap(i=>[`audio/${i}.mp3`, `audio/${i}-slow.mp3`]), ...klanken().flatMap(k=>k.t.filter(Boolean).map(x=>`audio/${x.sid}.mp3`)), ...numSpeak().map(x=>"audio/"+x.file)];
+  const urls = audioUrls();
   let k = 0, done = 0, bad = 0;
   try{
     const c = await caches.open("hanzi-audio");

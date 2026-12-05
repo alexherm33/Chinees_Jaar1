@@ -48,6 +48,41 @@ jobs:
           key: audio-v4-${{ github.run_id }}
       - name: Versie (nummer van de publicatie, datum en uur) in de instellingen zetten
         run: sed -i "s|__VERSION__|${{ github.run_number }} ($(TZ=Europe/Brussels date +'%d-%m-%Y %H:%M'))|" site/index.html
+      # ---- rooktest (tests/smoke.spec.js): mislukt hij, dan gaat er niets online ----
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Testprogramma installeren (Playwright)
+        id: pw
+        run: |
+          npm install --no-audit --no-fund
+          echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      # de browser (Chromium) bewaren, zodat hij niet elke keer opnieuw gedownload wordt
+      - name: Browser uit vorige publicatie ophalen
+        id: pwcache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Browser installeren
+        if: steps.pwcache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Onderdelen van het systeem voor de browser
+        if: steps.pwcache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - name: Site testen (Playwright, Chromium)
+        # Playwright start zelf een kleine server voor site/ (webServer in playwright.config.js)
+        timeout-minutes: 8
+        run: npx playwright test
+      - name: Screenshots en verslag van de test bewaren (alleen als hij mislukt)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testverslag
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

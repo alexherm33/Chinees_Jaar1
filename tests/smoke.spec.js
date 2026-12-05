@@ -1,0 +1,295 @@
+// Rooktest voor de site. Draait in GitHub Actions voor elke publicatie (zie .github/workflows/pages.yml):
+// mislukt hij, dan gaat er niets online. Nieuwe onderdelen van de site krijgen hier altijd een controle bij.
+//
+// Lokaal: npm install, npx playwright install chromium, npx playwright test
+// Zonder site/audio (die maakt GitHub) slaat de test de audiocontrole over en negeert hij ontbrekende mp3's.
+const { test, expect } = require("@playwright/test");
+const fs = require("fs");
+const path = require("path");
+
+const SITE = path.join(__dirname, "..", "site");
+const HAVE_AUDIO = fs.existsSync(path.join(SITE, "audio"));
+
+// ---------- voor elke test: geen intro, testhaakje aan, niets naar buiten, fouten verzamelen ----------
+let errors = [];
+test.beforeEach(async ({ page }) => {
+  errors = [];
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem("hz-intro", "1"); // geen uitleg bij het eerste bezoek
+      localStorage.setItem("hz-test", "1"); // window.__hz: de test mag de app bekijken
+    } catch (e) {}
+  });
+  // alles buiten de eigen server (Google Fonts, Cloudflare-statistieken) leeg beantwoorden:
+  // geen bezoekjes in de statistieken en geen afhankelijkheid van andere diensten
+  await page.route((url) => url.hostname !== "localhost", (route) => {
+    const u = route.request().url();
+    route.fulfill({ status: 200, body: "", contentType: u.includes(".js") ? "text/javascript" : "text/css" });
+  });
+  page.on("pageerror", (e) => errors.push(`uncaught: ${e.message}`));
+  page.on("console", (m) => {
+    if (m.type() !== "error") return;
+    const where = (m.location() && m.location().url) || "";
+    if (!HAVE_AUDIO && where.includes("/audio/")) return; // lokaal zonder opnames
+    errors.push(`console: ${m.text()}${where ? ` (${where})` : ""}`);
+  });
+});
+test.afterEach(async () => {
+  expect(errors, "fouten in de console of niet-opgevangen fouten").toEqual([]);
+});
+
+// ---------- hulpjes ----------
+async function open(page) {
+  await page.goto("/");
+  await expect(page.locator("#tabs [data-tab]")).toHaveCount(5);
+}
+const tab = (page, k) => page.locator(`#tabs [data-tab="${k}"]`).click();
+const exv = (page) => page.locator("#v-ex");
+
+// het zichtbare deel van de pagina (kaarten of oefening) moet inhoud hebben
+async function expectContent(page, label) {
+  const view = page.locator("#v-cards:visible, #v-ex:visible").first();
+  await expect(view, `${label}: geen inhoud`).toBeVisible();
+  await expect.poll(async () => (await view.innerText()).trim().length, { message: `${label}: geen inhoud` }).toBeGreaterThan(20);
+}
+
+// Memory: kaarten twee aan twee omdraaien tot alle paren gevonden zijn.
+// Eerst de nieuwe kaart, dan de vaste: zo draait een fout paar van daarvoor meteen terug.
+async function solveMemory(page) {
+  const cards = exv(page).locator("[data-mc]");
+  const n = await cards.count();
+  const done = (i) => cards.nth(i).evaluate((e) => e.classList.contains("done"));
+  for (let a = 0; a < n; a++) {
+    if (await done(a)) continue;
+    for (let b = a + 1; b < n; b++) {
+      if (await done(b)) continue;
+      await cards.nth(b).click();
+      await cards.nth(a).click();
+      if (await done(a)) break;
+    }
+  }
+}
+
+// Wereld: op de bol tikken (eerst het midden, dan rondom) tot er een antwoord is (op de zee tikken telt niet)
+async function tapGlobe(page) {
+  const cv = exv(page).locator("#geocv");
+  await cv.scrollIntoViewIfNeeded();
+  const box = await cv.boundingBox();
+  const fb = exv(page).locator("#fb");
+  const pts = [[0.5, 0.5]];
+  for (const r of [0.12, 0.24, 0.34]) for (let k = 0; k < 8; k++) pts.push([0.5 + r * Math.cos((k * Math.PI) / 4), 0.5 + r * Math.sin((k * Math.PI) / 4)]);
+  for (const [x, y] of pts) {
+    if (x > 0.75) continue; // rechts staan de knoppen + - Reset
+    await page.mouse.click(box.x + box.width * x, box.y + box.height * y);
+    if ((await fb.innerText()).trim()) return;
+  }
+}
+
+// een oefening tot het einde spelen; juist of fout maakt niet uit
+async function playToEnd(page, label) {
+  const ex = exv(page);
+  const end = Date.now() + 45_000;
+  while (Date.now() < end) {
+    if (await ex.locator(".res").count()) return;
+    const next = ex.locator("#exnext");
+    if (await next.isVisible()) { await next.click(); continue; }
+    const opt = ex.locator(".opt:not([disabled])").first();
+    if (await opt.count()) { await opt.click(); continue; }
+    const py = ex.locator("#pyin:not([disabled])");
+    if (await py.count()) { await py.fill("ni3"); await py.press("Enter"); continue; }
+    const tok = ex.locator("[data-tok]").first();
+    if (await tok.count()) { await tok.click(); continue; }
+    const show = ex.locator("#puzshow");
+    if (await show.isVisible()) { await show.click(); continue; }
+    if (await ex.locator("[data-mc]:not(.done)").count()) { await solveMemory(page); continue; }
+    const cv = ex.locator("#geocv");
+    if (await cv.isVisible() && !(await ex.locator("#fb").innerText()).trim()) { await tapGlobe(page); continue; }
+    await page.waitForTimeout(150);
+  }
+  throw new Error(`${label}: geen eindscherm`);
+}
+
+// ---------- 1. de pagina laadt ----------
+test("pagina laadt zonder fouten", async ({ page }) => {
+  await open(page);
+  await expectContent(page, "Vandaag");
+  await page.waitForTimeout(1000); // fouten die pas na het laden komen
+});
+
+// ---------- 2. alle tabbladen en onderdelen ----------
+test("elk tabblad en onderdeel toont inhoud", async ({ page }) => {
+  await open(page);
+  for (const [k, name] of [["today", "Vandaag"], ["oef", "Oefenen"], ["zin", "Zinnen"], ["spel", "Spelen"], ["dict", "Opzoeken"]]) {
+    await tab(page, k);
+    await expectContent(page, name);
+  }
+  const SUB = [
+    ["oef", "data-view", [["cards", "Kaarten"], ["test", "Toets"], ["listen", "Luisteren"], ["tones", "Tonen"], ["type", "Typen"], ["num", "Getallen"], ["print", "Oefenblad"]]],
+    ["zin", "data-zview", [["read", "Lezen"], ["role", "Rollenspel"], ["gram", "Grammatica"]]],
+    ["spel", "data-gview", [["mem", "Memory"], ["puz", "Zinpuzzel"], ["geo", "Wereld"]]],
+  ];
+  for (const [k, attr, subs] of SUB) {
+    await tab(page, k);
+    for (const [v, name] of subs) {
+      const b = page.locator(`[${attr}="${v}"]`).first();
+      await expect(b, `knop ${name}`).toHaveText(name);
+      await b.click();
+      await expect(page.locator(`[${attr}="${v}"]`).first()).toHaveAttribute("aria-pressed", "true");
+      await expectContent(page, name);
+      if (v === "cards") await expect(page.locator("#front")).not.toBeEmpty();
+      if (v === "geo") await expect(page.locator("#geocv")).toBeVisible({ timeout: 20_000 }); // kaart geladen
+    }
+  }
+});
+
+// ---------- 3. elke oefening één keer tot het eindscherm ----------
+const EXERCISES = [
+  ["Vandaag", "today", null],
+  ["Toets", "oef", '[data-view="test"]'],
+  ["Luisteren", "oef", '[data-view="listen"]'],
+  ["Typen", "oef", '[data-view="type"]'],
+  ["Getallen", "oef", '[data-view="num"]'],
+  ["Grammatica", "zin", '[data-zview="gram"]'],
+  ["Memory", "spel", '[data-gview="mem"]'],
+  ["Zinpuzzel", "spel", '[data-gview="puz"]'],
+  ["Wereld", "spel", '[data-gview="geo"]'],
+];
+for (const [name, k, sub] of EXERCISES) {
+  test(`oefening ${name}: alle vragen tot het eindscherm`, async ({ page }) => {
+    await open(page);
+    await tab(page, k);
+    if (sub) await page.locator(sub).first().click();
+    const start = exv(page).locator("#exstart");
+    await expect(start, `${name}: startknop`).toBeEnabled();
+    await start.click();
+    await playToEnd(page, name);
+    await expect(exv(page).locator(".res h2")).toBeVisible();
+  });
+}
+
+// ---------- 4. alle opnames bestaan ----------
+test("alle audiobestanden bestaan", async ({ page }) => {
+  test.skip(!HAVE_AUDIO && !process.env.CI, "geen site/audio (die maakt GitHub)");
+  await open(page);
+  const urls = await page.evaluate(() => JSON.parse(window.__hz("JSON.stringify(audioUrls())")));
+  expect(urls.length, "lijst met opnames").toBeGreaterThan(1000);
+  // dezelfde soorten als in de app: tekens, woorden, zinnen, klankentabel, voorbeeldtonen, getallen
+  for (const re of [/^audio\/c\d+\.mp3$/, /^audio\/c\d+-slow\.mp3$/, /^audio\/s\d+-\d+\.mp3$/, /^audio\/py-/, /^audio\/t[1-4]\.mp3$/, /^audio\/n-/]) {
+    expect(urls.some((u) => re.test(u)), `opnames die passen bij ${re}`).toBe(true);
+  }
+  const missing = urls.filter((u) => !fs.existsSync(path.join(SITE, u))).map((u) => u.slice(6));
+  expect(missing, `${missing.length} opnames ontbreken: ${missing.slice(0, 200).join(", ")}${missing.length > 200 ? " ..." : ""}`).toEqual([]);
+});
+
+// ---------- 5. Opzoeken ----------
+test("Opzoeken geeft de juiste woorden", async ({ page }) => {
+  await open(page);
+  await tab(page, "dict");
+  const res = page.locator("#dres");
+  const hz = () => res.locator(".dhz").allInnerTexts();
+  async function search(lang, text) {
+    await page.locator(`[data-dlang="${lang}"]`).click();
+    await page.locator("#dq").fill(text);
+  }
+  await search("nl", "kat");
+  await expect.poll(async () => (await hz()).slice(0, 3), { message: "kat: 猫 in de eerste 3" }).toContain("猫");
+  const kat = await res.innerText();
+  expect(kat, "kat: geen vulgaire woorden").not.toMatch(/淫穴|蜜穴/);
+  await search("nl", "appel");
+  await expect.poll(async () => (await hz())[0], { message: "appel: 苹果 eerst" }).toBe("苹果");
+  await search("zh", "mingzi");
+  await expect.poll(async () => (await hz())[0], { message: "mingzi: 名字" }).toBe("名字");
+  await search("zh", "中國");
+  await expect.poll(async () => (await hz())[0], { message: "中國: 中国" }).toBe("中国");
+});
+
+// ---------- 6. Rollenspel met nagemaakte spraakherkenning ----------
+test("Rollenspel: juiste zin is goed, een fout teken niet", async ({ page }) => {
+  await page.addInitScript(() => {
+    // geeft altijd window.__fakeHeard terug, als eindresultaat
+    class FakeSR {
+      start() {
+        setTimeout(() => {
+          const alt = [{ transcript: window.__fakeHeard || "", confidence: 0.9 }];
+          alt.isFinal = true;
+          if (this.onresult) this.onresult({ results: [alt], resultIndex: 0 });
+          setTimeout(() => this.onend && this.onend(), 20);
+        }, 50);
+      }
+      stop() {}
+      abort() {}
+    }
+    window.SpeechRecognition = FakeSR;
+    window.webkitSpeechRecognition = FakeSR;
+  });
+  await open(page);
+  await tab(page, "zin");
+  await page.locator('[data-zview="role"]').first().click();
+  await exv(page).locator("#exstart").click();
+  const go = page.locator("#rpgo");
+  // de app spreekt eerst: wachten (of Verder) tot het jouw beurt is
+  await expect(async () => {
+    if ((await go.innerText()).includes("Verder")) await go.click();
+    await expect(go).toContainText("Spreek", { timeout: 500 });
+  }).toPass({ timeout: 15_000 });
+  const want = (await page.locator("#rppanel .zh").innerText()).trim();
+  const first = [...want].find((c) => /\p{Script=Han}/u.test(c));
+  const wrong = want.replace(first, first === "猫" ? "狗" : "猫");
+
+  await page.evaluate((t) => { window.__fakeHeard = t; }, wrong);
+  await go.click();
+  await expect(page.locator("#fb")).toContainText("Nog niet helemaal");
+  await expect(page.locator("#fb")).not.toContainText("Goed gezegd");
+
+  await page.evaluate((t) => { window.__fakeHeard = t; }, want);
+  await go.click();
+  await expect(page.locator("#fb")).toContainText("Goed gezegd");
+});
+
+// ---------- 7. gsm ----------
+test.describe("gsm (375 x 812)", () => {
+  test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+  test("Kaarten: woord en Draai om zichtbaar zonder scrollen, niet te breed", async ({ page }) => {
+    await open(page);
+    await tab(page, "oef");
+    await page.locator('[data-view="cards"]').click();
+    const word = page.locator("#front").locator(".prompt, .hz").first();
+    await expect(word).toBeVisible();
+    await expect(page.locator("#flipbtn")).toHaveText("Draai om");
+    const m = await page.evaluate(() => {
+      const tb = document.getElementById("tabs"), fixed = getComputedStyle(tb).position === "fixed";
+      const bottom = fixed ? tb.getBoundingClientRect().top : innerHeight;
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      return { scrollY, bottom, word: r("#front .prompt, #front .hz"), flip: r("#flipbtn"), sw: document.documentElement.scrollWidth, iw: innerWidth };
+    });
+    expect(m.scrollY, "pagina niet gescrold").toBe(0);
+    expect(m.word.top, "woord boven in beeld").toBeGreaterThanOrEqual(0);
+    expect(m.word.bottom, "woord niet achter de tabbalk").toBeLessThanOrEqual(m.bottom);
+    expect(m.flip.bottom, "Draai om niet achter de tabbalk").toBeLessThanOrEqual(m.bottom);
+    expect(m.sw, "pagina niet breder dan het scherm").toBeLessThanOrEqual(m.iw);
+  });
+});
+
+// ---------- 8. service worker, manifest en icoontjes ----------
+test("service worker, manifest en icoontjes", async ({ page }) => {
+  await open(page);
+  const active = await page.evaluate(() => Promise.race([
+    navigator.serviceWorker.ready.then((r) => !!r.active),
+    new Promise((ok) => setTimeout(() => ok(false), 15_000)),
+  ]));
+  expect(active, "service worker actief").toBe(true);
+  const href = await page.locator('link[rel="manifest"]').getAttribute("href");
+  const man = await page.request.get(href);
+  expect(man.ok(), "manifest laadt").toBe(true);
+  const json = JSON.parse(await man.text());
+  expect(json.icons.length).toBeGreaterThan(0);
+  const icons = [...json.icons.map((i) => i.src),
+    await page.locator('link[rel="icon"]').getAttribute("href"),
+    await page.locator('link[rel="apple-touch-icon"]').getAttribute("href")];
+  for (const src of icons) {
+    const r = await page.request.get(src);
+    expect(r.ok(), `icoon ${src}`).toBe(true);
+    expect(r.headers()["content-type"] || "", `icoon ${src} is een afbeelding`).toContain("image/");
+    expect((await r.body()).length, `icoon ${src} niet leeg`).toBeGreaterThan(100);
+  }
+});

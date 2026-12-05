@@ -1,0 +1,12 @@
+{
+  "name": "chinees-oefenen-tests",
+  "private": true,
+  "description": "Rooktest voor de site (Playwright), draait in GitHub Actions voor elke publicatie",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "http-server": "^14.1.1"
+  }
+}
