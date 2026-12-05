@@ -96,7 +96,16 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen, Oefenbl
     pinyin en de betekenis (Engels), met een knop om het te horen. Je kunt ook pinyin typen,
     met of zonder tonen (`mingzi`, `ming2 zi`, `míngzi`, `xi'an`; `v` of `ü`). Traditionele
     tekens worden omgezet naar vereenvoudigde (漢字 → 汉字).
-  - *Nederlands* of *Engels*: zeg of typ een woord en je krijgt de Chinese woorden met
+    Bij een zin (meer dan één woord) staat onder de hele zin ook de **betekenis van de zin**: staat
+    de zin al in de app (Zinnen, een voorbeeld op een kaart, een bestelling van het Restaurant), dan
+    die vertaling. Anders een automatische vertaling via [MyMemory](https://mymemory.translated.net/)
+    (gratis, zonder sleutel; alleen de Chinese tekst gaat erheen, zie Privacy). Lukt dat niet (offline,
+    of de gratis dienst zit aan zijn daglimiet), dan zie je een melding en de betekenis per woord.
+  - *Nederlands* of *Engels*, een **zin** (3 woorden of meer, of met ? of !): je krijgt de Chinese zin
+    met pinyin en een knop om hem te horen, en daaronder de woorden van die Chinese zin met hun betekenis,
+    zodat je kunt nakijken of de vertaling klopt. Een Nederlandse zin uit de app (bv. *Hoe heet je?*)
+    geeft meteen het Chinees uit de app; anders vertaalt MyMemory (automatisch, kan fout zijn).
+  - *Nederlands* of *Engels*, een woord: zeg of typ een woord en je krijgt de Chinese woorden met
     tekens en pinyin. Het Nederlands gaat via de Engelse betekenis (uit Wiktionary), dus kijk
     of die klopt met wat je bedoelt. Volgorde: woorden uit je lessen eerst (met de
     Nederlandse betekenis en een knop naar de kaart), dan woorden waarvan de eerste Engelse
@@ -195,7 +204,8 @@ test, dan gaat er niets online en blijft de vorige versie staan. De test kijkt o
 - het Examen elk soort vraag toont en juist rekent (ook een getekend teken), eerst vraagt of je wilt
   inleveren als er nog vragen open zijn, 20 / 20 geeft, de score bewaart en vanzelf inlevert als de tijd op is;
 - elke opname bestaat (de ontbrekende staan met naam in het verslag);
-- Opzoeken de juiste woorden geeft (kat, appel, mingzi, 中國);
+- Opzoeken de juiste woorden geeft (kat, appel, mingzi, 中國), en bij een zin de betekenis van de
+  hele zin (eerst uit de app; de automatische vertaling wordt in de test nagebootst);
 - het Rollenspel een juiste zin goed rekent en een zin met een fout teken niet;
 - op een gsm (375 × 812) de kaart en *Draai om* zonder scrollen te zien zijn, en een vraag van Bouw het teken;
   dat Instellingen daar scrolt, Sluiten in beeld blijft, de terugknop het paneel sluit en de pagina

@@ -572,6 +572,9 @@ test("Bouw het teken met Woorden: de tekens uit de woorden (Familie), tot het ei
   await page.goto("/#spelen/bouw");
   const ex = exv(page);
   await expect(ex).toContainText("tekens met 2 of 3 delen");
+  // elk thema heeft minstens één teken om te bouwen (bij Getallen: 零 en 百)
+  const empty = await page.evaluate(() => window.__hz("LESW.slice(1).filter(([k])=>{ const o = st.les; st.les = k; const n = bouwPool().length; st.les = o; return !n; }).map(x=>x[0]).join(', ')"));
+  expect(empty, "thema's zonder tekens voor Bouw").toBe("");
   await ex.locator("#exstart").click();
   const fam = await page.evaluate(() => window.__hz("[...new Set(pool().flatMap(cjk))].join(\"\")"));
   while (!(await ex.locator(".res").count())) {
@@ -766,4 +769,89 @@ test("Examen: elk soort vraag, Inleveren?, score op 20, geschiedenis en tijd op"
   await expect(ex.locator(".exhead")).toContainText("Vraag 1 / 10");
   await ex.locator("#exstop").click();
   await expect(ex.locator(".xh")).toHaveCount(2); // de laatste examens op het startscherm
+});
+
+// ---------- 20. uitspraak controleren bij Kaarten ----------
+test("Kaarten: herkenning in letters (Joel) is geen fout, juiste klank in letters telt als goed", async ({ page }) => {
+  await page.goto("/");
+  const judge = (alts) => page.evaluate((alts) => window.__hz(`(()=>{ const box = document.createElement("div"), d = DK.c.find(x=>x.hz==="九");
+    chkJudge(d, ${JSON.stringify(alts)}, box); return box.textContent; })()`), alts);
+  const joel = await judge(["Joel."]);
+  expect(joel).not.toContain("niet helemaal juist");
+  expect(joel).toContain("geen Chinees");
+  expect(await judge(["Jiu"])).toContain("Goed gezegd");
+  expect(await judge(["九。", "Joel"])).toContain("Goed gezegd");
+  expect(await judge(["酒"])).toContain("Goed gezegd"); // zelfde klank, ander teken
+  expect(await judge(["十"])).toContain("niet helemaal juist");
+});
+
+// ---------- 21. Opzoeken: de betekenis van een hele zin ----------
+test("Opzoeken: hele zin vertaald (eerst uit de app, anders automatisch), los woord niet", async ({ page }) => {
+  const asked = [];
+  await page.route("https://api.mymemory.translated.net/**", (r) => {
+    asked.push(decodeURIComponent(r.request().url()));
+    r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ responseStatus: 200, responseData: { translatedText: "Ik wil graag naar China gaan." } }) });
+  });
+  await page.goto("/#opzoeken");
+  const q = page.locator("#dq"), tr = page.locator("#dtrans");
+  await q.fill("你叫什么名字？"); // staat bij Zinnen: geen vraag naar buiten
+  await expect(tr).toContainText("Hoe heet je?");
+  await expect(tr).toContainText("uit Zinnen");
+  await q.fill("我很想去中国。");
+  await expect(tr).toContainText("Ik wil graag naar China gaan.");
+  await expect(tr).toContainText("automatische vertaling");
+  await q.fill("名字");
+  await expect(page.locator(".ditem")).toHaveCount(1);
+  await expect(tr).toHaveCount(0);
+  expect(asked, "alleen de onbekende zin gaat naar de vertaaldienst").toEqual(["https://api.mymemory.translated.net/get?q=我很想去中国。&langpair=zh-CN|nl"]);
+  // dienst niet bereikbaar: een melding, de woorden blijven staan
+  await page.unroute("https://api.mymemory.translated.net/**");
+  await q.fill("我们明天去北京吧");
+  await expect(tr).toContainText("vertalen lukte niet");
+  await expect(page.locator(".ditem").first()).toBeVisible();
+});
+
+test("Opzoeken: Nederlandse of Engelse zin wordt een Chinese zin, met de woorden eronder", async ({ page }) => {
+  const asked = [];
+  await page.route("https://api.mymemory.translated.net/**", (r) => {
+    const u = decodeURIComponent(r.request().url()); asked.push(u);
+    const t = u.includes("fiets") ? "我想骑我的自行车。" : "我想喝一杯水。";
+    r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ responseStatus: 200, responseData: { translatedText: t } }) });
+  });
+  await page.goto("/#opzoeken");
+  await page.locator('[data-dlang="nl"]').click();
+  const q = page.locator("#dq"), res = page.locator("#dres");
+  await q.fill("ik wil rijden op mijn fiets");
+  await expect(res.locator(".dbig")).toHaveText("我想骑我的自行车");
+  await expect(res).toContainText("automatische vertaling");
+  await expect(res.locator(".ditem").first()).toBeVisible(); // de woorden van de Chinese zin
+  await expect(res.locator("#dtrans")).toHaveCount(0); // niet terugvertalen
+  await q.fill("Hoe heet je?"); // staat bij Zinnen: geen vraag naar buiten
+  await expect(res.locator(".dbig")).toHaveText("你叫什么名字");
+  await expect(res).toContainText("uit Zinnen");
+  await q.fill("fiets"); // één woord: zoals vroeger
+  await expect(res.locator(".dq2")).toContainText("fiets");
+  await page.locator('[data-dlang="en"]').click();
+  await q.fill("I want a glass of water");
+  await expect(res.locator(".dbig")).toHaveText("我想喝一杯水");
+  expect(asked.map((u) => u.split("langpair=")[1])).toEqual(["nl|zh-CN", "en|zh-CN"]);
+});
+
+test("Opzoeken: pinyin van een zin met de toonveranderingen van 一, 不 en 个", async ({ page }) => {
+  await page.goto("/#opzoeken");
+  const q = page.locator("#dq"), py = page.locator("#dres .dhead .dpy");
+  for (const [zin, want] of [
+    ["我想喝一杯水。", "wǒ xiǎng hē yì bēi shuǐ"],
+    ["请再说一遍！", "qǐng zàishuō yíbiàn"],
+    ["我不是老师。", "wǒ búshì lǎoshī"],
+    ["我不喝茶。", "wǒ bù hēchá"],
+    ["今天星期一。", "jīntiān xīngqīyī"],
+    ["一月一号", "yīyuè yīhào"],
+    ["两个人", "liǎng ge rén"],
+    ["一百个学生", "yìbǎi ge xuésheng"],
+  ]) {
+    await q.fill(zin);
+    await expect(py, zin).toHaveText(want);
+  }
+  await expect(page.locator("#dres .ditem .dhz")).toHaveText(["一百", "个", "学生"]); // 个 na een getal: los
 });

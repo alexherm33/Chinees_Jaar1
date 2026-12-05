@@ -306,6 +306,11 @@ main.wrap{flex:1 0 auto;width:100%}
 .go{min-height:52px;padding:0 26px;border-radius:14px;border:0;background:var(--red);color:#fff;font-weight:800;font-size:17px}
 .exhead{display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut);font-weight:600;margin-top:16px}
 .link{background:none;border:0;text-decoration:underline;color:var(--mut);min-height:44px;padding:0 4px}
+.go:disabled{opacity:.45;cursor:default;box-shadow:none}
+.dtrans{margin-top:4px;max-width:36ch;font-size:17px;line-height:1.4}
+.dtrans:empty{display:none}
+.dtl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--red);margin-right:4px}
+.dauto{font-size:13px;color:var(--mut)}
 .exnav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .timer{width:100%;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .timer i{display:block;height:100%;width:100%;background:var(--gold)}
@@ -811,6 +816,7 @@ body.kb .tabs{display:none} body.kb{padding-bottom:0}
       <li>Je voortgang en instellingen staan alleen in deze browser (localStorage). Niemand anders kan ze zien.</li>
       <li>We tellen anoniem hoeveel bezoekers de site heeft met Cloudflare Web Analytics: zonder cookies en zonder persoonlijk profiel.</li>
       <li>Spraakherkenning (Rollenspel en Opzoeken → Zeg een woord) gaat via je browser naar Google (Chrome), Microsoft (Edge) of Apple (Safari). De site krijgt alleen de tekst terug.</li>
+      <li>Zeg of typ je in Opzoeken een zin (Chinees, Nederlands of Engels) die niet in de app staat, dan gaat alleen die tekst naar MyMemory (Translated) voor een automatische vertaling.</li>
       <li>Opnames met <i>Opnemen</i> blijven op je toestel en worden nergens naartoe gestuurd.</li>
       <li>Lettertypes komen van Google Fonts (tot we ze zelf hosten).</li>
     </ul>
@@ -2495,7 +2501,18 @@ function chkStart(btn, d){
   };
   try{ r.start(); }catch(e){ srObj = null; }
 }
+// de herkenning schrijft een korte lettergreep soms in letters (jiǔ wordt "Joel."): dat is geen fout van jou
+const pyFlat = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,"");
 function chkJudge(d, alts, box){
+  const han = alts.filter(a=>[...a].some(isHan));
+  if(!han.length){
+    const said = alts[0] || "", ok = alts.some(a=>pyFlat(a) && pyVariants(d.py).some(v=>pyFlat(v)===pyFlat(a)));
+    box.innerHTML = ok
+      ? `<div class="chkok">✓ Goed gezegd!</div><div class="chkmsg">De app schreef het in letters (<i>${esc(said)}</i>), maar de klank klopt. Je tonen kan de app niet goed controleren: luister met Vergelijk.</div>`
+      : `<div class="rpheard">Ik hoorde: <i>${esc(said)}</i></div><div class="chkmsg">De herkenning maakte er geen Chinees van. Dat gebeurt vaak bij één korte lettergreep en zegt niets over je uitspraak. Luister met Vergelijk of het hetzelfde klinkt, of neem opnieuw op.</div>`;
+    return;
+  }
+  alts = han;
   const want = rpNorm(d.hz); let best = null, heard = alts[0] || "";
   const rank = s => (s.pass ? 1000 : 0) - s.errs;
   for(const a of alts){ const s = rpScore(want, rpNorm(a)); if(!best || rank(s)>rank(best)){ best = s; heard = a; } }
@@ -2615,8 +2632,8 @@ const DLANG = [["zh","Chinees"],["nl","Nederlands"],["en","Engels"]], SRLANG = {
 const dlang = () => DLANG.some(l=>l[0]===st.dlang) ? st.dlang : "zh";
 function dictView(){
   const L = dlang(), naam = {zh:"Chinees", nl:"Nederlands", en:"Engels"}[L];
-  const intro = L==="zh" ? "Zeg of typ een Chinees woord: tekens of pinyin."
-    : `Zeg of typ een ${naam} woord en je krijgt het Chinees.`;
+  const intro = L==="zh" ? "Zeg of typ een Chinees woord of zin: tekens of pinyin. Bij een zin zie je ook wat de hele zin betekent."
+    : `Zeg of typ een ${naam} woord of zin en je krijgt het Chinees.`;
   const ph = {zh:"Of typ tekens of pinyin, bv. 名字 of mingzi", nl:"Of typ een woord, bv. fiets", en:"Of typ een woord, bv. bicycle"}[L];
   EXV.innerHTML = `<div class="exbox"><h2 id="dtitle">Opzoeken</h2><div class="bar dlbar"><span class="lbl">Ik zoek in het</span>${DLANG.map(([k,n])=>`<button class="chip" type="button" data-dlang="${k}" aria-pressed="${k===L}">${n}</button>`).join("")}</div><p>${intro}</p>`
     + (SR ? `<button class="go dsay" type="button" id="dsay" aria-pressed="false">${MIC}${iosKb() ? "Inspreken via toetsenbord" : "Zeg een woord"}</button>` : `<p class="hint">Je browser heeft geen spraakherkenning (die zit in Chrome, Edge en Safari). Typ hieronder.</p>`)
@@ -2791,11 +2808,86 @@ async function dictLookup(text){
     if(other) html = `<p class="hint">Dit lijkt ${other}. Opzoeken werkt met Chinees (tekens of pinyin), Nederlands en Engels.</p>`;
     else if([...raw].some(isHan)) html = await zhHtml(raw);
     else if(dlang()==="zh") html = await pyHtml(raw);
+    else if(isSent(raw)) html = await revSentHtml(raw, dlang(), tok);
     else html = await revHtml(raw, dlang());
   }
   catch(e){ if(tok===dTok && box.isConnected) box.innerHTML = `<p class="hint">Opzoeken lukte niet. Het woordenboek heeft de eerste keer internet nodig; wat je al eens opzocht, werkt daarna ook offline.</p>`; return; }
   if(tok!==dTok || !box.isConnected) return;
   box.innerHTML = html; tapHz(box);
+  const tr = $("dtrans"); if(tr) dTrans(tr, tr.dataset.zh, tok);
+}
+// ---- de betekenis van een hele zin ----
+// Eerst de zinnen die al in de app staan (Zinnen, voorbeelden op de kaarten, bestellingen van het Restaurant): die
+// vertaling klopt. Anders een automatische vertaling via MyMemory (gratis, zonder sleutel; alleen de Chinese tekst
+// gaat erheen, zie Privacy). Even wachten, zodat typen niet bij elke letter een vraag stuurt.
+const MYMEM = "https://api.mymemory.translated.net/get";
+const sentKey = s => [...String(s)].filter(isHan).join("");
+let SENTM = null; const TRC = new Map();
+async function sentMap(){
+  if(SENTM) return SENTM;
+  const m = new Map(), put = (hz, nl, src) => { const k = sentKey(hz); if(k.length>=2 && nl && !m.has(k)) m.set(k, {hz:String(hz).trim(), nl:String(nl).trim(), src}); };
+  for(const d of ZINL) put(d.hz, d.nl, "Zinnen");
+  // voorbeelden op de kaarten: "他也在吗？ Is hij ook aanwezig?" en "这是我 zhè shì wǒ = dit ben ik"
+  for(const d of [...DK.c, ...DK.w]) for(const part of String(d.ex||"").split(";")){
+    const x = part.trim().match(/^([\p{Script=Han}]+)([，。？！!?]?)\s+(.+)$/u); if(!x) continue;
+    const rest = x[3], eq = rest.indexOf("=");
+    if(eq>=0){ if(/\p{Script=Han}/u.test(rest.slice(0, eq))) continue; put(x[1], rest.slice(eq+1).split(",")[0], "een kaart"); }
+    else if(x[2] || [...x[1]].length>=3){ if(!/\p{Script=Han}/u.test(rest)) put(x[1], rest, "een kaart"); }
+  }
+  try{ for(const o of (await restData()).orders) put(o.hz, o.nl, "het Restaurant"); }catch(e){}
+  return SENTM = m;
+}
+// MyMemory: één vertaling, met tijdslimiet en geheugen voor deze sessie. Gooit een fout als er geen bruikbare vertaling komt.
+async function mmTranslate(text, pair){
+  const key = pair + "|" + text; if(TRC.has(key)) return TRC.get(key);
+  const ac = new AbortController(), to = setTimeout(()=>ac.abort(), 8000);
+  try{
+    const r = await fetch(`${MYMEM}?q=${encodeURIComponent(String(text).trim().slice(0, 400))}&langpair=${pair}`, {signal: ac.signal});
+    const j = await r.json(), s = String(j?.responseData?.translatedText || "").trim();
+    if(+j?.responseStatus!==200 || !s || /MYMEMORY WARNING|QUERY LENGTH|INVALID/i.test(s)) throw new Error("geen vertaling");
+    const t = s.replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,"&");
+    TRC.set(key, t); return t;
+  } finally { clearTimeout(to); }
+}
+// ---- een Nederlandse of Engelse zin -> een Chinese zin ----
+// Vanaf 3 woorden (of met ? of !) is het een zin. Eerst de zinnen uit de app (Nederlands -> hun Chinees), anders MyMemory.
+// Daaronder de woorden van de Chinese zin met hun betekenis: zo zie je of de vertaling klopt.
+const isSent = raw => { const w = raw.trim().split(/\s+/).filter(Boolean); return w.length>=3 || (w.length>=2 && /[?!.]$/.test(raw.trim())); };
+const nlKey = s => String(s).toLowerCase().replace(/[^a-z0-9àáâäèéêëìíîïòóôöùúûüçñ]+/g," ").trim();
+let SENTNL = null;
+async function sentNl(){
+  if(SENTNL) return SENTNL;
+  const m = new Map();
+  for(const [, v] of await sentMap()) if(v.hz && !m.has(nlKey(v.nl))) m.set(nlKey(v.nl), v);
+  return SENTNL = m;
+}
+async function revSentHtml(raw, lang, tok){
+  const known = lang==="nl" ? (await sentNl()).get(nlKey(raw)) : null;
+  let zh, src;
+  if(known){ zh = known.hz; src = `<span class="dmine">uit ${known.src}</span>`; }
+  else {
+    await new Promise(r=>setTimeout(r, 700)); if(tok!==dTok) return "";
+    try{ zh = await mmTranslate(raw, (lang==="nl" ? "nl" : "en") + "|zh-CN"); }catch(e){ zh = ""; }
+    if(![...zh].some(isHan)) return `<p class="hint">De zin “${esc(raw)}” vertalen lukte niet (geen internet, of de gratis vertaaldienst is even op). Zoek de woorden één voor één, bv. <i>${esc(raw.trim().split(/\s+/).sort((a,b)=>b.length-a.length)[0])}</i>.</p>`;
+    src = `<span class="dauto">automatische vertaling, kan fout zijn</span>`;
+  }
+  return zhHtml(zh, `<div class="dtrans"><span class="dtl">Jouw zin</span> ${esc(raw.trim())} ${src}</div>`);
+}
+async function dTrans(el, zh, tok){
+  const k = sentKey(zh); if(k.length<2) return;
+  const known = (await sentMap()).get(k);
+  if(tok!==dTok || !el.isConnected) return;
+  if(known){ el.innerHTML = `<span class="dtl">Betekenis</span> <b>${esc(known.nl)}</b> <span class="dmine">uit ${known.src}</span>`; return; }
+  el.innerHTML = `<span class="hint">Zin vertalen…</span>`;
+  await new Promise(r=>setTimeout(r, 700)); if(tok!==dTok || !el.isConnected) return;
+  let t;
+  try{ t = await mmTranslate(zh, "zh-CN|nl"); if(sentKey(t)===k) throw new Error("onvertaald"); }
+  catch(e){
+    if(tok===dTok && el.isConnected) el.innerHTML = `<span class="hint">De hele zin vertalen lukte niet (geen internet, of de gratis vertaaldienst is even op). Hieronder staat de betekenis per woord.</span>`;
+    return;
+  }
+  if(tok!==dTok || !el.isConnected) return;
+  el.innerHTML = `<span class="dtl">Betekenis</span> <b>${esc(t)}</b> <span class="dauto">automatische vertaling, kan fout zijn</span>`;
 }
 // tekst in een ander schrift: een eigen melding in plaats van "niets gevonden"
 function otherScript(s){
@@ -2846,18 +2938,47 @@ function toSimp(s){
 }
 // Chinees: in woorden knippen (telkens het langste woord dat in het woordenboek of je lijst staat).
 // Cijfers worden niet omgezet: alleen de Chinese tekens tellen.
-async function zhHtml(raw){
+// pinyin van een hele zin, met de toonveranderingen zoals in de cursus: 一 yí/yì (一杯 yì bēi, 一遍 yí biàn),
+// 不 bú voor een 4e toon (不对 bú duì), en 个 ge na een getal (一个 yí ge). 一 blijft yī op het einde, na een getal
+// of 第/星期 (十一, 星期一) en voor 月/号/日/年 of een getal (一月 yīyuè). ends[i]: na woord i komt een leesteken.
+function sentPy(items, ends){
+  const f = [];
+  items.forEach((x, i)=>{
+    const cs = [...x.w], ss = syls(x.py);
+    if(cs.length!==ss.length){ f.push({c:x.w, s:x.py, w:i, fixed:true}); return; }
+    cs.forEach((c, j)=>f.push({c, s:ss[j], w:i, end: j===cs.length-1 && ends[i]}));
+  });
+  const T = f.map(x=>x.fixed ? -1 : tone(x.s.toLowerCase())), out = f.map(x=>x.s);
+  const base = x => (sylInfo(x)[0] || [x])[0];
+  const NUM = /[一二三四五六七八九十百千万零两]/;
+  for(let i=0; i<f.length; i++){
+    const x = f[i], nx = f[i+1], pv = f[i-1];
+    if(x.fixed || !nx || x.end) continue;
+    if(x.c==="一" && base(x.s)==="yi" && T[i]===1){
+      if((pv && (NUM.test(pv.c.slice(-1)) || /[第期]/.test(pv.c.slice(-1)))) || /^[月号日年]/.test(nx.c) || NUM.test(nx.c[0])) continue;
+      out[i] = retone(x.s, T[i+1]===4 || (nx.c==="个" && T[i+1]<=0) ? 2 : 4);
+    }
+    if(x.c==="不" && base(x.s)==="bu" && T[i]===4 && T[i+1]===4) out[i] = retone(x.s, 2);
+  }
+  for(let i=1; i<f.length; i++) if(f[i].c==="个" && !f[i].fixed && /[一二三四五六七八九十百千万两几这那每哪]/.test(f[i-1].c.slice(-1))) out[i] = "ge";
+  return items.map((x, i)=>out.filter((s, k)=>f[k].w===i).join("")).join(" ");
+}
+async function zhHtml(raw, under=""){
   await t2sLoad();
   const s = toSimp(raw), han = [...s].filter(isHan), conv = s!==raw;
   await dload(han);
-  const segs = [];
+  const segs = [], ends = [];
   for(const run of s.match(/\p{Script=Han}+/gu) || []){
     const cs = [...run]; let i = 0;
-    while(i<cs.length){ let L = Math.min(8, cs.length-i); for(; L>1; L--){ const w = cs.slice(i,i+L).join(""); if(OWN().has(w) || dget(w)) break; } segs.push(cs.slice(i,i+L).join("")); i += L; }
+    while(i<cs.length){ let L = Math.min(8, cs.length-i);
+      // 个 na een getal is het maatwoord (两个人 = 两 个 人), niet het begin van een woord als 个人 (persoonlijk)
+      if(cs[i]==="个" && i && /[一二三四五六七八九十百千万两几这那每]/.test(cs[i-1])) L = 1;
+      for(; L>1; L--){ const w = cs.slice(i,i+L).join(""); if(OWN().has(w) || dget(w)) break; } segs.push(cs.slice(i,i+L).join("")); i += L; }
+    ends[segs.length-1] = true;
   }
   const items = segs.map(dItem), all = han.join("");
   const note = conv ? `<p class="hint">Omgezet naar vereenvoudigde tekens: <span class="hz">${esc([...raw].filter(isHan).join(""))}</span> → <span class="hz">${esc(all)}</span></p>` : "";
-  return dBox(note + (items.length>1 ? `<div class="dhead"><div class="hz dbig">${esc(all)}</div><div class="dpy">${pinC(items.map(x=>x.py).join(" "))}</div><button class="say" type="button" data-say="1" data-ref="${ref(ddObj(all))}">${SPK}Alles</button></div>` : ""), items, 4);
+  return dBox(note + (items.length>1 || under ? `<div class="dhead"><div class="hz dbig">${esc(all)}</div><div class="dpy">${pinC(sentPy(items, ends))}</div><button class="say" type="button" data-say="1" data-ref="${ref(ddObj(all))}">${SPK}Alles</button>${under || `<div class="dtrans" id="dtrans" data-zh="${esc(s.trim())}"></div>`}</div>` : under), items.filter((x,i)=>items.findIndex(y=>y.w===x.w)===i), 4);
 }
 // ---- pinyin -> Chinees (dict/py/<letter>.json: {"mingzi":[["名字","25",3.7],...]}; tools/make_en.ps1)
 // Met of zonder tonen: mingzi, ming zi, ming2zi5, míngzi. v of ü voor ü. Een apostrof of spatie scheidt lettergrepen (xi'an).
@@ -3427,7 +3548,27 @@ const BOUW_X = `们 men meervoud (我们)|亻 mens + 门 deur
 根 gēn wortel|木 boom + 艮 (klank)
 伦 lún (in namen)|亻 mens + 仑 (klank)
 纽 niǔ knoop|纟 zijde + 丑 (klank)
-约 yuē afspraak|纟 zijde + 勺 (klank)`.split("\n").map(l=>{ const [h, key] = l.split("|"), m = h.match(/^(\^?)(\S)\s+(\S+)\s+(.+)$/);
+约 yuē afspraak|纟 zijde + 勺 (klank)
+^零 líng nul|雨 regen + 令 (klank)
+^百 bǎi honderd|一 één + 白 wit
+^最 zuì meest|日 zon + 取 nemen
+^怎 zěn hoe|乍 (klank) + 心 hart
+样 yàng manier, soort|木 boom + 羊 schaap
+^者 zhě (iemand die)|耂 oud + 日 zon
+班 bān klas|王 koning + 刂 mes + 王 koning
+韩 hán Korea|卓 (klank) + 韦 leer
+巧 qiǎo handig|工 werk + 丂 (klank)
+^克 kè gram (chocolade)|古 oud + 儿 kind
+^是 shì zijn|日 zon + 正 recht
+^写 xiě schrijven|冖 deksel + 与 geven
+行 xíng gaan, oké|彳 stap + 亍 stap
+^恐 kǒng bang|巩 (klank) + 心 hart
+^号 hào nummer, datum|口 mond + 丂 (klank)
+猴 hóu aap|犭 dier + 侯 (klank)
+所 suǒ plaats|户 deur + 斤 bijl
+^宿 sù overnachten|宀 dak + 佰 (klank)
+^舍 shè huis|人 mens + 舌 tong
+敦 dūn (Londen)|享 (klank) + 攵 slaan`.split("\n").map(l=>{ const [h, key] = l.split("|"), m = h.match(/^(\^?)(\S)\s+(\S+)\s+(.+)$/);
   if(m[1]) BOUW_TB.add(m[2]); return {hz:m[2], py:m[3], nl:m[4], key}; });
 let BCAT = null, BOUW = null;
 function bouwCat(){
@@ -3444,12 +3585,15 @@ function bouwParts(d){
   const ss = String(d.key).split("+").map(bouwSeg); if(ss.some(s=>!s)) return null;
   return ss.map(s=>{ const c = s.vs[s.vs.length-1]; return {c, m: bouwCat().get(c) || ""}; });
 }
-// een woordteken dat zelf een woordkaart is (家) gebruikt die kaart (opname en herhalen); de andere krijgen een losse kaart met de stem van je toestel
+// opbouw uit BOUW_X voor tekens zonder opbouw op hun kaart. Is het teken zelf een kaart (零 bij de tekens, 家 bij de woorden),
+// dan die kaart (opname en herhalen); anders een losse kaart met de stem van je toestel
 function bouwAll(){
   if(BOUW) return BOUW;
-  const have = new Set(DK.c.flatMap(cjk)), one = new Map(DK.w.filter(w=>cjk(w).length===1).map(w=>[cjk(w)[0], w]));
-  const xs = BOUW_X.filter(x=>!have.has(x.hz)).map(x=>({d: one.get(x.hz) || {id:"bx-"+x.hz, hz:x.hz, py:x.py, nl:x.nl, tts:true}, parts:bouwParts(x)}));
-  return BOUW = [...DK.c.map(d=>({d, parts:bouwParts(d)})), ...xs].filter(x=>x.parts && x.parts.length>=2 && x.parts.length<=3);
+  const ok = x => x.parts && x.parts.length>=2 && x.parts.length<=3;
+  const fromC = DK.c.map(d=>({d, parts:bouwParts(d)})).filter(ok), have = new Set(fromC.map(x=>cjk(x.d)[0]));
+  const card = new Map([...DK.w.filter(w=>cjk(w).length===1).map(w=>[cjk(w)[0], w]), ...DK.c.map(c=>[cjk(c)[0], c])]);
+  const xs = BOUW_X.filter(x=>!have.has(x.hz)).map(x=>({d: card.get(x.hz) || {id:"bx-"+x.hz, hz:x.hz, py:x.py, nl:x.nl, tts:true}, parts:bouwParts(x)}));
+  return BOUW = [...fromC, ...xs.filter(ok)];
 }
 // de tekens uit je selectie (bij Woorden: de tekens in die woorden)
 function bouwPool(){ const chs = new Set(pool().flatMap(cjk)); return bouwAll().filter(x=>chs.has(cjk(x.d)[0])); }
