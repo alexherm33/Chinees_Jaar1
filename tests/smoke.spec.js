@@ -20,7 +20,7 @@ test.beforeEach(async ({ page }) => {
       localStorage.setItem("hz-test", "1"); // window.__hz: de test mag de app bekijken
     } catch (e) {}
   });
-  // alles buiten de eigen server (Google Fonts, Cloudflare-statistieken) leeg beantwoorden:
+  // alles buiten de eigen server (Cloudflare-statistieken, MyMemory) leeg beantwoorden:
   // geen bezoekjes in de statistieken en geen afhankelijkheid van andere diensten
   await page.route((url) => url.hostname !== "localhost", (route) => {
     const u = route.request().url();
@@ -354,6 +354,21 @@ test.describe("gsm (375 x 812)", () => {
       const cs = getComputedStyle(e); return /auto|scroll/.test(cs.overflowX) && cs.scrollbarWidth !== "none" && e.scrollWidth > e.clientWidth + 1; }).map((e) => e.className || e.tagName));
     expect(over, "elementen met een horizontale scrollbalk").toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), "pagina niet breder dan het scherm").toBeLessThanOrEqual(375);
+  });
+  test("Sub-balk: vervaagt rechts als er nog knoppen zijn, links na het scrollen", async ({ page }) => {
+    await page.goto("/#oefenen/kaarten");
+    const bar = page.locator("#subnav .seg");
+    await expect(bar).toBeVisible();
+    await expect(bar).toHaveClass(/\bfr\b/);
+    await expect(bar).not.toHaveClass(/\bfl\b/);
+    await bar.evaluate((b) => { b.scrollLeft = b.scrollWidth; });
+    await expect(bar).toHaveClass(/\bfl\b/);
+    await expect(bar).not.toHaveClass(/\bfr\b/);
+    const mask = await bar.evaluate((b) => getComputedStyle(b).maskImage || getComputedStyle(b).webkitMaskImage);
+    expect(mask).toContain("gradient");
+    // ook de balk van Spelen (in de oefening zelf)
+    await page.goto("/#spelen/memory");
+    await expect(page.locator('#v-ex .seg[aria-label="Spel"]')).toHaveClass(/\bfr\b/);
   });
 });
 
@@ -758,13 +773,26 @@ test("Examen: elk soort vraag, Inleveren?, score op 20, geschiedenis en tijd op"
   const hist = await page.evaluate(() => JSON.parse(localStorage.getItem("hz-exam")));
   expect(hist.length).toBe(1);
   expect(hist[0].s).toBe(20);
-  // nieuw examen zonder antwoorden, de tijd is op: automatisch ingeleverd, alles fout
+  // nieuw examen: één fout antwoord, de rest leeg, de tijd is op: automatisch ingeleverd
   await ex.locator("#exstart").click();
   await expect(ex.locator("#xtime")).toBeVisible();
+  const pi = await q(`ex.items.findIndex(x=>x.t==="py")`);
+  await ex.locator(`[data-xgo="${pi}"]`).click();
+  await ex.locator("#xpy").fill("zzz");
+  const openIds = JSON.parse(await q(`JSON.stringify(ex.items.filter((x,k)=>k!==${pi} && x.t!=="zin").map(x=>x.d.id))`));
+  const wrongId = await q(`ex.items[${pi}].d.id`);
   await q("ex.lim = 1");
   await expect(ex.locator(".res h2")).toHaveText("0 / 20");
-  await expect(ex.locator(".res .wl li")).toHaveCount(10);
-  await expect(ex.locator("#exredo")).toHaveText("Oefen je fouten (10)");
+  // niet beantwoord staat apart en is geen fout
+  await expect(ex.locator("#xsum")).toHaveText("0 juist · 1 fout · 9 niet beantwoord");
+  await expect(ex.locator("#xfails li")).toHaveCount(1);
+  await expect(ex.locator("#xfails")).toContainText("jij: zzz");
+  await expect(ex.locator("#xopen li")).toHaveCount(9);
+  await expect(ex.locator("#xopen")).not.toContainText("jij:");
+  const srs = await page.evaluate(() => JSON.parse(localStorage.getItem("hz-srs") || "{}"));
+  expect(srs[wrongId], "fout antwoord telt als Nog niet").toBeTruthy();
+  for (const id of openIds.filter((id) => id !== wrongId)) expect(srs[id], `niet beantwoord (${id}) telt niet`).toBeUndefined();
+  await expect(ex.locator("#exredo")).toHaveText("Oefen fouten en open vragen (10)");
   await ex.locator("#exredo").click();
   await expect(ex.locator(".exhead")).toContainText("Vraag 1 / 10");
   await ex.locator("#exstop").click();
@@ -887,4 +915,66 @@ test("Zinpuzzel en Zin ordenen: geen leestekens op de tegels, het einde staat va
   await exv(page).locator("#exstart").click();
   await expect(exv(page).locator("[data-tok]").first()).toBeVisible();
   for (const s of await exv(page).locator("[data-tok] .hz").allTextContents()) expect(s).not.toMatch(/[，。？！、,.?!]/);
+});
+
+// ---------- 23. lettertypes van de eigen server (fonts/, gemaakt door tools/make_fonts.js) ----------
+test("Lettertypes: van de eigen server, niets bij Google Fonts, alle tekens in de subset", async ({ page }) => {
+  for (const f of ["index.html", "404.html", "sw.js"])
+    expect(fs.readFileSync(path.join(SITE, f), "utf8"), f).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+  // elk Chinees teken van de site staat in de subset (anders: node tools/make_fonts.js opnieuw draaien)
+  const have = new Set(fs.readFileSync(path.join(SITE, "fonts", "chars.txt"), "utf8"));
+  const text = ["index.html", "404.html", "data/restaurant.json"].map((f) => fs.readFileSync(path.join(SITE, f), "utf8")).join("\n")
+    .split("\n").filter((l) => !/^const HZPY/.test(l)).join("\n");
+  const missing = [...new Set([...text].filter((c) => /\p{Script=Han}/u.test(c) && !have.has(c)))].join("");
+  expect(missing, "tekens zonder lettertype: draai node tools/make_fonts.js").toBe("");
+
+  const outside = [], loaded = [];
+  page.on("request", (r) => { if (/fonts\.(googleapis|gstatic)\.com/.test(r.url())) outside.push(r.url()); });
+  page.on("response", (r) => { if (r.url().includes("/fonts/")) loaded.push(`${r.status()} ${r.url().split("/fonts/")[1]}`); });
+  await page.goto("/");
+  const st = await page.evaluate(async () => {
+    const hz = await document.fonts.load('700 40px "Noto Serif SC"', "汉字我"), lat = await document.fonts.load("800 16px Figtree", "Hallo nǐ hǎo");
+    return { hz: hz.length, lat: lat.length, ok: document.fonts.check('700 40px "Noto Serif SC"', "汉字") && document.fonts.check("400 16px Figtree", "nǐ") };
+  });
+  expect(st.hz).toBeGreaterThan(0);
+  expect(st.lat).toBe(2); // latin en latin-ext (pinyin met tonen)
+  expect(st.ok).toBe(true);
+  expect(outside).toEqual([]);
+  expect(loaded.length).toBeGreaterThan(2);
+  for (const l of loaded) expect(l).toMatch(/^(200|304) /);
+});
+
+// ---------- 24. pinyin: 拜拜 op drie manieren, neutrale toon mag weg; examen zonder dubbele antwoordreeksen ----------
+test("Pinyin: 拜拜 als bai2 bai, bai4 bai4 of bai2 bai2; neutrale toon zonder nummer of met 5", async ({ page }) => {
+  await page.goto("/");
+  const r = JSON.parse(await page.evaluate(() => window.__hz(`(()=>{ const d = DK.w.find(x=>x.hz.startsWith("拜拜"));
+    return JSON.stringify(Object.fromEntries(["bai2 bai","bai2 bai5","bai2bai","báibai","bai4 bai4","bàibài","bai2 bai2","báibái","bai3 bai3","bai1 bai1","bao4 bao4"].map(s=>[s, checkPy(s, d.py)]))); })()`)));
+  for (const s of ["bai2 bai", "bai2 bai5", "bai2bai", "báibai", "bai4 bai4", "bàibài", "bai2 bai2", "báibái"]) expect(r[s], s).toBe("ok");
+  expect(r["bai3 bai3"]).toBe("tone");
+  expect(r["bai1 bai1"]).toBe("tone");
+  expect(r["bao4 bao4"]).toBe("spell");
+  // neutrale toon in een ander woord: 妈妈 als ma1 ma of ma1 ma5, niet ma1 ma1
+  const m = await page.evaluate(() => window.__hz(`["ma1 ma","ma1 ma5","ma1 ma1"].map(s=>checkPy(s, "māma")).join(",")`));
+  expect(m).toBe("ok,ok,tone");
+});
+
+test("Examen: nooit twee keer dezelfde reeks antwoorden in één examen", async ({ page }) => {
+  await page.goto("/");
+  const dup = await page.evaluate(() => window.__hz(`(()=>{ let n = 0;
+    for(let r=0; r<40; r++){ const keys = examMake(20).map(xKey).filter(Boolean); n += keys.length - new Set(keys).size; }
+    return n; })()`));
+  expect(dup).toBe(0);
+  // ook met een kleine selectie (les 2: 5 tekens; Voornaamwoorden, Plaatsen): daar gebeurde het vroeger in bijna elk examen
+  const small = await page.evaluate(() => window.__hz(`(()=>{ const keep = [D, st.deck, st.les], out = {};
+    try{
+      for(const [dk, les] of [["c","2"], ["w","Voornaamwoorden"], ["w","Plaatsen"]]){
+        D = DK[dk]; st.deck = dk; st.les = les; let n = 0;
+        for(let r=0; r<15; r++){ const keys = examMake(20).map(xKey).filter(Boolean); n += keys.length - new Set(keys).size; }
+        out[dk+les+" ("+pool().length+")"] = n;
+      }
+    } finally { [D, st.deck, st.les] = keep; }
+    return JSON.stringify(out); })()`));
+  const sm = JSON.parse(small);
+  expect(Object.keys(sm).length).toBe(3);
+  for (const [k, n] of Object.entries(sm)) expect(n, `dubbele reeksen in ${k}`).toBe(0);
 });

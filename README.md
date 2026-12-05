@@ -37,7 +37,8 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen, Oefenbl
   teken dat (bijna) alleen zo uitgesproken wordt, aangevuld met tekens uit de officiële
   standaardlijst. Een leeg vakje betekent: geen gewoon teken met die toon (meestal bestaat
   de combinatie niet, soms alleen als uitroep of in een zeldzaam teken).
-- **Typen**: pinyin typen met toonnummers (`ni3 hao3`, `v` = ü).
+- **Typen**: pinyin typen met toonnummers (`ni3 hao3`, `v` = ü). Een neutrale toon mag zonder nummer of met 5
+  (`ma1 ma` of `ma1 ma5`). 拜拜 mag ook als `bai4 bai4` of `bai2 bai2` (andere uitspraken: `PY_ALT` in de pagina).
 - **Getallen**: 10 vragen over getallen (0 tot 100 en de honderdtallen), de klok (hele en
   halve uren), dagen, maanden en datums, en geld (二十五块五 = ¥25,50). Je hoort of leest het
   en kiest het antwoord, of omgekeerd. De opnames maakt GitHub, net als bij de kaarten
@@ -49,8 +50,10 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen, Oefenbl
   hoogstens 2 fouten), pinyin met tonen typen, vertalen NL → Chinees en Chinees → NL (4 keuzes), luisteren
   (max. 2 keer opnieuw, geen langzame audio) en een zin ordenen. Geen uitleg per vraag; je kunt terug en je
   antwoord veranderen. Is de tijd op, dan wordt het examen vanzelf ingeleverd. Daarna: score, percentage,
-  tijd, score per soort vraag en je fouten met het juiste antwoord. Fouten tellen bij het herhalen als
-  *Nog niet*; juiste antwoorden tellen niet mee. De laatste 5 scores staan op het startscherm (`hz-exam`).
+  tijd, score per soort vraag, je fouten met het juiste antwoord en apart de vragen die je niet beantwoordde
+  (0 punten, maar geen fout). Fouten tellen bij het herhalen als *Nog niet*; juiste en niet beantwoorde
+  vragen tellen niet mee. *Oefen je fouten* neemt de fouten en de open vragen. Twee vragen met keuzes
+  krijgen nooit dezelfde reeks antwoorden (in een kleine les komen er dan foute antwoorden uit andere lessen). De laatste 5 scores staan op het startscherm (`hz-exam`).
 - **Zinnen**: korte dialogen met audio (zelf samengesteld, niet uit de cursus).
   Ook hier kun je jezelf opnemen. Bij **Rollenspel** speelt de app de ene persoon en
   zeg jij de zinnen van de andere; de spraakherkenning van je browser kijkt of je de
@@ -135,6 +138,12 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen, Oefenbl
      `powershell -File tools/make_nl.ps1 -Src kaikki.org-dictionary-Dutch.jsonl -En site/dict/en -Out site/dict/nl`
      (duurt een paar minuten)
 
+**Lettertypes**: Figtree en Noto Serif SC staan op de site zelf (`site/fonts`), niets komt van Google Fonts.
+Van Noto Serif SC staan alleen de Chinese tekens van de site erin (± 1500 tekens, in 4 stukken; de browser
+laadt alleen de stukken die hij nodig heeft). Komen er nieuwe Chinese tekens in de site (nieuwe les, zinnen,
+restaurant), draai dan `node tools/make_fonts.js` (Node 18 of nieuwer). De test meldt welke tekens ontbreken.
+Licenties: `site/fonts/OFL-*.txt` (SIL Open Font License).
+
 Met het tandwieltje bovenaan open je de **Instellingen**: licht of donker, het dagdoel
 (5, 10, 20 of 30 kaarten), **automatisch afspelen bij omdraaien** (uit, aan of langzaam),
 **Pinyin verbergen** (geen pinyin bij de tekens in Zinnen, het Rollenspel, Grammatica, de Zinpuzzel
@@ -209,13 +218,16 @@ test, dan gaat er niets online en blijft de vorige versie staan. De test kijkt o
   Bouw het teken, ook met Woorden, Restaurant) tot het eindscherm loopt;
 - het Examen elk soort vraag toont en juist rekent (ook een getekend teken), eerst vraagt of je wilt
   inleveren als er nog vragen open zijn, 20 / 20 geeft, de score bewaart en vanzelf inlevert als de tijd op is;
+  dat niet beantwoorde vragen apart staan (niet bij de fouten, niet bij het herhalen) en dat er nooit twee keer
+  dezelfde reeks antwoorden in één examen staat, ook niet in een kleine les;
 - elke opname bestaat (de ontbrekende staan met naam in het verslag);
 - Opzoeken de juiste woorden geeft (kat, appel, mingzi, 中國), en bij een zin de betekenis van de
   hele zin (eerst uit de app; de automatische vertaling wordt in de test nagebootst);
 - het Rollenspel een juiste zin goed rekent en een zin met een fout teken niet;
 - op een gsm (375 × 812) de kaart en *Draai om* zonder scrollen te zien zijn, en een vraag van Bouw het teken;
   dat Instellingen daar scrolt, Sluiten in beeld blijft, de terugknop het paneel sluit en de pagina
-  erachter op dezelfde plaats blijft; dat de wereldbol geen horizontale scrollbalk geeft;
+  erachter op dezelfde plaats blijft; dat de wereldbol geen horizontale scrollbalk geeft; dat de balk met
+  Kaarten, Toets, ... rechts vervaagt als er nog knoppen zijn, en links nadat je opzij scrolde;
 - de service worker, het manifest en de icoontjes werken;
 - Ongedaan maken, de adressen (#oefenen/toets, Terug en Vooruit), de instellingen Pinyin verbergen,
   automatisch afspelen en Grootte tekens, Oefen je fouten, Chinese tekst aantikken en het
@@ -225,7 +237,9 @@ test, dan gaat er niets online en blijft de vorige versie staan. De test kijkt o
 - de kop de juiste aantallen toont, en Privacy en Versie in de voetregel (en een link naar `#privacy`)
   Instellingen openen op de juiste plaats;
 - een onbekend adres de 404-pagina geeft, Jiaojiao voor schermlezers een label heeft (`role="img"`,
-  `aria-label="Jiaojiao"`), en er op de tegels van de Zinpuzzel geen leestekens staan.
+  `aria-label="Jiaojiao"`), en er op de tegels van de Zinpuzzel geen leestekens staan;
+- de lettertypes van de eigen server komen (geen link naar Google Fonts) en elk Chinees teken van de site
+  in de subset zit; Typen 拜拜 op drie manieren goed rekent en de neutrale toon zonder nummer of met 5.
 
 Mislukt hij, open dan bij **Actions** de publicatie en download onderaan *testverslag* (screenshots en
 het verslag van Playwright). Mist er audio omdat de dienst van Microsoft even haperde, start de
@@ -251,7 +265,8 @@ Zie je toch de oude versie, sluit de app dan helemaal af en open ze opnieuw.
 Bij Instellingen staat **Versie**: het nummer van de publicatie, met de datum en het uur
 (GitHub vult dat zelf in, bv. `57 (04-12-2026 21:30)`). Zo zie je of je klasgenoten de nieuwste versie hebben.
 Lokaal geopend staat er *lokaal (nog niet gepubliceerd)*.
-Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook `hanzi-core-v1` naar `v2`.
+Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v2`, dan `v3`).
+De lettertypes neemt de service worker zelf uit `fonts/fonts.css`: daarvoor hoeft niets te veranderen.
 Verander je een bestaande opname (ander teken in `tools/speak.json`), zet die dan in
 `AUDIO_STALE` in `site/sw.js`: zo gooit de app de oude opname meteen weg. GitHub maakt
 zelf alleen de veranderde opnames opnieuw (zie `site/audio/made.json`).

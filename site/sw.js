@@ -2,15 +2,32 @@
 // - De pagina zelf: eerst het netwerk (zodat updates meteen binnenkomen), anders de bewaarde versie.
 // - Audio: meteen de bewaarde versie afspelen, en op de achtergrond kijken of er een nieuwe opname is
 //   (hoogstens één keer per uur per bestand). Een verbeterde opname komt zo één keer afspelen later binnen.
-// - strokes.json, iconen en lettertypes: bewaarde versie meteen, op de achtergrond bijwerken.
+// - strokes.json, iconen en lettertypes (fonts/): bewaarde versie meteen, op de achtergrond bijwerken.
 // - Woordenboek (dict/*.json): pas bewaard als je een woord opzoekt, daarna werkt dat stukje ook offline.
 // Verander CORE_CACHE (v1 -> v2) als je de lijst CORE aanpast.
-const CORE_CACHE = "hanzi-core-v1", AUDIO = "hanzi-audio", FONTS = "hanzi-fonts", DICT = "hanzi-dict";
+const CORE_CACHE = "hanzi-core-v2", AUDIO = "hanzi-audio", FONTS = "hanzi-fonts", DICT = "hanzi-dict";
 const CORE = ["./", "strokes.json", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
+// Lettertypes (fonts/, eigen server): fonts.css en elk bestand dat erin staat, zodat alles ook offline werkt.
+// Zo hoeft deze lijst niet mee te veranderen als tools/make_fonts.js andere bestanden maakt.
+async function cacheFonts() {
+  const r = await fetch("fonts/fonts.css", { cache: "no-cache" });
+  if (!r.ok) return;
+  const css = await r.clone().text(), c = await caches.open(FONTS);
+  await c.put("fonts/fonts.css", r);
+  await c.addAll([...new Set([...css.matchAll(/url\(([^)]+)\)/g)].map(m => "fonts/" + m[1]))]);
+}
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CORE_CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CORE_CACHE).then(c => c.addAll(CORE))
+    .then(() => cacheFonts().catch(() => {}))
+    .then(() => self.skipWaiting()));
 });
+// vroeger kwamen de lettertypes van Google Fonts: die bewaarde bestanden weggooien
+async function dropGoogleFonts() {
+  if (!(await caches.has(FONTS))) return;
+  const c = await caches.open(FONTS);
+  for (const req of await c.keys()) if (new URL(req.url).origin !== location.origin) await c.delete(req);
+}
 // Opnames die veranderd (of weggevallen) zijn: bij het activeren van deze versie uit de cache
 // halen, zodat de nieuwe opname meteen gebruikt wordt. De rest van de offline audio blijft staan.
 // Bij een volgende wijziging: deze lijst vervangen door de bestanden die dan veranderen.
@@ -26,6 +43,7 @@ self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
     .then(ks => Promise.all(ks.filter(k => k.startsWith("hanzi-core") && k !== CORE_CACHE).map(k => caches.delete(k))))
     .then(dropStaleAudio)
+    .then(dropGoogleFonts)
     .catch(() => {})
     .then(() => self.clients.claim()));
 });
@@ -36,10 +54,9 @@ self.addEventListener("fetch", e => {
   if (url.origin === location.origin) {
     if (url.pathname.includes("/audio/")) e.respondWith(audio(req, e));
     else if (url.pathname.includes("/dict/")) e.respondWith(fresh(req, DICT));   // woordenboek: per stukje bewaard zodra je het gebruikt
+    else if (url.pathname.includes("/fonts/")) e.respondWith(fresh(req, FONTS));
     else if (req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")) e.respondWith(page(req));
     else e.respondWith(fresh(req, CORE_CACHE));
-  } else if (/(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
-    e.respondWith(fresh(req, FONTS));
   }
 });
 
