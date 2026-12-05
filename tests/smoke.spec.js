@@ -855,3 +855,36 @@ test("Opzoeken: pinyin van een zin met de toonveranderingen van 一, 不 en 个"
   }
   await expect(page.locator("#dres .ditem .dhz")).toHaveText(["一百", "个", "学生"]); // 个 na een getal: los
 });
+
+// ---------- 22. 404, Jiaojiao voor schermlezers, woordtegels zonder leestekens ----------
+test("404: eigen pagina met knop naar de beginpagina (en naar het juiste deel)", async ({ page }) => {
+  const r = await page.goto("/bestaat/niet");
+  expect(r.status()).toBe(404);
+  await expect(page.locator("h1")).toHaveText("Deze pagina bestaat niet");
+  await expect(page.locator("#sect")).toBeHidden();
+  await page.goto("/oefenen/toets");
+  await expect(page.locator("#sect")).toHaveAttribute("href", "/#oefenen/toets");
+  await page.locator("#home").click();
+  await expect(page.locator("#tabs [data-tab]")).toHaveCount(5);
+  // de browser meldt zelf dat die adressen 404 geven: dat is hier de bedoeling
+  errors = errors.filter((e) => !/status of 404 .*\/(bestaat\/niet|oefenen\/toets)\)$/.test(e));
+});
+
+test("Jiaojiao heeft role=img en een label", async ({ page }) => {
+  await page.goto("/");
+  const jj = page.locator('.jj svg[role="img"][aria-label="Jiaojiao"]');
+  await expect(jj.first()).toBeVisible();
+  expect(await page.locator('.jj[aria-hidden="true"]').count()).toBe(0);
+});
+
+test("Zinpuzzel en Zin ordenen: geen leestekens op de tegels, het einde staat vast", async ({ page }) => {
+  await page.goto("/");
+  const bad = await page.evaluate(() => window.__hz("puzLines().filter(p=>p.t.toks.some(t=>/[\\p{P}\\s]/u.test(t.hz))).map(p=>p.d.hz).join(' | ')"));
+  expect(bad, "zinnen met leestekens op een tegel").toBe("");
+  const t = await page.evaluate(() => window.__hz("JSON.stringify(zinTokens(ZINL.find(d=>d.hz==='不说。我说汉语。')))"));
+  expect(JSON.parse(t)).toMatchObject({ toks: [{ hz: "不" }, { hz: "说" }, { hz: "我" }, { hz: "说" }, { hz: "汉语" }], end: "。" });
+  await page.goto("/#spelen/zinpuzzel");
+  await exv(page).locator("#exstart").click();
+  await expect(exv(page).locator("[data-tok]").first()).toBeVisible();
+  for (const s of await exv(page).locator("[data-tok] .hz").allTextContents()) expect(s).not.toMatch(/[，。？！、,.?!]/);
+});

@@ -3326,8 +3326,9 @@ function zinTokens(x){
     toks.push({hz:t, py:w.replace(/[^\p{L}\p{M}']/gu,"")});
   }
   if(i<ch.length || !toks.length) return null;
-  const last = toks[toks.length-1], end = (last.hz.match(/\P{Script=Han}+$/u) || [""])[0];
-  last.hz = last.hz.slice(0, last.hz.length-end.length);
+  // geen leestekens op de tegels (ook niet midden in de zin, zoals 不说。我说汉语。); het leesteken op het einde staat vast achter de zin
+  const end = (toks[toks.length-1].hz.match(/[\p{P}\s]+$/u) || [""])[0].trim();
+  for(const t of toks) t.hz = t.hz.replace(/[\p{P}\s]/gu, "");
   return {toks, end};
 }
 let PZ = null;
@@ -4175,7 +4176,7 @@ function jiaojiao(mood="ready", cls=""){
   // moe: de hoofdband zakt links wat af en de knoop hangt naar beneden
   const band = tired ? "M10 34.6 Q32 28 54 32.6 L54 37 Q32 32.6 10 39 Z" : "M10 33 Q32 27 54 33 L54 37.5 Q32 31.5 10 37.5 Z";
   const knot = tired ? "M53 34.6 l4.2 5.6 l-4.6 .6 z M53.4 36.6 l1.4 6.6 l-4.4 -1.6 z" : "M53 34 l6 -4 l-1 6 z M53 36 l6 3 l-5 3 z";
-  return `<span class="jj jj-${m}${cls ? " "+cls : ""}" aria-hidden="true"><svg viewBox="4 6 58 56" focusable="false">`
+  return `<span class="jj jj-${m}${cls ? " "+cls : ""}"><svg viewBox="4 6 58 56" focusable="false" role="img" aria-label="Jiaojiao">`
     + `<ellipse cx="32" cy="57" rx="21" ry="3.5" fill="#000" opacity=".2"/>`
     + `<path d="M7 45 C7 29 18 19 32 19 C46 19 57 29 57 45 C57 52 47 55 32 55 C17 55 7 52 7 45 Z" fill="#f6ead6" stroke="${O}" stroke-width="2.4"/>`
     + jjLn("M18 25 Q21 18 24 23 Q27 16 30 22 Q32 15 34 22 Q37 16 40 23 Q43 18 46 25", 2.2)

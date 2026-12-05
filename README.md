@@ -59,7 +59,8 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen, Oefenbl
   met een korte uitleg en de zinnen uit de dialogen; oefenen doe je door het ontbrekende
   woord te kiezen. De uitleg is zelf geschreven: kijk ze na met de cursus.
 - **Spelen**: **Memory** (zoek het teken bij de betekenis, de pinyin of de klank) en
-  **Zinpuzzel** (zet de woorden van een zin uit Zinnen in de juiste volgorde).
+  **Zinpuzzel** (zet de woorden van een zin uit Zinnen in de juiste volgorde). Op de tegels staan geen
+  leestekens; het leesteken op het einde van de zin staat vast achteraan (ook bij *Zin ordenen* in het Examen).
   Zinnen die in de Zinpuzzel of het Rollenspel niet in één keer lukken, krijgen bij
   Zinnen een rode streep en komen terug bij **Moeilijke zinnen** (Zinpuzzel) en als
   rood getal bij de dialoog (Rollenspel). Lukt de zin later wel, dan verdwijnt de markering.
@@ -173,6 +174,11 @@ Deel je de link (WhatsApp, Teams, Smartschool), dan toont die een titel, een kor
 het beeld `site/og.png` (1200×630). Verandert het adres van de site, pas dan `og:url` en
 `og:image` bovenaan in `site/index.html` aan.
 
+Voor een adres dat niet bestaat, toont GitHub Pages `site/404.html`: in de stijl van de site, met
+Jiaojiao en een knop naar de beginpagina. Begint het adres met een deel van de app (bv.
+`/oefenen/toets`), dan is er ook een knop naar dat deel (`/#oefenen/toets`). Alle links op die pagina
+beginnen met `/`, omdat ze op elk (ook diep) adres kan verschijnen.
+
 De site is ook als app te installeren (Android: menu > *App installeren*,
 iPhone: Safari > Deel > *Zet op beginscherm*) en werkt dan offline.
 
@@ -217,7 +223,9 @@ test, dan gaat er niets online en blijft de vorige versie staan. De test kijkt o
 - het herhalen (FSRS): de oude dozen worden goed omgezet, een beoordeling zet een nieuwe datum, Ongedaan
   maken zet die terug, en een oefening telt maar 1 keer per kaart per dag;
 - de kop de juiste aantallen toont, en Privacy en Versie in de voetregel (en een link naar `#privacy`)
-  Instellingen openen op de juiste plaats.
+  Instellingen openen op de juiste plaats;
+- een onbekend adres de 404-pagina geeft, Jiaojiao voor schermlezers een label heeft (`role="img"`,
+  `aria-label="Jiaojiao"`), en er op de tegels van de Zinpuzzel geen leestekens staan.
 
 Mislukt hij, open dan bij **Actions** de publicatie en download onderaan *testverslag* (screenshots en
 het verslag van Playwright). Mist er audio omdat de dienst van Microsoft even haperde, start de

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pagina niet gevonden · Chinees oefenen</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c8102e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#ff5a6a" media="(prefers-color-scheme: dark)">
+<!-- GitHub Pages toont deze pagina voor elk adres dat niet bestaat, ook diep (/a/b/c): daarom staan alle links vanaf de wortel (/) -->
+<script>try{var p=JSON.parse(localStorage.getItem("hz-pref")||"{}"),t=p.theme;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* zelfde kleuren, rode kop en raampatroon (窗花) als de app (site/index.html) */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f2,#17110f);--ink:light-dark(#1b1414,#f4ece6);--mut:light-dark(#6d5f5a,#b9aaa3);--red:light-dark(#c8102e,#ff5a6a);--redsoft:light-dark(#f6d7d9,#4a1f24);--card:light-dark(#ffffff,#231917);--line:light-dark(#ead9d4,#3c2c29);--edge:clamp(16px,4vw,40px)}
+:root{--lattice:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23c8102e' stroke-opacity='.07' stroke-width='1'%3E%3Crect x='1.5' y='1.5' width='61' height='61'/%3E%3Crect x='20.5' y='20.5' width='23' height='23'/%3E%3Cpath d='M1.5 20.5h19v-19M43.5 1.5v19h19M62.5 43.5h-19v19M20.5 62.5v-19h-19M32 1.5v19M32 43.5v19M1.5 32h19M43.5 32h19'/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background-color:var(--bg)}
+body{background:var(--bg) var(--lattice) repeat;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.top{background:var(--red);color:#fff;padding:calc(20px + env(safe-area-inset-top)) var(--edge) 18px}
+.top a{color:inherit;text-decoration:none;display:inline-flex;align-items:baseline;gap:14px;font-size:clamp(26px,5vw,44px);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.top .hz{font-family:"Noto Serif SC","Songti SC","SimSun",serif;font-weight:700}
+main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:clamp(24px,6vw,56px) var(--edge) 40px}
+.box{width:100%;max-width:520px;background:var(--card);border:2px solid var(--red);border-radius:18px;padding:28px 22px;box-shadow:0 10px 0 -4px var(--redsoft);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.box img{width:112px;height:112px}
+h1{margin:0;font-size:clamp(24px,5vw,32px);line-height:1.15}
+p{margin:0;max-width:40ch}
+.code{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.hint{color:var(--mut);font-size:14px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.go,.chip{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:14px;font-weight:800;font-size:17px;text-decoration:none}
+.go{background:var(--red);color:#fff}
+.chip{border:2px solid var(--red);color:var(--red);background:var(--card)}
+.go:focus-visible,.chip:focus-visible,.top a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+</style>
+</head>
+<body>
+<header class="top"><a href="/" aria-label="Chinees Oefenen, naar de beginpagina"><span class="hz">汉字</span> Chinees Oefenen</a></header>
+<main>
+  <div class="box">
+    <img src="/icons/jiaojiao-stoer.svg" alt="Jiaojiao" width="112" height="112">
+    <div class="code">Fout 404</div>
+    <h1>Deze pagina bestaat niet</h1>
+    <p>Misschien is de link oud, of zit er een tikfout in het adres. Alle oefeningen staan op de beginpagina.</p>
+    <div class="btns"><a class="go" id="home" href="/">Naar de beginpagina</a><a class="chip" id="sect" href="/" hidden></a></div>
+    <p class="hint" id="addr"></p>
+  </div>
+</main>
+<script>
+// Begint het adres met een deel van de app (/oefenen/toets, /spelen), dan meteen een knop naar dat deel (#oefenen/toets)
+(function(){
+  var path = location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
+  var names = {vandaag:"Vandaag", oefenen:"Oefenen", zinnen:"Zinnen", spelen:"Spelen", opzoeken:"Opzoeken", instellingen:"Instellingen", privacy:"Privacy"};
+  var first = path.split("/")[0];
+  if (names[first] && /^[a-z\/]+$/.test(path)) {
+    var a = document.getElementById("sect");
+    a.href = "/#" + path; a.textContent = "Naar " + names[first]; a.hidden = false;
+  }
+  var shown = location.pathname.replace(/^\/+/, "");
+  try { shown = decodeURIComponent(shown); } catch (e) {}
+  if (path) document.getElementById("addr").textContent = "Gezocht: /" + shown.slice(0, 80);
+})();
+</script>
+</body>
+</html>
