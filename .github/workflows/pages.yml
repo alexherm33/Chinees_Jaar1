@@ -22,18 +22,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # made.json houdt bij waarmee elk bestand gemaakt is: alleen nieuwe of veranderde opnames
+      # worden opnieuw gemaakt. Ophalen en bewaren zijn aparte stappen, zodat ook een publicatie
+      # waarin een paar opnames mislukten zijn voortgang bewaart (de volgende maakt de rest).
       - name: Opnames uit vorige publicatie ophalen
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: site/audio
-          # v3: vanaf hier houdt made.json bij waarmee elk bestand gemaakt is, zodat bij een
-          # wijziging alleen de veranderde opnames opnieuw gemaakt worden (vorige cache als basis)
-          key: audio-v3-${{ hashFiles('tools/speak.json', 'tools/make_audio.py') }}
-          restore-keys: audio-v3-
+          key: audio-v4-${{ github.run_id }}
+          restore-keys: |
+            audio-v4-
+            audio-v3-
       - name: Uitspraak opnemen (mp3 per kaart)
+        id: audio
         run: |
           pip install edge-tts==7.4.2
           python tools/make_audio.py
+      - name: Opnames bewaren voor de volgende publicatie
+        if: steps.audio.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: site/audio
+          key: audio-v4-${{ github.run_id }}
       - name: Versie (nummer van de publicatie, datum en uur) in de instellingen zetten
         run: sed -i "s|__VERSION__|${{ github.run_number }} ($(TZ=Europe/Brussels date +'%d-%m-%Y %H:%M'))|" site/index.html
       - uses: actions/configure-pages@v5
