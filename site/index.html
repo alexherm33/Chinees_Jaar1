@@ -506,6 +506,12 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
   .sheet{box-shadow:none;border-radius:0;padding:0;margin:0}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.sheet.ink{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sheet.ink .srow{margin-bottom:22px}
+.sheet.ink .bxs{position:relative;grid-template-columns:repeat(5,minmax(0,1fr));touch-action:pan-y;cursor:crosshair}
+.sheet.ink.finger .bxs{touch-action:none}
+.inkc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.inkclr{margin-left:auto;font:inherit;font-size:13px;color:#555;background:none;border:1px solid #ccc;border-radius:999px;padding:2px 12px;cursor:pointer}
 .cell .hw{touch-action:none}
 .cell.big{width:min(340px,84vw)}
 .card.drawing .facts{display:none}
@@ -979,7 +985,7 @@ const GOALS = [5,10,20,30];
 const goal = () => GOALS.includes(+st.goal) ? +st.goal : 10;
 let days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0});
 let hist = store.get("hz-hist",{});   // per dag: hoeveel kaarten of antwoorden (voor de kalender bij Vandaag)
-const ST_DEF = {deck:"c",les:"all",mode:"nl",view:"today",lastOef:"cards",numc:"mix",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",goal:10,autoplay:0,tmix:false,gview:"mem",glab:"hz",gmode:"mix",nopy:false,hzs:100,fx:true,fxvol:50,gpair:"nl",ppy:true,rpy:true,zview:"read",rpd:0,rpr:"B",rpl:"text",exn:10,ext:0};
+const ST_DEF = {deck:"c",les:"all",mode:"nl",view:"today",lastOef:"cards",numc:"mix",zpy:true,znl:true,pfaint:4,porder:true,pmode:"paper",pfinger:false,tmode:14,theme:"auto",goal:10,autoplay:0,tmix:false,gview:"mem",glab:"hz",gmode:"mix",nopy:false,hzs:100,fx:true,fxvol:50,gpair:"nl",ppy:true,rpy:true,zview:"read",rpd:0,rpr:"B",rpl:"text",exn:10,ext:0};
 // eerste bezoek (nog niets bewaard, uitleg nog niet gezien): straks de korte uitleg tonen
 const FIRST = (()=>{ try{ return !localStorage.getItem("hz-pref") && !localStorage.getItem("hz-intro"); }catch(_){ return false; } })();
 let st = Object.assign({}, ST_DEF, store.get("hz-pref",{}));
@@ -1248,7 +1254,7 @@ const TOUR = [
   ["tones", "", '[data-view="tones"]', "Tonen", "Je hoort een klank en kiest de toon, in stappen: eerst 1 of 4, dan 2 of 3, dan alle tonen. Bij <b>Alle klanken</b> hoor je elke klank in de 4 tonen."],
   ["type", "", '[data-view="type"]', "Typen", "Typ de pinyin met toonnummers, bijvoorbeeld <b>ni3 hao3</b> (v = ü)."],
   ["num", "", '[data-view="num"]', "Getallen", "Getallen, de klok, dagen en datums, en geld. Je hoort of leest het en kiest het antwoord, of omgekeerd."],
-  ["print", "", '[data-view="print"]', "Oefenblad", "Een blad om af te drukken, met vakjes om de tekens over te trekken en de trekvolgorde."],
+  ["print", "", '[data-view="print"]', "Oefenblad", "Een blad met vakjes om de tekens over te trekken en de trekvolgorde. Druk het af, of kies <b>Op het scherm</b> om in de vakjes te schrijven met een pen zoals de Apple Pencil."],
   ["exam", "", '[data-view="exam"]', "Examen", "Een oefentoets van 10 of 20 vragen met een score op 20: tekens schrijven, pinyin typen, vertalen, luisteren en zinnen ordenen. Geen hints, en je ziet je score pas na het inleveren."],
   ["zin", "read", '[data-zview="read"]', "Zinnen", "Korte dialogen met audio. Tik op een zin om hem te horen, of neem jezelf op en vergelijk."],
   ["zin", "role", '[data-zview="role"]', "Rollenspel", "De app speelt de ene persoon, jij zegt de zinnen van de andere. Je browser luistert mee of je de juiste woorden zegt."],
@@ -2004,6 +2010,11 @@ function exClick(t){
   if(t.dataset.dlg){ playDlg(+t.dataset.dlg); return true; }
   if(t.dataset.pfaint){ st.pfaint=+t.dataset.pfaint; savePref(); sheetView(); return true; }
   if(t.dataset.porder){ st.porder=t.dataset.porder==="1"; savePref(); sheetView(); return true; }
+  if(t.dataset.pmode){ st.pmode=t.dataset.pmode; savePref(); sheetView(); return true; }
+  if(t.dataset.pfinger){ st.pfinger=t.dataset.pfinger==="1"; savePref(); sheetView(); return true; }
+  if(id==="inkundo"){ inkUndoLast(); return true; }
+  if(id==="inkclear"){ inkClear(); return true; }
+  if(t.dataset.inkclr){ inkClear(t.dataset.inkclr); return true; }
   if(id==="doprint"){ window.print(); return true; }
   if(id==="install"){ installApp(); return true; }
   if(id==="bkout"){ backupOut(); return true; }
@@ -4081,8 +4092,79 @@ function srow(r, f){
   const n = S[r.ch] ? S[r.ch].strokes.length : 0, box = c => `<span class="bx">${grid}${c}</span>`;
   const boxes = box(gsvg(r.ch,"solid")) + box(gsvg(r.ch,"faint")).repeat(f) + box("").repeat(9-f);
   const ord = st.porder && n ? `<div class="sord">${Array.from({length:n},(_,i)=>`<span class="ob">${gsvg(r.ch,"",i)}</span>`).join("")}</div>` : "";
-  return `<div class="srow"><div class="slab"><span class="hz">${esc(r.ch)}</span><b>${esc(r.py)}</b><span>${esc(r.info)}</span>${n?`<span>· ${n} ${n===1?"trek":"trekken"}</span>`:""}</div>${ord}<div class="bxs">${boxes}</div></div>`;
+  const clr = st.pmode==="screen" ? `<button type="button" class="inkclr" data-inkclr="${esc(r.ch)}">Wissen</button>` : "";
+  return `<div class="srow" data-ch="${esc(r.ch)}"><div class="slab"><span class="hz">${esc(r.ch)}</span><b>${esc(r.py)}</b><span>${esc(r.info)}</span>${n?`<span>· ${n} ${n===1?"trek":"trekken"}</span>`:""}${clr}</div>${ord}<div class="bxs">${boxes}</div></div>`;
 }
+// ---- Oefenblad op het scherm: met een pen (Apple Pencil), de muis of je vinger in de vakjes schrijven ----
+// Elke trek staat in INK per teken: {b: vakje, p: [[x, y, druk]]}, x en y in breedtes van dat vakje,
+// zodat het schrift juist blijft staan als het scherm draait of de vakjes van grootte veranderen.
+const INK = new Map(), inkHist = []; let inkCur = null;
+const inkBoxes = bxs => [...bxs.children].filter(c=>c.classList.contains("bx"));
+const inkRow = ch => EXV.querySelector(`.srow[data-ch="${CSS.escape(ch)}"] .bxs`);
+function inkCanvas(bxs){
+  let c = bxs.querySelector("canvas.inkc");
+  if(!c){ c = document.createElement("canvas"); c.className = "inkc"; c.setAttribute("aria-hidden","true"); bxs.append(c); }
+  // echte schermpixels per CSS-pixel: bij een ingezoomde pagina (CSS zoom op brede schermen) meer dan devicePixelRatio
+  const zm = bxs.getBoundingClientRect().width / (bxs.offsetWidth||1) || 1;
+  const dpr = Math.min(4, (window.devicePixelRatio||1) * zm), w = Math.round(bxs.clientWidth*dpr), h = Math.round(bxs.clientHeight*dpr);
+  if(c.width!==w || c.height!==h){ c.width = w; c.height = h; }
+  return c;
+}
+function inkSeg(c, bxs, k, from){
+  const b = inkBoxes(bxs)[k.b]; if(!b) return;
+  // getBoundingClientRect geeft schermpixels (met CSS zoom), de canvas tekent in CSS-pixels: k rekent om
+  const x = c.getContext("2d"), dpr = c.width / (bxs.clientWidth||1), o = bxs.getBoundingClientRect(), r = b.getBoundingClientRect();
+  const kz = (bxs.offsetWidth||1) / (o.width||1), s = r.width * kz;
+  const X0 = (r.left - o.left) * kz - bxs.clientLeft, Y0 = (r.top - o.top) * kz - bxs.clientTop, P = k.p;
+  const at = i => [X0 + P[i][0]*s, Y0 + P[i][1]*s], wd = i => s * .05 * (.5 + P[i][2]);
+  x.setTransform(dpr,0,0,dpr,0,0); x.lineCap = x.lineJoin = "round"; x.strokeStyle = x.fillStyle = "#111";
+  if(P.length===1){ const [px,py] = at(0); x.beginPath(); x.arc(px, py, wd(0)/2, 0, 7); x.fill(); return; }
+  for(let i=Math.max(1,from); i<P.length; i++){
+    const [ax,ay] = at(i-1), [bx,by] = at(i);
+    x.lineWidth = (wd(i-1) + wd(i)) / 2; x.beginPath(); x.moveTo(ax,ay); x.lineTo(bx,by); x.stroke();
+  }
+}
+function inkRedraw(bxs){
+  const list = INK.get(bxs.closest(".srow").dataset.ch) || [];
+  if(!list.length){ bxs.querySelector("canvas.inkc")?.remove(); return; }
+  const c = inkCanvas(bxs); c.getContext("2d").clearRect(0, 0, c.width, c.height);
+  for(const k of list) inkSeg(c, bxs, k, 0);
+}
+function inkBtns(){ const u = $("inkundo"), a = $("inkclear"); if(u) u.disabled = !inkHist.length; if(a) a.disabled = !inkHist.length; }
+function inkUndoLast(){
+  const ch = inkHist.pop(); if(ch==null) return;
+  INK.get(ch)?.pop(); const bxs = inkRow(ch); if(bxs) inkRedraw(bxs); inkBtns();
+}
+function inkClear(ch){
+  if(ch==null){ INK.clear(); inkHist.length = 0; EXV.querySelectorAll("canvas.inkc").forEach(c=>c.remove()); }
+  else { INK.delete(ch); for(let i=inkHist.length-1;i>=0;i--) if(inkHist[i]===ch) inkHist.splice(i,1); inkRow(ch)?.querySelector("canvas.inkc")?.remove(); }
+  inkBtns();
+}
+const inkP = e => e.pointerType==="pen" ? (e.pressure || .5) : .5;
+document.addEventListener("pointerdown", e=>{
+  const bxs = e.target.closest?.(".sheet.ink .bxs"); if(!bxs || inkCur) return;
+  if(e.pointerType==="touch" && !st.pfinger) return;            // vinger: scrollen (en je hand schrijft niet mee)
+  if(e.pointerType==="mouse" && e.button!==0) return;
+  const bs = inkBoxes(bxs), b = bs.findIndex(el=>{ const r = el.getBoundingClientRect(); return e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom; });
+  if(b<0) return;
+  e.preventDefault(); try{ bxs.setPointerCapture(e.pointerId); }catch(_){}
+  const r = bs[b].getBoundingClientRect(), ch = bxs.closest(".srow").dataset.ch, k = {b, p:[[(e.clientX-r.left)/r.width, (e.clientY-r.top)/r.width, inkP(e)]]};
+  if(!INK.has(ch)) INK.set(ch, []); INK.get(ch).push(k); inkHist.push(ch);
+  inkCur = {id:e.pointerId, bxs, k, r, c:inkCanvas(bxs)}; inkSeg(inkCur.c, bxs, k, 0); inkBtns();
+});
+document.addEventListener("pointermove", e=>{
+  if(!inkCur || e.pointerId!==inkCur.id) return;
+  e.preventDefault();
+  const {k, r, c, bxs} = inkCur, n = k.p.length, evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+  for(const v of evs.length ? evs : [e]) k.p.push([(v.clientX-r.left)/r.width, (v.clientY-r.top)/r.width, inkP(v)]);
+  inkSeg(c, bxs, k, n);
+});
+const inkEnd = e => { if(inkCur && e.pointerId===inkCur.id) inkCur = null; };
+document.addEventListener("pointerup", inkEnd); document.addEventListener("pointercancel", inkEnd);
+// iPad: de Apple Pencil laat de pagina anders scrollen in plaats van schrijven
+const inkTouch = e => { if(e.target.closest?.(".bxs") && [...e.touches].some(t=>t.touchType==="stylus")) e.preventDefault(); };
+let inkRz = 0;
+window.addEventListener("resize", ()=>{ clearTimeout(inkRz); inkRz = setTimeout(()=>EXV.querySelectorAll(".sheet.ink .bxs").forEach(b=>{ if(INK.get(b.closest(".srow").dataset.ch)?.length) inkRedraw(b); }), 150); });
 function sheetView(){
   const rows = [], seen = new Set();
   for(const d of pool()){
@@ -4092,11 +4174,22 @@ function sheetView(){
   }
   const f = [2,4,6].includes(st.pfaint) ? st.pfaint : 4, pages = Math.max(1, Math.ceil(rows.length/(st.porder?6:8)));
   const defs = rows.filter(r=>S[r.ch]).map(r=>{ const cp=r.ch.codePointAt(0).toString(16); return S[r.ch].strokes.map((p,i)=>`<path id="g${cp}-${i}" d="${p}"/>`).join(""); }).join("");
-  EXV.innerHTML = `<div class="exbox noprint"><h2>Oefenblad</h2><p>${rows.length} tekens uit je selectie (${esc(selName())}), ongeveer ${pages} ${pages===1?"pagina":"pagina's"} A4. Per teken: 1 voorbeeld, ${f} om over te trekken en ${9-f} lege vakjes.</p>`
+  const scr = st.pmode==="screen", loading = Object.keys(S).length ? "" : " De trekvolgorde laadt nog…";
+  EXV.innerHTML = `<div class="exbox noprint"><h2>Oefenblad</h2>`
+    + `<div class="bar"><span class="lbl">Schrijven</span>${[["paper","Op papier"],["screen","Op het scherm"]].map(([k,n])=>`<button class="chip" type="button" data-pmode="${k}" aria-pressed="${scr===(k==="screen")}">${n}</button>`).join("")}</div>`
+    + (scr ? `<p>${rows.length} tekens uit je selectie (${esc(selName())}). Schrijf in de vakjes met een pen zoals de Apple Pencil, of met de muis. Trek eerst over de grijze voorbeelden en schrijf het teken daarna zelf in de lege vakjes.</p>`
+           : `<p>${rows.length} tekens uit je selectie (${esc(selName())}), ongeveer ${pages} ${pages===1?"pagina":"pagina's"} A4. Per teken: 1 voorbeeld, ${f} om over te trekken en ${9-f} lege vakjes.</p>`)
     + `<div class="bar"><span class="lbl">Over te trekken</span>${[2,4,6].map(n=>`<button class="chip" type="button" data-pfaint="${n}" aria-pressed="${f===n}">${n}</button>`).join("")}</div>`
     + `<div class="bar"><span class="lbl">Trekvolgorde</span>${[["1","Tonen"],["0","Verbergen"]].map(([k,n])=>`<button class="chip" type="button" data-porder="${k}" aria-pressed="${st.porder===(k==="1")}">${n}</button>`).join("")}</div>`
-    + `<button class="go" type="button" id="doprint"${rows.length?"":" disabled"}>Afdrukken</button><p class="hint">Tip: kies in het afdrukvenster <i>Opslaan als PDF</i> om het blad te bewaren of door te sturen.${Object.keys(S).length?"":" De trekvolgorde laadt nog…"}</p></div>`
-    + `<div class="sheet"><svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>${defs}</defs></svg><div class="shead"><b><span class="hz">汉字</span> oefenblad</b><span>${esc(selName())}</span><span>Naam: ________________</span><span>Datum: __________</span></div>${rows.map(r=>srow(r,f)).join("")}</div>`;
+    + (scr ? `<div class="bar"><span class="lbl">Vinger schrijft</span>${[["0","Uit"],["1","Aan"]].map(([k,n])=>`<button class="chip" type="button" data-pfinger="${k}" aria-pressed="${st.pfinger===(k==="1")}">${n}</button>`).join("")}</div>`
+        + `<p class="hint">Uit: met je vinger scroll je en alleen de pen schrijft, zo schrijft je hand niet mee. Aan: ook je vinger schrijft.${loading}</p>`
+        + `<div class="exnav"><button class="chip" type="button" id="inkundo" disabled>Ongedaan maken</button><button class="chip" type="button" id="inkclear" disabled>Alles wissen</button></div></div>`
+           : `<button class="go" type="button" id="doprint"${rows.length?"":" disabled"}>Afdrukken</button><p class="hint">Tip: kies in het afdrukvenster <i>Opslaan als PDF</i> om het blad te bewaren of door te sturen.${loading}</p></div>`)
+    + `<div class="sheet${scr ? " ink noprint" : ""}${scr && st.pfinger ? " finger" : ""}"><svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>${defs}</defs></svg><div class="shead"><b><span class="hz">汉字</span> oefenblad</b><span>${esc(selName())}</span>${scr ? "" : `<span>Naam: ________________</span><span>Datum: __________</span>`}</div>${rows.map(r=>srow(r,f)).join("")}</div>`;
+  const sh = EXV.querySelector(".sheet.ink"); if(!sh) return;
+  sh.addEventListener("touchstart", inkTouch, {passive:false}); sh.addEventListener("touchmove", inkTouch, {passive:false});
+  sh.querySelectorAll(".bxs").forEach(b=>{ if(INK.get(b.closest(".srow").dataset.ch)?.length) inkRedraw(b); });
+  inkBtns();
 }
 
 // ---- Back-up van de voortgang (alles staat in localStorage) ----

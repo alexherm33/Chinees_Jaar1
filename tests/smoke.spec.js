@@ -1390,3 +1390,79 @@ test("Lichte modus: Opzoeken zoekt pas bij Enter; alle audio bewaren zegt eerst 
   await page.locator("#offline").click();
   await expect(page.locator("#appmsg")).toContainText(/ongeveer \d+ MB/);
 });
+
+test("Oefenblad op het scherm: met pen of muis in de vakjes schrijven, vinger scrollt, ongedaan maken en wissen", async ({ page }) => {
+  await open(page);
+  await tab(page, "oef");
+  await page.locator('#subnav [data-view="print"]').click();
+  await exv(page).locator('[data-pmode="screen"]').click();
+  await expect(exv(page).locator(".sheet.ink .srow").first()).toBeVisible();
+  await expect(exv(page).locator("#doprint")).toHaveCount(0);
+  const bxs = exv(page).locator(".sheet.ink .bxs").first();
+  await bxs.scrollIntoViewIfNeeded();
+  const box = await bxs.locator(".bx").nth(1).boundingBox();
+  // donkere pixels in de canvas van de eerste rij
+  const ink = () => bxs.evaluate((b) => {
+    const c = b.querySelector("canvas.inkc"); if (!c) return 0;
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 100) n++; return n;
+  });
+  // muis
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.5, { steps: 8 });
+  await page.mouse.up();
+  const one = await ink();
+  expect(one).toBeGreaterThan(50);
+  // pen (zoals de Apple Pencil) schrijft, vinger niet zolang Vinger schrijft uit staat
+  const stroke = (type) => bxs.evaluate((b, type) => {
+    const r = b.querySelectorAll(".bx")[3].getBoundingClientRect(), t = b.querySelector(".bx");
+    const ev = (n, x) => t.dispatchEvent(new PointerEvent(n, { bubbles: true, cancelable: true, pointerId: 7, pointerType: type, pressure: 0.6, clientX: r.left + r.width * x, clientY: r.top + r.height * 0.3, button: 0 }));
+    ev("pointerdown", 0.2); for (let x = 0.3; x <= 0.8; x += 0.1) ev("pointermove", x); ev("pointerup", 0.8);
+  }, type);
+  await stroke("touch");
+  expect(await ink()).toBe(one);
+  await stroke("pen");
+  const two = await ink();
+  expect(two).toBeGreaterThan(one);
+  await expect(exv(page).locator("#inkundo")).toBeEnabled();
+  // het schrift blijft staan bij een andere schermbreedte
+  await page.setViewportSize({ width: 820, height: 1000 });
+  await page.waitForTimeout(400);
+  expect(await ink()).toBeGreaterThan(50);
+  await exv(page).locator("#inkundo").click();
+  expect(await ink()).toBeGreaterThan(0);
+  await exv(page).locator(".srow").first().getByRole("button", { name: "Wissen" }).click();
+  expect(await ink()).toBe(0);
+  await expect(exv(page).locator("#inkclear")).toBeDisabled();
+  // vinger aan: nu schrijft de vinger wel
+  await exv(page).locator('[data-pfinger="1"]').click();
+  await expect(exv(page).locator(".sheet.ink.finger")).toHaveCount(1);
+  await stroke("touch");
+  expect(await ink()).toBeGreaterThan(0);
+  await exv(page).locator("#inkclear").click();
+  expect(await ink()).toBe(0);
+  // de inkt ligt precies onder de muis, ook op een breed scherm (daar staat CSS zoom op de pagina)
+  for (const width of [1000, 1700]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.waitForTimeout(200);
+    await page.evaluate(() => inkClear());
+    await bxs.scrollIntoViewIfNeeded();
+    const b4 = await bxs.locator(".bx").nth(4).boundingBox();
+    const y = b4.y + b4.height * 0.6;
+    await page.mouse.move(b4.x + b4.width * 0.3, y);
+    await page.mouse.down();
+    await page.mouse.move(b4.x + b4.width * 0.7, y, { steps: 6 });
+    await page.mouse.up();
+    const under = (cx, cy) => bxs.evaluate((b, [cx, cy]) => {
+      const c = b.querySelector("canvas.inkc"), r = c.getBoundingClientRect();
+      const px = Math.round((cx - r.left) / r.width * c.width), py = Math.round((cy - r.top) / r.height * c.height);
+      return c.getContext("2d").getImageData(px, py, 1, 1).data[3];
+    }, [cx, cy]);
+    expect(await under(b4.x + b4.width * 0.5, y), `inkt onder de muis bij ${width}px`).toBeGreaterThan(100);
+    expect(await under(b4.x + b4.width * 0.5, y + b4.height * 0.2), `niet ernaast bij ${width}px`).toBe(0);
+  }
+  // terug naar papier
+  await exv(page).locator('[data-pmode="paper"]').click();
+  await expect(exv(page).locator("#doprint")).toBeVisible();
+});

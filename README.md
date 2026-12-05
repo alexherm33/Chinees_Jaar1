@@ -49,7 +49,7 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen, Oefenbl
   en kiest het antwoord, of omgekeerd. De opnames maakt GitHub, net als bij de kaarten
   (`n-....mp3`, de lijst staat in `tools/speak.json` en komt uit `numSpeak()` in de pagina);
   ontbreekt er een, dan gebruikt de app de stem van je toestel.
-- **Oefenblad**: afdrukbaar blad met vakjes om over te trekken en trekvolgorde.
+- **Oefenblad**: afdrukbaar blad met vakjes om over te trekken en trekvolgorde. Met **Op het scherm** schrijf je in de vakjes met een pen (Apple Pencil) of de muis; je vinger scrollt, tenzij je **Vinger schrijft** aanzet. Ongedaan maken, wissen per teken of alles. Het schrift wordt niet bewaard.
 - **Examen** (`#oefenen/examen`): oefentoets met een score op 20. Kies 10 of 20 vragen en een tijdslimiet
   (geen, 10 of 20 min). Zes soorten vragen, eerlijk verdeeld: teken schrijven (zonder voorbeeld, juist met
   hoogstens 2 fouten), pinyin met tonen typen, vertalen NL → Chinees en Chinees → NL (4 keuzes), luisteren
@@ -294,7 +294,7 @@ Zie je toch de oude versie, sluit de app dan helemaal af en open ze opnieuw.
 Bij Instellingen staat **Versie**: het nummer van de publicatie, met de datum en het uur
 (GitHub vult dat zelf in, bv. `57 (04-12-2026 21:30)`). Zo zie je of je klasgenoten de nieuwste versie hebben.
 Lokaal geopend staat er *lokaal (nog niet gepubliceerd)*.
-Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v5`, dan `v6`).
+Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v6`, dan `v7`).
 De lettertypes neemt de service worker zelf uit `fonts/fonts.css`: daarvoor hoeft niets te veranderen.
 Verander je een bestaande opname (ander teken in `tools/speak.json`), zet die dan in
 `AUDIO_STALE` in `site/sw.js`: zo gooit de app de oude opname meteen weg. GitHub maakt
