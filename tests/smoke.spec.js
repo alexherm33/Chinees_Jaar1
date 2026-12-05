@@ -366,9 +366,9 @@ test.describe("gsm (375 x 812)", () => {
     await expect(bar).not.toHaveClass(/\bfr\b/);
     const mask = await bar.evaluate((b) => getComputedStyle(b).maskImage || getComputedStyle(b).webkitMaskImage);
     expect(mask).toContain("gradient");
-    // ook de balk van Spelen (in de oefening zelf)
+    // ook de balk van Spelen (in dezelfde sub-balk als Oefenen)
     await page.goto("/#spelen/memory");
-    await expect(page.locator('#v-ex .seg[aria-label="Spel"]')).toHaveClass(/\bfr\b/);
+    await expect(page.locator('#subnav .seg[aria-label="Spel"]')).toHaveClass(/\bfr\b/);
   });
 });
 
@@ -977,4 +977,194 @@ test("Examen: nooit twee keer dezelfde reeks antwoorden in één examen", async 
   const sm = JSON.parse(small);
   expect(Object.keys(sm).length).toBe(3);
   for (const [k, n] of Object.entries(sm)) expect(n, `dubbele reeksen in ${k}`).toBe(0);
+});
+
+// ---------- 25. fouten van deze ronde, consistentie (tonen, intro, credits, Tekens/Woorden, knoppen, score, Opzoeken, pinyin, balken, Typen) ----------
+const hz = (page, s) => page.evaluate((s) => window.__hz(s), s);
+test("Fouten oefenen als kaarten: alle fouten (ook grammatica en getallen) in één tijdelijke selectie", async ({ page }) => {
+  await page.goto("/#vandaag");
+  // een ronde met 5 fouten: een teken, een woord, een toonvraag, een grammaticazin en een getal
+  const r = JSON.parse(await hz(page, `(()=>{ const c = DK.c.find(x=>x.hz==="五"), w = DK.w.find(x=>x.hz==="男朋友"), t = DK.c.find(x=>x.hz==="三");
+    const gq = gramQs().find(x=>x.w==="哪") || gramQs()[0];
+    const items = [{d:c}, {d:w}, {t:"tone", d:t, nocard:true}, {t:"gram", d:gq.d, ans:gq.w, nocard:true}, {t:"num", d:{hz:"二十五", py:"èrshíwǔ", nl:"25"}, nocard:true}];
+    hard.add(c.id); hard.add(w.id); saveHard();
+    stopEx(); ex = {kind:"mix", items, i:5, ok:0, wrong: items.map(q=>({q, d:q.d, got:"x"})), t0:Date.now()};
+    results();
+    return JSON.stringify({gram: gq.w, gramHz: gq.d.hz, cards: lastFoutCards.map(x=>x.hz)}); })()`));
+  // grammatica: alleen het juiste woord; getal: 二, 十, 五 (五 maar één keer); toon: de tekenkaart 三
+  expect(r.cards.filter((h) => h === "五").length).toBe(1);
+  expect(r.cards).toEqual(expect.arrayContaining(["五", "男朋友", "三", "二", "十"]));
+  expect(r.cards.some((h) => h.includes(r.gram))).toBe(true);
+  for (const h of r.cards) expect(r.gramHz.includes(h) && !h.includes(r.gram) && h !== "五" && h !== "三" && h !== "二" && h !== "十", `geen extra kaart uit de grammaticazin: ${h}`).toBe(false);
+  const ex = exv(page);
+  await expect(ex.locator("#exhard")).toHaveText(`Oefen je 5 fouten (${r.cards.length} kaarten)`);
+  await expect(ex.locator(".res")).toContainText("5 fouten, waarvan 2 bij Moeilijk gezet.");
+  await ex.locator("#exhard").click();
+  await expect(page.locator("#lesbtn")).toContainText(`Fouten van deze ronde (${r.cards.length})`);
+  for (const b of await page.locator("[data-deck]").all()) await expect(b).toHaveAttribute("aria-pressed", "false");
+  expect(await hz(page, "D.length")).toBe(r.cards.length);
+  await expect(page.locator("#list .it")).toHaveCount(r.cards.length);
+  // terug naar gewone kaarten met Tekens
+  await page.locator('[data-deck="c"]').click();
+  await expect(page.locator("#lesbtn")).not.toContainText("Fouten van deze ronde");
+  expect(await hz(page, "D===DK.c")).toBe(true);
+});
+
+test("Toets: de score bovenaan telt meteen mee bij Juist!", async ({ page }) => {
+  await page.goto("/#oefenen/toets");
+  await exv(page).locator("#exstart").click();
+  await expect(exv(page).locator("#exok")).toHaveText("0 goed");
+  const k = await hz(page, "ex.items[ex.i].opts.indexOf(ex.items[ex.i].ans)");
+  await exv(page).locator(`[data-opt="${k}"]`).click();
+  await expect(exv(page).locator("#fb")).toContainText("Juist!");
+  await expect(exv(page).locator("#exok")).toHaveText("1 goed");
+  await expect(exv(page).locator(".exhead")).toContainText("Vraag 1 /");
+});
+
+test("Teksten: Tonen als keuze, iPhone in de intro, overal dezelfde credits, Getallen zonder selectie, Typen legt het aantal uit", async ({ page }) => {
+  await page.goto("/#oefenen/tonen");
+  await expect(exv(page).locator('[data-tmode="14"]')).toHaveText("Toon 1 of toon 4?");
+  await expect(exv(page).locator('[data-tmode="23"]')).toHaveText("Toon 2 of toon 3?");
+  await expect(exv(page)).not.toContainText("Stap");
+  // intro stap 3: ook de uitleg voor de iPhone, dezelfde zin als bij Instellingen
+  const p3 = await hz(page, "introSteps()[2].p");
+  expect(p3).toContain("<b>iPhone (Safari):</b> tik op de deelknop (vierkantje met pijl omhoog) en dan <i>Zet op beginscherm</i>.");
+  expect(await page.locator("#app").innerHTML()).toContain("<b>iPhone (Safari):</b> tik op de deelknop (vierkantje met pijl omhoog) en dan <i>Zet op beginscherm</i>.");
+  // credits
+  const html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
+  const credits = html.match(/Gemaakt door[^.<·]*/g);
+  expect(credits.length).toBeGreaterThan(1);
+  for (const c of credits) expect(c.trim()).toBe("Gemaakt door Alexander, met hulp van AI");
+  // Getallen: geen regel "Woorden, alles (1 kaart)" en geen Tekens/Woorden
+  await page.goto("/#oefenen/getallen");
+  await expect(exv(page).locator("#exstart")).toBeVisible();
+  await expect(exv(page)).not.toContainText("kaart");
+  await expect(page.locator("#selbar")).toBeHidden();
+  // Typen: zegt waarom er minder kaarten zijn
+  await page.goto("/#oefenen/typen");
+  await page.locator('[data-deck="w"]').click();
+  const n = await hz(page, "DK.w.length"), t = await hz(page, "DK.w.filter(typeOK).length");
+  await expect(exv(page)).toContainText(`(${t} van ${n} kaarten: ${n - t} woorden met … of cijfers hebben geen pinyin om te typen)`);
+});
+
+test("Pinyin: woorden aan elkaar, getallen ook (sānshísì), spaties tussen woorden", async ({ page }) => {
+  await page.goto("/");
+  const r = JSON.parse(await hz(page, `JSON.stringify({n34:numZh(34)[1], n12:numZh(12)[1], n10:numZh(10)[1], n105:numZh(105)[1], n250:numZh(250)[1], n200:numZh(200,true)[1],
+    nan:DK.w.find(x=>x.hz==="男朋友").py, nv:DK.w.find(x=>x.hz==="女朋友").py, mei:numMaand(4).py, typ:checkPy("nan2peng2you", "nánpéngyou"), typ2:checkPy("san1 shi2 si4", numZh(34)[1])})`));
+  expect(r).toEqual({ n34: "sānshísì", n12: "shí'èr", n10: "shí", n105: "yībǎi líng wǔ", n250: "liǎngbǎi wǔshí", n200: "liǎngbǎi",
+    nan: "nánpéngyou", nv: "nǚpéngyou", mei: "wǔyuè", typ: "ok", typ2: "ok" });
+});
+
+test("Herhalen: de vier knoppen geven altijd een ander moment", async ({ page }) => {
+  await page.goto("/");
+  const bad = await hz(page, `(()=>{ const out = [], now = Date.now();
+    const cards = [null, {s:0.4,d:7,reps:1,lapses:0,last:now}, {s:1.2,d:5,reps:1,lapses:0,last:now-DAY}, {s:3,d:6,reps:2,lapses:0,last:now-3*DAY},
+      {s:20,d:5,reps:4,lapses:0,last:now-20*DAY}, {s:45,d:4,reps:5,lapses:0,last:now-40*DAY}, {s:200,d:3,reps:8,lapses:0,last:now-150*DAY}, {s:600,d:2,reps:9,lapses:0,last:now-500*DAY}];
+    for(const c of cards){ const v = fsrsAll(c).ivl, L = [1,2,3,4].map(g=>fsrsLabel(c,g));
+      if(!(v[2] < v[3] && v[3] < v[4]) || new Set(L).size!==4) out.push(JSON.stringify({c, v, L})); }
+    return out.join(" | "); })()`);
+  expect(bad).toBe("");
+});
+
+test("Opzoeken: melding in een kaart, Engels grijs met (EN), maatwoorden met spatie na de komma", async ({ page }) => {
+  await page.goto("/#opzoeken");
+  const q = page.locator("#dq");
+  await page.locator('[data-dlang="nl"]').click();
+  await q.fill("qqqzzz");
+  await expect(page.locator("#dres .exbox.dnote")).toContainText("Niets gevonden");
+  await page.locator('[data-dlang="zh"]').click();
+  await q.fill("狗");
+  const it = page.locator("#dres .ditem").first();
+  await expect(it).toBeVisible();
+  await expect(it.locator(".dcl")).toHaveText(/^Maatwoord .+, .+/);
+  expect((await it.locator(".ddefs").allTextContents()).join(" ")).not.toContain("maatwoord");
+  // een woord dat niet in je lijst staat: Engels, grijs, met (EN); geen Nederlands op dezelfde regel
+  const notMine = await hz(page, `["冰箱","洗衣机","眼镜","钥匙"].find(w=>!OWN().get(w))`);
+  await q.fill(notMine);
+  const li = page.locator("#dres .ditem .ddefs.den li").first();
+  await expect(li).toContainText("(EN)");
+  await expect(page.locator("#dres .ditem .dnl")).toHaveCount(0);
+  const col = await page.locator("#dres .ddefs.den").evaluate((e) => getComputedStyle(e).color);
+  const mut = await page.evaluate(() => { const s = document.createElement("span"); s.style.color = "var(--mut)"; document.body.appendChild(s); const c = getComputedStyle(s).color; s.remove(); return c; });
+  expect(col).toBe(mut);
+  // een woord uit je lijst: alleen de Nederlandse betekenis
+  const mine = await hz(page, `DK.w.find(x=>x.hz==="苹果") ? "苹果" : DK.w[0].hz`);
+  await q.fill(mine);
+  await expect(page.locator("#dres .ditem .dnl").first()).toBeVisible();
+  await expect(page.locator("#dres .ditem").first().locator(".ddefs.den")).toHaveCount(0);
+});
+
+test("Wereld: muiswiel scrolt de pagina, Ctrl + wiel zoomt", async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 600 });
+  await page.goto("/#spelen/wereld");
+  await expect(page.locator("#geocv")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("#geo")).toHaveCSS("touch-action", "pan-x pan-y");
+  await page.locator("#geo").evaluate((e) => e.scrollIntoView({ block: "center" }));
+  // de bol mag het wiel niet tegenhouden (anders scrolt de pagina niet)
+  await page.evaluate(() => addEventListener("wheel", (e) => { window.__wheelBlocked = e.defaultPrevented; }));
+  const k0 = await hz(page, "G.k");
+  const box = await page.locator("#geo").boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, 120);
+  await expect.poll(() => page.evaluate(() => window.__wheelBlocked)).toBe(false);
+  expect(await hz(page, "G.k")).toBe(k0);
+  await expect(page.locator("#geo .geohint")).toHaveClass(/on/);
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -200);
+  await page.keyboard.up("Control");
+  await expect.poll(() => hz(page, "G.k")).toBeGreaterThan(k0);
+});
+
+test("Voortgang per les en per thema: alle balken eindigen op dezelfde plaats", async ({ page }) => {
+  await page.goto("/#vandaag");
+  for (const d of await page.locator("details.pdet").all()) await d.locator("summary").click();
+  const rights = await page.locator(".prow .track").evaluateAll((ts) => ts.map((t) => Math.round(t.getBoundingClientRect().right)));
+  expect(rights.length).toBeGreaterThan(5);
+  expect(new Set(rights).size, "rechterkant van de balken").toBe(1);
+  expect(await page.locator(".prow b").first().evaluate((b) => getComputedStyle(b).fontVariantNumeric)).toContain("tabular-nums");
+});
+
+test.describe("gsm (375 x 812): plaats van Tekens/Woorden, knoppen, grammaticazinnen", () => {
+  test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+  test("Tekens/Woorden overal onder de sub-balk; in Spelen blijft de plaats gereserveerd", async ({ page }) => {
+    const pos = () => page.evaluate(() => { const r = (s) => document.querySelector(s)?.getBoundingClientRect(); const sn = r("#subnav .seg"), sb = r("#selbar");
+      return { sn: sn && Math.round(sn.top), sb: sb && Math.round(sb.top), sbh: sb && Math.round(sb.height), ex: Math.round(r("#v-ex").top), vis: getComputedStyle(document.querySelector("#selbar")).visibility }; });
+    await page.goto("/#oefenen/toets");
+    const o = await pos();
+    expect(o.sn).toBeLessThan(o.sb);
+    await page.goto("/#spelen/memory");
+    const m = await pos();
+    expect(m.sn).toBeLessThan(m.sb);
+    expect(m.vis).toBe("visible");
+    for (const g of ["puz", "geo", "rest", "bouw"]) {
+      await page.locator(`#subnav [data-gview="${g}"]`).click();
+      await expect(page.locator(`#subnav [data-gview="${g}"]`)).toHaveAttribute("aria-pressed", "true");
+      const p = await pos();
+      expect(p.sn, `sub-balk springt niet (${g})`).toBe(m.sn);
+      expect(p.ex, `spel begint op dezelfde hoogte (${g})`).toBe(m.ex);
+      expect(p.vis).toBe(g === "bouw" ? "visible" : "hidden");
+    }
+  });
+  test("Beoordelen: de vier knoppen hebben dezelfde lettergrootte", async ({ page }) => {
+    await page.goto("/#oefenen/kaarten");
+    await page.locator("#flipbtn").click();
+    const fs4 = await page.locator("#rate button").evaluateAll((bs) => bs.map((b) => getComputedStyle(b).fontSize));
+    expect(fs4.length).toBe(4);
+    expect(new Set(fs4).size).toBe(1);
+    for (const b of await page.locator("#rate button").all()) expect(await b.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+  });
+  test("Grammatica: de zin past op één regel en de antwoorden staan in beeld", async ({ page }) => {
+    await page.goto("/#zinnen/grammatica");
+    await exv(page).locator("#exstart").click();
+    const g = exv(page).locator(".gramq");
+    await expect(g).toHaveClass(/\blong\b/);
+    // elke grammaticazin in dit vak: één regel, niet breder dan het vak
+    const bad = await g.evaluate((el) => { const out = [], lh = parseFloat(getComputedStyle(el).fontSize) * 1.8;
+      for (const q of window.__hz("gramQs()")) { el.textContent = q.blank; if (el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().height > lh) out.push(q.blank); }
+      return out; });
+    expect(bad, "zinnen die niet op één regel passen").toEqual([]);
+    const last = await exv(page).locator(".opt").last().boundingBox();
+    const tabs = await page.locator("#tabs").boundingBox();
+    expect(last.y + last.height).toBeLessThanOrEqual(tabs.y);
+  });
 });

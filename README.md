@@ -14,11 +14,15 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen, Oefenbl
   die kaarten te openen.
 - **Kaarten**: flashcards per les of thema. Na het omdraaien kies je *Nog niet*, *Bijna*, *Ken ik*
   of *Makkelijk* (toetsen 1 tot 4); onder elke knop staat wanneer de kaart dan terugkomt
-  (bv. 10 min, 3 d, 16 d). Het herhalen werkt met **FSRS-5**: per kaart onthoudt de app hoe stabiel
+  (bv. 10 min, 1 d, 3 d, 16 d; elke knop geeft altijd een ander moment). Het herhalen werkt met **FSRS-5**: per kaart onthoudt de app hoe stabiel
   je hem kent en hoe moeilijk hij is, en plant hem opnieuw net voor je hem zou vergeten. Ook juiste
   en foute antwoorden in de oefeningen tellen mee (max. 1 keer per kaart per dag). **Gekend** is een
   kaart die je minstens 21 dagen onthoudt; kaarten die je 2 keer vergat, die erg moeilijk zijn of die
-  je fout had in een oefening, staan bij **Moeilijk**. Je oude voortgang (de vroegere dozen) is
+  je fout had in een oefening, staan bij **Moeilijk**. Op het eindscherm van een oefening zet
+  *Oefen je 7 fouten (9 kaarten)* al je fouten van die ronde in een tijdelijke selectie **Fouten van deze
+  ronde**, met tekens en woorden samen: een fout bij grammatica wordt de kaart van het juiste woord (哪 bij
+  你是＿＿国人？), een getal de kaarten van zijn tekens (二, 十, 五), een toon de kaart van dat teken. Die
+  selectie verdwijnt als je de pagina sluit. Je oude voortgang (de vroegere dozen) is
   bij de eerste keer omgezet. Met **Opnemen** neem je
   jezelf op en hoor je daarna het voorbeeld en jezelf na elkaar (de opname blijft op je
   toestel). Tijdens het opnemen luistert ook de spraakherkenning van je browser mee:
@@ -67,8 +71,9 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen, Oefenbl
   Zinnen die in de Zinpuzzel of het Rollenspel niet in één keer lukken, krijgen bij
   Zinnen een rode streep en komen terug bij **Moeilijke zinnen** (Zinpuzzel) en als
   rood getal bij de dialoog (Rollenspel). Lukt de zin later wel, dan verdwijnt de markering.
-  **Wereld** is een wereldbol met de landen en steden uit je lessen. Draaien met je vinger of
-  de muis, zoomen door te knijpen of te scrollen (of met + en -). Tik op een land of stad voor
+  **Wereld** is een wereldbol met de landen en steden uit je lessen. Draaien met de muis of met twee
+  vingers (één vinger scrolt gewoon de pagina), zoomen door te knijpen, met Ctrl/⌘ + scrollen of met + en -
+  (gewoon scrollen scrolt de pagina). Tik op een land of stad voor
   de tekens, de klank, de inwoner en de taal. Bij *Namen in* kies je of de namen op de bol
   (en de antwoorden bij het oefenen) in tekens, in pinyin of allebei staan. Oefenen kan op 3 manieren:
   *Gemengd* (een plaats zoeken op de bol, kiezen welk land er gekleurd is, een plaats zoeken die je
@@ -239,7 +244,15 @@ test, dan gaat er niets online en blijft de vorige versie staan. De test kijkt o
 - een onbekend adres de 404-pagina geeft, Jiaojiao voor schermlezers een label heeft (`role="img"`,
   `aria-label="Jiaojiao"`), en er op de tegels van de Zinpuzzel geen leestekens staan;
 - de lettertypes van de eigen server komen (geen link naar Google Fonts) en elk Chinees teken van de site
-  in de subset zit; Typen 拜拜 op drie manieren goed rekent en de neutrale toon zonder nummer of met 5.
+  in de subset zit; Typen 拜拜 op drie manieren goed rekent en de neutrale toon zonder nummer of met 5;
+- *Fouten oefenen als kaarten* alle fouten van een ronde (ook grammatica, getallen en tonen) zonder dubbele
+  kaarten in Kaarten zet, met de juiste aantallen op de knop en bij Moeilijk; de score bovenaan meteen
+  meetelt; de vier beoordelingsknoppen altijd een ander moment en op een gsm dezelfde lettergrootte hebben;
+- de teksten kloppen (Toon 1 of toon 4?, iPhone in de intro, overal dezelfde credits, Getallen zonder
+  selectie, Typen legt uit waarom er minder kaarten zijn), pinyin overal aan elkaar staat (nánpéngyou,
+  sānshísì), Opzoeken meldingen in een kaart toont en Engels grijs met (EN), de bol het muiswiel niet
+  tegenhoudt, de balken per les even lang zijn, Tekens/Woorden in Oefenen en Spelen op dezelfde plaats staat
+  en een grammaticazin op een gsm op één regel past.
 
 Mislukt hij, open dan bij **Actions** de publicatie en download onderaan *testverslag* (screenshots en
 het verslag van Playwright). Mist er audio omdat de dienst van Microsoft even haperde, start de
@@ -265,7 +278,7 @@ Zie je toch de oude versie, sluit de app dan helemaal af en open ze opnieuw.
 Bij Instellingen staat **Versie**: het nummer van de publicatie, met de datum en het uur
 (GitHub vult dat zelf in, bv. `57 (04-12-2026 21:30)`). Zo zie je of je klasgenoten de nieuwste versie hebben.
 Lokaal geopend staat er *lokaal (nog niet gepubliceerd)*.
-Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v2`, dan `v3`).
+Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v3`, dan `v4`).
 De lettertypes neemt de service worker zelf uit `fonts/fonts.css`: daarvoor hoeft niets te veranderen.
 Verander je een bestaande opname (ander teken in `tools/speak.json`), zet die dan in
 `AUDIO_STALE` in `site/sw.js`: zo gooit de app de oude opname meteen weg. GitHub maakt
