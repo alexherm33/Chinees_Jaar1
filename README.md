@@ -31,9 +31,11 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen of Oefen
   standaardlijst. Een leeg vakje betekent: geen gewoon teken met die toon (meestal bestaat
   de combinatie niet, soms alleen als uitroep of in een zeldzaam teken).
 - **Typen**: pinyin typen met toonnummers (`ni3 hao3`, `v` = ü).
-- **Getallen**: 10 vragen over getallen tot 999, de klok, dagen en maanden, en geld
-  (二十五块五 = ¥25,50). Je hoort of leest het en kiest het antwoord, of omgekeerd.
-  Gebruikt de stem van je toestel.
+- **Getallen**: 10 vragen over getallen (0 tot 100 en de honderdtallen), de klok (hele en
+  halve uren), dagen, maanden en datums, en geld (二十五块五 = ¥25,50). Je hoort of leest het
+  en kiest het antwoord, of omgekeerd. De opnames maakt GitHub, net als bij de kaarten
+  (`n-....mp3`, de lijst staat in `tools/speak.json` en komt uit `numSpeak()` in de pagina);
+  ontbreekt er een, dan gebruikt de app de stem van je toestel.
 - **Oefenblad**: afdrukbaar blad met vakjes om over te trekken en trekvolgorde.
 - **Zinnen**: korte dialogen met audio (zelf samengesteld, niet uit de cursus).
   Ook hier kun je jezelf opnemen. Bij **Rollenspel** speelt de app de ene persoon en
@@ -90,7 +92,8 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen of Oefen
 
 Met het tandwieltje bovenaan open je de **Instellingen**: licht of donker, het dagdoel
 (5, 10, 20 of 30 kaarten), de uitspraak meteen laten afspelen als je een kaart omdraait,
-en op een iPhone hoe het inspreken gaat. Daar staan ook de **back-up** (een klein
+**geluidseffecten** (een zacht geluidje bij juist, fout en als je klaar bent; niet bij Luisteren,
+Tonen en het Rollenspel) en op een iPhone hoe het inspreken gaat. Daar staan ook de **back-up** (een klein
 `.json`-bestand dat je op een ander toestel terugzet), alle audio offline bewaren,
 voortgang wissen en de versie. Voortgang staat alleen in de browser.
 

@@ -619,7 +619,7 @@ const GOALS = [5,10,20,30];
 const goal = () => GOALS.includes(+st.goal) ? +st.goal : 10;
 let days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0});
 let hist = store.get("hz-hist",{});   // per dag: hoeveel kaarten of antwoorden (voor de kalender bij Vandaag)
-const ST_DEF = {deck:"c",les:"all",mode:"nl",view:"today",lastOef:"cards",numc:"mix",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",goal:10,autoplay:0,tmix:false,gview:"mem",glab:"hz",gpair:"nl",ppy:true,zview:"read",rpd:0,rpr:"B",rpl:"text"};
+const ST_DEF = {deck:"c",les:"all",mode:"nl",view:"today",lastOef:"cards",numc:"mix",zpy:true,znl:true,pfaint:4,porder:true,tmode:14,theme:"auto",goal:10,autoplay:0,tmix:false,gview:"mem",glab:"hz",fx:true,gpair:"nl",ppy:true,zview:"read",rpd:0,rpr:"B",rpl:"text"};
 let st = Object.assign({}, ST_DEF, store.get("hz-pref",{}));
 if(!DK[st.deck]) st.deck="c"; D = DK[st.deck];
 if(st.les!=="all" && !(st.les==="hard" ? D.some(d=>hard.has(d.id)) : st.les==="due" ? D.some(isDue) : D.some(d=>d.les===st.les))) st.les="all";
@@ -657,7 +657,8 @@ function chips(){
 function practiced(){
   const t=dayNo(); if(days.day!==t){ days.day=t; days.n=0; }
   days.n++; hist[t] = (hist[t]||0) + 1; store.set("hz-hist", hist);
-  if(days.n>=goal() && days.last!==t){ days.streak = days.last===t-1 ? days.streak+1 : 1; days.last=t; }
+  if(days.n>=goal() && days.last!==t){ days.streak = days.last===t-1 ? days.streak+1 : 1; days.last=t;
+    fxGoal = true; queueMicrotask(()=>{ if(fxGoal) playFx("none"); }); }
   store.set("hz-days",days); showStreak();
 }
 function showStreak(){
@@ -676,6 +677,45 @@ function applyTheme(){
   const [ic,nm]=THEMES[st.theme], b=$("theme"); b.textContent=ic; b.title=`Thema: ${nm} (tik om te wisselen)`; b.setAttribute("aria-label",`Thema: ${nm}. Tik om te wisselen.`);
 }
 function cycleTheme(){ setTheme({auto:"light", light:"dark", dark:"auto"}[st.theme] || "auto"); }
+// ---- geluidseffecten: juist, fout en klaar. Gemaakt met Web Audio (geen bestanden), zacht (volume 0,15) ----
+// playFx("good"|"bad"|"done") speelt het effect en geeft terug hoeveel ms je moet wachten voor er een Chinees woord mag
+// klinken (het effect + 250 ms). Effecten na elkaar komen in een rij, nooit door elkaar.
+let fxCtx = null, fxEnd = 0, fxGoal = false;
+// de AudioContext pas maken bij de eerste tik (een iPhone laat anders geen geluid toe)
+function fxUnlock(){
+  if(!fxCtx){ const A = window.AudioContext || window.webkitAudioContext; if(!A) return;
+    try{ fxCtx = new A(); const b = fxCtx.createBufferSource(); b.buffer = fxCtx.createBuffer(1, 1, 22050); b.connect(fxCtx.destination); b.start(0); }catch(_){ fxCtx = null; return; } }
+  if(fxCtx.state==="suspended") fxCtx.resume().catch(()=>{});
+}
+for(const ev of ["pointerdown","touchend","keydown"]) addEventListener(ev, fxUnlock, {capture:true, passive:true});
+function fxNotes(kind, t0){
+  const c = fxCtx, out = c.createGain(); out.gain.value = .15; out.connect(c.destination);
+  const tone = (f, s, len, type, f2, vol=.8) => {
+    const o = c.createOscillator(), g = c.createGain(), a = t0+s;
+    o.type = type; o.frequency.setValueAtTime(f, a); if(f2) o.frequency.exponentialRampToValueAtTime(f2, a+len);
+    g.gain.setValueAtTime(.0001, a); g.gain.exponentialRampToValueAtTime(vol, a+.008); g.gain.exponentialRampToValueAtTime(.0001, a+len);
+    o.connect(g); g.connect(out); o.start(a); o.stop(a+len+.02);
+  };
+  if(kind==="good"){ tone(880, 0, .14, "sine"); tone(1318.5, .07, .21, "sine"); return t0 + .3; }            // zacht "ding" omhoog
+  if(kind==="bad"){ tone(190, 0, .24, "triangle", 95, .9); tone(95, 0, .26, "sine", 70, .6); return t0 + .28; }  // laag "bonk"
+  if(kind==="done"){ tone(523.25, 0, .17, "sine"); tone(659.25, .13, .17, "sine"); tone(783.99, .26, .5, "sine"); return t0 + .78; }  // do-mi-sol
+  return t0;
+}
+// "none": speelt niets, behalve een klaar-geluidje als je net je dagdoel haalde
+function playFx(kind){
+  const goalNow = fxGoal; if(kind!=="done") fxGoal = false;
+  if(st.fx===false || !fxCtx || (kind==="none" && !goalNow)) return 0;
+  const c = fxCtx; if(c.state==="suspended") c.resume().catch(()=>{});
+  let t = Math.max(c.currentTime + .02, fxEnd);
+  t = fxNotes(kind, t);
+  if(goalNow && kind!=="done") t = fxNotes("done", t + .06);
+  fxEnd = t;
+  return Math.round((t - c.currentTime)*1000) + 250;
+}
+// een woord pas laten klinken na het effect (en niet meer als je intussen al verder bent)
+function sayAfter(ms, d){ if(!ms){ say(1, null, d); return; } const e0 = ex; setTimeout(()=>{ if(ex===e0) say(1, null, d); }, ms); }
+const FX_KINDS = ["test","type","num","gram","geo"];   // niet bij Luisteren, Tonen en Vandaag (behalve het dagdoel)
+
 // Instellingen (tandwieltje bovenaan): thema, dagdoel, uitspraak, iPhone-spraak; daaronder back-up en versie
 function openSettings(){ setRender(); const d = $("setdlg"); if(d.showModal) d.showModal(); else d.setAttribute("open", ""); }
 function setRender(){
@@ -686,6 +726,8 @@ function setRender(){
     + GOALS.map(n=>c("goal", n, n, goal()===n)).join("") + `</div></section>`;
   h += `<section class="setsec"><h3>Uitspraak</h3><p>Meteen afspelen als je een kaart omdraait.</p><div class="bar">`
     + [["0","Uit"],["1","Normaal"],["0.6","Langzaam"]].map(([v,n])=>c("auto", v, n, String(+st.autoplay||0)===v)).join("") + `</div></section>`;
+  h += `<section class="setsec"><h3>Geluidseffecten</h3><p>Een zacht geluidje bij juist, fout en als je klaar bent.</p><div class="bar">`
+    + c("fx", 1, "Aan", st.fx!==false) + c("fx", 0, "Uit", st.fx===false) + `</div></section>`;
   if(IOS && SR){
     let kb = false, test = false; try{ kb = localStorage.getItem("hz-reload")==="no"; test = localStorage.getItem("hz-test")==="1"; }catch(e){}
     h += `<section class="setsec"><h3>Inspreken op iPhone</h3><p>${kb ? "Na de eerste keer spreek je in via het microfoontje van je toetsenbord. Heeft Apple de bug opgelost? Probeer dan opnieuw met de knop."
@@ -699,6 +741,7 @@ function setApply(k, v){
   if(k==="theme") setTheme(v);
   else if(k==="goal"){ st.goal = +v; store.set("hz-pref",st); showStreak(); }
   else if(k==="auto"){ st.autoplay = +v; store.set("hz-pref",st); }
+  else if(k==="fx"){ st.fx = v==="1"; store.set("hz-pref",st); if(st.fx){ fxUnlock(); playFx("good"); } }
   else if(k==="iosreset"){ try{ localStorage.removeItem("hz-reload"); localStorage.removeItem("hz-kbtip"); }catch(e){} if($("dsay") && !srObj) setDictBtn(false); }
   else if(k==="test"){ try{ localStorage.setItem("hz-test", v); }catch(e){} const g = $("ddiag"); if(g) g.hidden = v!=="1"; }
   setRender();
@@ -1136,7 +1179,8 @@ function answer(k){
   if(ex.kind==="tones") toneStats(good, q);
   const d = q.d;
   $("fb").innerHTML = `<span class="${good?"yes":"nope"}">${good?"Juist!":k===-1?"Tijd om!":"Niet juist."}</span>${q.msg?`<span>${q.msg}</span>`:""}<span><span class="hz">${esc(d.hz)}</span> ${pinC(d.py)}</span>${ex.kind==="tones"?tonesHtml(d.py):""}${ex.kind==="tones"&&!good&&q.chosen&&q.ans.length===1?cmpHtml(q.chosen,q.ans):""}<span>${esc(d.nl)}</span>${ex.kind==="test"||ex.kind==="type"||q.sayFb||ex.kind==="mix"?sayPair(d):""}`;
-  if(ex.kind==="type" || (ex.kind==="test" && !good) || q.sayFb || (ex.kind==="mix" && !good && !q.nocard)) say(1, null, d);
+  const fw = playFx(FX_KINDS.includes(ex.kind) ? (good ? "good" : "bad") : "none");
+  if(ex.kind==="type" || (ex.kind==="test" && !good) || q.sayFb || (ex.kind==="mix" && !good && !q.nocard)) sayAfter(fw, d);
   const nx = $("exnext"); nx.hidden = false;
   if(ex.kind==="geo") geoAfterOpt();
   if(!good) showNext();
@@ -1154,8 +1198,15 @@ function nextQ(){
 function results(){
   const n = ex.items.length, p = Math.round(ex.ok/n*100), s = Math.round((Date.now()-ex.t0)/1000), w = ex.wrong, toHard = !["puz","num","gram"].includes(ex.kind);
   const tm = ex.kind==="test" ? ` in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}` : "";
-  const msg = p>=90 ? "Klaar voor de toets!" : p>=70 ? "Goed bezig. Herhaal je fouten nog eens." : "Oefen nog wat met de kaarten en probeer opnieuw.";
+  const MSG = {
+    gram: ["Je kent de zinspatronen goed.", "Goed bezig. Lees de uitleg bij je fouten nog eens.", "Lees de uitleg bij de zinspatronen nog eens en probeer opnieuw."],
+    num:  ["Je kent je getallen!", "Goed bezig. Oefen je fouten nog eens.", "Oefen nog wat met de getallen en probeer opnieuw."],
+    puz:  ["Je kent de zinnen goed.", "Goed bezig. Je fouten komen terug bij Moeilijke zinnen.", "Lees de dialogen bij Zinnen nog eens en probeer opnieuw."],
+    geo:  ["Je kent de plaatsen goed.", "Goed bezig. Zoek je fouten nog eens op de bol.", "Draai nog wat rond op de bol en probeer opnieuw."],
+  }[ex.kind] || ["Klaar voor de toets!", "Goed bezig. Herhaal je fouten nog eens.", "Oefen nog wat met de kaarten en probeer opnieuw."];
+  const msg = MSG[p>=90 ? 0 : p>=70 ? 1 : 2];
   const note = ex.kind==="puz" ? `<p class="hint">Deze zinnen komen terug bij <b>Moeilijke zinnen</b>, en bij Zinnen staat er een rode streep naast.</p>` : toHard ? `<p class="hint">Je fouten staan nu ook bij <b>Moeilijk</b>.</p>` : "";
+  if(ex.kind!=="listen") playFx("done");
   EXV.innerHTML = (ex.kind==="puz"||ex.kind==="geo" ? gnav() : ex.kind==="gram" ? znav() : "") + `<div class="exbox res"><h2>${ex.ok} / ${n}</h2><p><b>${p}% juist${tm}.</b> ${msg}</p>`
     + (w.length ? `<h3>Fouten (${w.length})</h3><ul class="wl">${w.map(x=>`<li><span class="hz">${esc(x.d.hz)}</span><b>${pinC(x.d.py)}</b><span>${esc(x.d.nl)}</span><small>jij: ${esc(x.got)}</small></li>`).join("")}</ul>${note}` : "<p>Geen enkele fout. Knap!</p>")
     + `<div class="exnav"><button class="go" type="button" id="exstart">Nog een keer</button>${w.length&&toHard?`<button class="chip" type="button" id="exhard">Fouten oefenen als kaarten</button>`:""}</div></div>`;
@@ -2149,6 +2200,8 @@ async function nlFind(q){
   if(typeof v==="string" && v[0]==="="){ base = v.slice(1); v = (await rload("nl", base))[base]; }
   return Array.isArray(v) ? {hz: v[1], gloss: v[0], first: (v[2]||"").split("|").filter(Boolean), base} : {hz: [], gloss: "", first: [], base};
 }
+// Engelse zoekwoorden waarvan je deze woorden bovenaan wilt (de woordenlijst zet ze anders lager)
+const EN_PIN = {chinese:["汉语","中文","中国人"]};
 async function enFind(k){ return {hz: k ? [...((await rload("en", k))[k] || [])] : [], gloss: "", first: k ? [k] : [], base: k}; }
 const nlHas = async q => !!q && ((await nlFind(q)).hz.length>0 || ownFind(q).length>0);
 const enHas = async q => !!q && (await enFind(q)).hz.length>0;
@@ -2161,6 +2214,7 @@ function firstDef(w){
 async function revHtml(raw, lang){
   const q = lang==="nl" ? nlNorm(raw) : enNorm(raw);
   const own = lang==="nl" ? ownFind(q) : [];
+  const pin = lang==="en" ? EN_PIN[q] || [] : [];
   const r = lang==="nl" ? await nlFind(q) : await enFind(q);
   if(!own.length && !r.hz.length){
     // eigen melding als het woord in de andere taal of als pinyin wel bestaat
@@ -2173,7 +2227,7 @@ async function revHtml(raw, lang){
   }
   // kandidaten: [woord, frequentie, plaats in de index]
   const cand = new Map();
-  own.forEach(d=>{ if(!cand.has(d.hz)) cand.set(d.hz, [d.hz, 0, -1]); });
+  [...pin, ...own.map(d=>d.hz)].forEach(h=>{ if(!cand.has(h)) cand.set(h, [h, 0, -1]); });
   r.hz.forEach((x, i)=>{ const [h, f] = Array.isArray(x) ? x : [x, 0]; const c = cand.get(h); if(c){ c[1] = Math.max(c[1], f); if(c[2]<0) c[2] = i; } else cand.set(h, [h, f, i]); });
   const cs = [...cand.values()];
   await dload(cs.map(c=>[...c[0]][0]));
@@ -2181,7 +2235,7 @@ async function revHtml(raw, lang){
   // 3. kortere en gangbaardere woorden (lengte en frequentie; bij gelijkstand de volgorde van de index)
   // ook het laatste woord van "domestic cat", zodat kat gewoon 猫 (cat) bovenaan zet
   const want = new Set((r.first.length ? r.first : [q]).flatMap(x=>{ const w = x.split(" "); return w.length===2 ? [x, w[1]] : [x]; }));
-  const key = ([h, f, i]) => [OWN().has(h) ? 0 : 1, want.has(firstDef(h)) ? 0 : 1, [...h].length*0.7 - f + Math.max(i,0)*0.15];
+  const key = ([h, f, i]) => [pin.includes(h) ? pin.indexOf(h) - 10 : OWN().has(h) ? 0 : 1, want.has(firstDef(h)) ? 0 : 1, [...h].length*0.7 - f + Math.max(i,0)*0.15];
   const hzs = cs.map(c=>[c[0], key(c)]).sort((a,b)=>a[1][0]-b[1][0] || a[1][1]-b[1][1] || a[1][2]-b[1][2]).slice(0, 8).map(x=>x[0]);
   const head = lang==="nl"
     ? `<div class="dq2"><b>${esc(q)}</b>${r.base!==q ? ` → ${esc(r.base)}` : ""}${r.gloss ? ` <span class="dmine">(Engels: ${esc(r.gloss)})</span>` : ""}</div>`
@@ -2368,14 +2422,16 @@ function memFlip(i){
   const c = ex.cards[i]; if(!c || c.open || c.done) return;
   if(ex.lock) ex.lock();   // het vorige foute paar meteen terugdraaien
   c.open = true; memSet(i);
-  if(c.side==="au") say(1, null, c.d);
-  if(ex.first===null){ ex.first = i; return; }
-  const j = ex.first, a = ex.cards[j]; ex.first = null; ex.moves++;
-  if(a.d===c.d){
+  if(ex.first===null){ ex.first = i; if(c.side==="au") say(1, null, c.d); return; }
+  const j = ex.first, a = ex.cards[j], match = a.d===c.d; ex.first = null; ex.moves++;
+  if(c.side==="au"){ const e0 = ex; say(1, null, c.d, ()=>{ if(ex===e0) playFx(match ? "good" : "bad"); }); }
+  if(match){
     a.done = c.done = true; ex.found++; memSet(i); memSet(j); practiced();
-    if(c.side!=="au" && a.side!=="au") say(1, null, c.d);
-    if(ex.found===ex.n){ const e0 = ex; ex.auto = setTimeout(()=>{ if(ex===e0) memDone(); }, 1500); }
+    const fw = c.side==="au" ? playFx("none") : playFx("good");
+    if(c.side!=="au" && a.side!=="au") sayAfter(fw, c.d);
+    if(ex.found===ex.n){ const e0 = ex; ex.auto = setTimeout(()=>{ if(ex===e0) memDone(); }, 1900); }
   } else {
+    if(c.side!=="au") playFx("bad");
     const close = () => { clearTimeout(ex.auto); ex.lock = null; a.open = c.open = false; memSet(i); memSet(j); };
     ex.lock = close; ex.auto = setTimeout(close, (a.side==="au" || c.side==="au") ? 1800 : 1100);
   }
@@ -2384,6 +2440,7 @@ function memFlip(i){
 function memDone(){
   const s = Math.round((Date.now()-ex.t0)/1000), k = ex.key+ex.n, prev = gbest[k], rec = !prev || ex.moves<prev;
   if(rec){ gbest[k] = ex.moves; store.set("hz-gbest", gbest); }
+  playFx("done");
   const note = prev ? (rec ? "Nieuw record!" : `Je record is ${prev} beurten.`) : "";
   EXV.innerHTML = gnav() + `<div class="exbox res"><h2>Klaar!</h2><p><b>${ex.moves} beurten</b> in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}. ${note} Perfect is ${ex.n} beurten.</p>`
     + `<ul class="wl">${ex.pairs.map(d=>`<li><span class="hz">${esc(d.hz)}</span><b>${pinC(d.py)}</b><span>${esc(d.nl)}</span><button class="say" type="button" data-say="1" data-ref="${ref(d)}" aria-label="Uitspraak van ${esc(d.hz)}">${SPK}</button></li>`).join("")}</ul><div class="saymsg" aria-live="polite"></div>`
@@ -2459,7 +2516,7 @@ function puzCheck(){
   q.tries++;
   q.bad = got.map((h,p)=>h!==want[p]);
   q.fb = `<span class="nope">Niet helemaal.</span><span>De rode woorden staan nog niet goed. Tik erop om ze terug te leggen.</span>`;
-  puzRender();
+  puzRender(); playFx("bad");
 }
 function puzDone(shown){
   if(!ex || ex.kind!=="puz" || ex.answered) return;
@@ -2468,7 +2525,7 @@ function puzDone(shown){
   if(first) ex.ok++; else ex.wrong.push({d:q.d, got: q.first || "oplossing bekeken"});
   zMark(q.d, first); practiced();
   q.fb = `<span class="${first?"yes":"nope"}">${first ? "Juist!" : shown ? "Dit is de oplossing." : "Juist, maar niet in één keer."}</span><span>${pinC(q.d.py)}</span>`;
-  puzRender(); say(1, null, q.d); showNext();
+  puzRender(); sayAfter(playFx(shown ? "none" : "good"), q.d); showNext();
   $("exnext")?.focus({preventScroll:true});
 }
 
@@ -2552,20 +2609,32 @@ const NUMC = [["mix","Alles"],["getal","Getallen"],["klok","Klok"],["datum","Dag
 const DAGEN = ["maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag","zondag"];
 const MAANDEN = ["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
 const rnd = n => Math.floor(Math.random()*n);
-// één waarde: {hz, py, nl (het antwoord in cijfers of woorden)}
+// Eén waarde: {hz, py, nl (het antwoord in cijfers of woorden), sid (opname audio/n-....mp3)}.
+// De oefening kiest alleen uit een vaste lijst, zodat er voor elke vraag een opname is (gemaakt door GitHub,
+// zie numSpeak en tools/speak.json): 0-100 en de honderdtallen, hele en halve uren, dagen, maanden, datums,
+// en bedragen van 1 tot 99 块 (met of zonder 五 = ,50).
+const numGetal = n => { const z = numZh(n); return {hz:z[0], py:z[1], nl:String(n), k:"getal", v:n, sid:`n-${n}`}; };
+const numKlok = (h, m) => { const H = numZh(h,true); return {hz:H[0]+"点"+(m?"半":""), py:H[1]+" diǎn"+(m?" bàn":""), nl:`${h}:${m?"30":"00"}`, k:"klok", v:h*60+m, sid:`n-t${h}-${m}`}; };
+const numDag = i => ({hz:"星期"+(i===6?"天":NUMD[i+1]), py:"xīngqī"+(i===6?"tiān":NUMP[i+1]), nl:DAGEN[i], k:"dag", v:i, sid:`n-d${i}`});
+const numMaand = i => { const z = numZh(i+1); return {hz:z[0]+"月", py:z[1]+" yuè", nl:MAANDEN[i], k:"maand", v:i, sid:`n-m${i+1}`}; };
+const numDatum = (mo, dd) => { const a = numZh(mo+1), b = numZh(dd); return {hz:a[0]+"月"+b[0]+"号", py:a[1]+" yuè "+b[1]+" hào", nl:`${dd} ${MAANDEN[mo]}`, k:"datum", v:mo*100+dd, sid:`n-dm${mo+1}-${dd}`}; };
+// geld: 块 = yuan; 五 erachter = 50 cent (二十五块五 = ¥25,50)
+const numGeld = (k, j) => { const K = numZh(k,true); return {hz:K[0]+"块"+(j?"五":""), py:K[1]+" kuài"+(j?" wǔ":""), nl:`¥${k}${j?",50":""}`, k:"geld", v:k*10+(j?5:0), sid:`n-y${k}${j?"-5":""}`}; };
 function numVal(c){
-  if(c==="getal"){ const n = Math.random()<.75 ? rnd(100) : 100+rnd(900), z = numZh(n); return {hz:z[0], py:z[1], nl:String(n), k:"getal", v:n}; }
-  if(c==="klok"){ const h = 1+rnd(12), m = [0,0,30,30,5,10,15,20,25,35,40,45,50,55][rnd(14)];
-    const H = numZh(h,true), M = m===0 ? ["",""] : m===30 ? ["半"," bàn"] : m<10 ? ["零"+NUMD[m]+"分", " líng "+NUMP[m]+" fēn"] : [numZh(m)[0]+"分", " "+numZh(m)[1]+" fēn"];
-    return {hz:H[0]+"点"+M[0], py:H[1]+" diǎn"+M[1], nl:`${h}:${String(m).padStart(2,"0")}`, k:"klok", v:h*60+m}; }
-  if(c==="datum"){ const r = Math.random();
-    if(r<.4){ const i = rnd(7); return {hz:"星期"+(i===6?"天":NUMD[i+1]), py:"xīngqī"+(i===6?"tiān":NUMP[i+1]), nl:DAGEN[i], k:"dag", v:i}; }
-    if(r<.7){ const i = rnd(12), z = numZh(i+1); return {hz:z[0]+"月", py:z[1]+" yuè", nl:MAANDEN[i], k:"maand", v:i}; }
-    const mo = rnd(12), dd = 1+rnd(31), a = numZh(mo+1), b = numZh(dd);
-    return {hz:a[0]+"月"+b[0]+"号", py:a[1]+" yuè "+b[1]+" hào", nl:`${dd} ${MAANDEN[mo]}`, k:"datum", v:mo*100+dd}; }
-  // geld: 块 = yuan; een cijfer erachter = tientallen cent (二十五块五 = 25,50)
-  const k = 1+rnd(99), j = Math.random()<.4 ? 1+rnd(9) : 0, K = numZh(k,true);
-  return {hz:K[0]+"块"+(j?NUMD[j]:""), py:K[1]+" kuài"+(j?" "+NUMP[j]:""), nl:`¥${k}${j?","+j+"0":""}`, k:"geld", v:k*10+j};
+  if(c==="getal") return numGetal(Math.random()<.85 ? rnd(101) : 100*(2+rnd(8)));
+  if(c==="klok") return numKlok(1+rnd(12), rnd(2)*30);
+  if(c==="datum"){ const r = Math.random(); return r<.4 ? numDag(rnd(7)) : r<.7 ? numMaand(rnd(12)) : numDatum(rnd(12), 1+rnd(31)); }
+  return numGeld(1+rnd(99), Math.random()<.4);
+}
+// alle opnames voor tools/speak.json (in de testmodus: __hz("numSpeak()"))
+function numSpeak(){
+  const all = [];
+  for(let n=0; n<=100; n++) all.push(numGetal(n)); for(let h=200; h<=900; h+=100) all.push(numGetal(h));
+  for(let h=1; h<=12; h++) all.push(numKlok(h,0), numKlok(h,30));
+  for(let i=0; i<7; i++) all.push(numDag(i)); for(let i=0; i<12; i++) all.push(numMaand(i));
+  for(let mo=0; mo<12; mo++) for(let dd=1; dd<=31; dd++) all.push(numDatum(mo, dd));
+  for(let k=1; k<=99; k++) all.push(numGeld(k,false), numGeld(k,true));
+  return all.map(x=>({file:x.sid+".mp3", text:x.hz, slow:false}));
 }
 // 3 foute antwoorden die erop lijken (四/十, omgedraaide cijfers, een uur of een dag ernaast)
 function numAlts(x){
@@ -2588,8 +2657,9 @@ function numAlts(x){
 function numItem(c){
   const cat = c==="mix" ? ["getal","getal","klok","datum","geld"][rnd(5)] : c;
   const x = numVal(cat), alts = numAlts(x);
-  const modes = speech ? ["listen","read","write"] : ["read","write"], m = modes[rnd(modes.length)];
-  const d = {hz:x.hz, py:x.py, nl:x.nl, tts:true};
+  const modes = ["listen","read","write"], m = modes[rnd(modes.length)];
+  // opname uit audio/ (normaal; Langzaam = dezelfde opname trager); lukt dat niet, dan de stem van je toestel
+  const d = {hz:x.hz, py:x.py, nl:x.nl, sid:x.sid, noslow:true};
   const opts = shuffle([x, ...alts]).map(y => m==="write" ? y.hz : y.nl);
   return {t:"num", m, d, ans: m==="write" ? x.hz : x.nl, opts, gotText:o=>o, nocard:true, sayFb:true, play: m==="listen"};
 }
@@ -2603,8 +2673,7 @@ function numHtml(q){
 const NUM_N = 10;
 function numIntro(){
   const extra = `<div class="bar">${NUMC.map(([k,n])=>`<button class="chip" type="button" data-numc="${k}" aria-pressed="${st.numc===k}">${n}</button>`).join("")}</div>`;
-  intro("Getallen", `${NUM_N} vragen: getallen, de klok, datums of geld.`, 1, extra,
-    speech ? "" : "Je browser kan geen Chinees uitspreken, dus je krijgt alleen lees- en schrijfvragen.");
+  intro("Getallen", `${NUM_N} vragen: getallen, de klok, datums of geld.`, 1, extra);
 }
 function numStart(){ ex = {kind:"num", items: Array.from({length:NUM_N}, ()=>numItem(st.numc)), i:0, ok:0, wrong:[], t0:Date.now()}; numQ(); }
 function numQ(){
@@ -3010,7 +3079,7 @@ function geoQ(){
   const q = ex.items[ex.i], d = q.d; ex.answered = false; G.labels = false; G.mark.clear();
   const what = q.p.city ? "stad" : "land";
   const top = q.t==="waar"
-    ? `<div class="geoq"><div class="hint">Waar ligt dit ${what}? Tik erop.</div><div class="hz gbig">${esc(d.hz)}</div><div class="big">${pinC(d.py)}</div>${sayPair(d)}</div>`
+    ? `<div class="geoq"><div class="hint">Waar ligt ${q.p.city ? "deze" : "dit"} ${what}? Tik erop.</div><div class="hz gbig">${esc(d.hz)}</div><div class="big">${pinC(d.py)}</div>${sayPair(d)}</div>`
     : `<div class="geoq"><div class="hint">Welk${q.p.city?"e":""} ${what} is dit? Kijk naar ${q.p.city?"het grote stipje":"het rode land"}.</div></div>`;
   EXV.innerHTML = gnav() + exHead() + `<div class="exbox">${top}${geoMapHtml()}${q.t==="welk" ? geoOpts(q) : ""}<div class="fb" id="fb" aria-live="polite"></div>${nextBtn}<div class="saymsg"></div></div>`;
   geoMount(()=>{
@@ -3030,7 +3099,8 @@ function geoAnswer(hit){
   G.mark.set(key(q.p), "ok"); geoReq();
   if(!good) geoFly(q.p.ll, Math.max(G.k, geoZoomOf(q.p)));
   $("fb").innerHTML = `<span class="${good?"yes":"nope"}">${good?"Juist!":"Niet juist. Hier ligt het (groen)."}</span><span><span class="hz">${esc(d.hz)}</span> ${pinC(d.py)}</span><span>${esc(d.nl)}</span>`;
-  if(!good) say(1, null, d);
+  const fw = playFx(good ? "good" : "bad");
+  if(!good) sayAfter(fw, d);
   const nx = $("exnext"); nx.hidden = false; showNext();
   if(good) ex.auto = setTimeout(nextQ, 1300); else nx.focus({preventScroll:true});
 }
@@ -3104,7 +3174,7 @@ async function saveOffline(){
   if(!window.caches) return;
   const b = $("offline"), m = $("appmsg"); b.disabled = true;
   const ids = [...DK.c.map(d=>"c"+d.id), ...DK.w.map(d=>d.id), ...ZINL.map(x=>x.sid), ...TREF.map(x=>x.sid)];
-  const urls = [...ids.flatMap(i=>[`audio/${i}.mp3`, `audio/${i}-slow.mp3`]), ...klanken().flatMap(k=>k.t.filter(Boolean).map(x=>`audio/${x.sid}.mp3`))];
+  const urls = [...ids.flatMap(i=>[`audio/${i}.mp3`, `audio/${i}-slow.mp3`]), ...klanken().flatMap(k=>k.t.filter(Boolean).map(x=>`audio/${x.sid}.mp3`)), ...numSpeak().map(x=>"audio/"+x.file)];
   let k = 0, done = 0, bad = 0;
   try{
     const c = await caches.open("hanzi-audio");
