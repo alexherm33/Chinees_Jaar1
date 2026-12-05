@@ -85,6 +85,14 @@ async function tapGlobe(page) {
   }
 }
 
+// Bouw het teken: de delen van het teken dat nu gevraagd wordt (in de juiste volgorde)
+const bouwParts = (page) => page.evaluate(() => JSON.parse(window.__hz("JSON.stringify(ex.items[ex.i].parts.map(p=>p.c))")));
+const bouwTile = (page, c) => exv(page).locator("[data-btile]").filter({ has: page.locator(".hz", { hasText: c }) });
+async function bouwSolve(page) {
+  for (const c of await bouwParts(page)) await bouwTile(page, c).click();
+  await expect(exv(page).locator("#bbig")).toBeVisible();
+}
+
 // een oefening tot het einde spelen; juist of fout maakt niet uit
 async function playToEnd(page, label) {
   const ex = exv(page);
@@ -126,7 +134,7 @@ test("elk tabblad en onderdeel toont inhoud", async ({ page }) => {
   const SUB = [
     ["oef", "data-view", [["cards", "Kaarten"], ["test", "Toets"], ["listen", "Luisteren"], ["tones", "Tonen"], ["type", "Typen"], ["num", "Getallen"], ["print", "Oefenblad"]]],
     ["zin", "data-zview", [["read", "Lezen"], ["role", "Rollenspel"], ["gram", "Grammatica"]]],
-    ["spel", "data-gview", [["mem", "Memory"], ["puz", "Zinpuzzel"], ["geo", "Wereld"]]],
+    ["spel", "data-gview", [["mem", "Memory"], ["puz", "Zinpuzzel"], ["geo", "Wereld"], ["bouw", "Bouw het teken"]]],
   ];
   for (const [k, attr, subs] of SUB) {
     await tab(page, k);
@@ -267,6 +275,25 @@ test.describe("gsm (375 x 812)", () => {
     expect(m.word.bottom, "woord niet achter de tabbalk").toBeLessThanOrEqual(m.bottom);
     expect(m.flip.bottom, "Draai om niet achter de tabbalk").toBeLessThanOrEqual(m.bottom);
     expect(m.sw, "pagina niet breder dan het scherm").toBeLessThanOrEqual(m.iw);
+  });
+
+  test("Bouw het teken: vraag past zonder scrollen", async ({ page }) => {
+    await page.goto("/#spelen/bouw");
+    await exv(page).locator("#exstart").click();
+    await expect(exv(page).locator("[data-btile]")).toHaveCount(6);
+    const m = await page.evaluate(() => {
+      const tb = document.getElementById("tabs"), fixed = getComputedStyle(tb).position === "fixed";
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      return { bottom: fixed ? tb.getBoundingClientRect().top : innerHeight, top: r("#v-ex .prompt").top, tiles: r("#v-ex .btiles").bottom, sw: document.documentElement.scrollWidth, iw: innerWidth };
+    });
+    expect(m.top, "betekenis in beeld").toBeGreaterThanOrEqual(0);
+    expect(m.tiles, "tegels niet achter de tabbalk").toBeLessThanOrEqual(m.bottom);
+    expect(m.sw, "pagina niet breder dan het scherm").toBeLessThanOrEqual(m.iw);
+    // na een juist antwoord: het grote teken en Volgende ook zonder scrollen
+    await bouwSolve(page);
+    const nb = await page.evaluate(() => document.getElementById("exnext").getBoundingClientRect().bottom);
+    expect(nb, "Volgende niet achter de tabbalk").toBeLessThanOrEqual(m.bottom);
+    expect(await page.evaluate(() => scrollY), "pagina niet gescrold").toBe(0);
   });
 });
 
@@ -439,4 +466,62 @@ test("? opent het overzicht met sneltoetsen", async ({ page }) => {
   await expect(dlg).toContainText(/ongedaan maken/i);
   await page.keyboard.press("Escape");
   await expect(dlg).toBeHidden();
+});
+
+// ---------- 15. Bouw het teken ----------
+test("Bouw het teken: één juist, één fout met oplossing, tot het eindscherm", async ({ page }) => {
+  await page.goto("/#spelen/bouw");
+  await expect(page.locator('[data-gview="bouw"]').first()).toHaveAttribute("aria-pressed", "true");
+  await exv(page).locator("#exstart").click();
+  const ex = exv(page);
+  // 1: juist (het eerste deel met de toets, de rest door te tikken)
+  const p1 = await bouwParts(page);
+  const k = await ex.locator("[data-btile]").evaluateAll((bs, c) => bs.findIndex((b) => b.querySelector(".hz").textContent === c), p1[0]);
+  await page.keyboard.press(String(k + 1));
+  for (const c of p1.slice(1)) await bouwTile(page, c).click();
+  await expect(ex.locator("#fb")).toContainText("Juist!");
+  await expect(ex.locator("#bbig")).toBeVisible();
+  await ex.locator("#exnext").click();
+  // 2: twee keer een fout deel, dan Toon oplossing
+  const p2 = await bouwParts(page);
+  const wrong = ex.locator("[data-btile]").filter({ hasNot: page.locator(".hz", { hasText: new RegExp(`^[${p2.join("")}]$`) }) });
+  await wrong.nth(0).click();
+  await expect(ex.locator(".btile.bad")).toHaveCount(1);
+  await expect(ex.locator("#bouwshow")).toHaveCount(0);
+  await wrong.nth(1).click();
+  await ex.locator("#bouwshow").click();
+  await expect(ex.locator("#fb")).toContainText("oplossing");
+  await expect(ex.locator("#bbig")).toBeVisible();
+  const id = await page.evaluate(() => window.__hz("ex.items[ex.i].d.id"));
+  await ex.locator("#exnext").click();
+  // de rest juist
+  while (!(await ex.locator(".res").count())) { await bouwSolve(page); await ex.locator("#exnext").click(); }
+  await expect(ex.locator(".res h2")).toContainText("/ 8");
+  await expect(ex.locator(".res")).toContainText(/in \d+:\d\d\./); // de tijd
+  await expect(ex.locator("#exredo")).toHaveText("Oefen je fouten (1)");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("hz-hard") || "[]")), "fout teken bij Moeilijk").toContain(id);
+});
+
+// ---------- 16. kop, voetregel en Privacy ----------
+test("kop met aantallen, voetregel met Privacy en Versie", async ({ page }) => {
+  await open(page);
+  await expect(page.locator(".top h1")).toContainText("Chinees Oefenen");
+  const n = await page.evaluate(() => JSON.parse(window.__hz("JSON.stringify([DK.c.length, DK.w.length])")));
+  await expect(page.locator("#tsub")).toHaveText(`${n[0]} tekens en ${n[1]} woorden uit CHIN1`);
+  const foot = page.locator("#flinks");
+  await expect(page.locator(".sitefoot")).toContainText("CC-CEDICT");
+  // REPORT_URL is leeg: geen "Fout gezien?"
+  if (!(await page.evaluate(() => window.__hz("REPORT_URL")))) await expect(foot).not.toContainText("Fout gezien");
+  const ver = await page.locator("#ver").textContent();
+  await expect(foot.locator('[data-openset="versie"]')).toHaveText(`Versie ${ver}`);
+  await foot.locator('[data-openset="privacy"]').click();
+  await expect(page.locator("#setdlg")).toBeVisible();
+  await expect(page.locator("#privacy")).toBeInViewport();
+  await expect(page.locator("#privacy")).toContainText("Cloudflare Web Analytics");
+  await page.locator("#setclose").click();
+  await foot.locator('[data-openset="versie"]').click();
+  await expect(page.locator("#versie")).toBeInViewport();
+  // een link naar #privacy opent Instellingen bij Privacy
+  await page.goto("/#privacy");
+  await expect(page.locator("#privacy")).toBeInViewport();
 });

@@ -60,6 +60,13 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen of Oefen
   (een fout telt 1 terug), is **gekend** en wordt goud op de bol; onder de bol staat hoeveel je er kent. De bol gebruikt `site/geo.js` (d3-geo en
   topojson-client, ISC) en `site/world.json` (world-atlas, Natural Earth, publiek domein); die
   laadt de app pas als je het spel opent.
+  **Bouw het teken** (`#spelen/bouw`): je ziet de betekenis en de pinyin en hoort het teken, en zet
+  het in elkaar uit zijn delen (de *Opbouw* van de kaart, bv. 亻 mens + 尔). Alleen tekens met 2 of 3
+  delen uit je selectie doen mee (bij Woorden: de tekens in die woorden). Er zijn 6 tegels: de juiste
+  delen en foute uit andere tekens, liefst delen die erop lijken (亻/彳, 口/日). Tik de delen in de
+  juiste volgorde (op de computer: 1 tot 6, Backspace om terug te leggen). Een fout deel schudt; na 2
+  fouten kun je de oplossing tonen. Is het teken af, dan zie je het groot met de trekken en hoor je
+  het. 8 tekens per ronde; wat niet in één keer lukt, komt bij Moeilijk.
 - **Opzoeken**: kies de taal waarin je zoekt.
   - *Chinees*: zeg een woord of zinnetje (of typ/plak tekens) en je krijgt de tekens, de
     pinyin en de betekenis (Engels), met een knop om het te horen. Je kunt ook pinyin typen,
@@ -159,16 +166,18 @@ Voor elke publicatie test GitHub de site (`tests/smoke.spec.js`, met Playwright 
 test, dan gaat er niets online en blijft de vorige versie staan. De test kijkt of:
 
 - de pagina laadt zonder fouten, en elk tabblad en onderdeel inhoud toont;
-- elke oefening (Vandaag, Toets, Luisteren, Typen, Getallen, Grammatica, Memory, Zinpuzzel, Wereld)
-  tot het eindscherm loopt;
+- elke oefening (Vandaag, Toets, Luisteren, Typen, Getallen, Grammatica, Memory, Zinpuzzel, Wereld,
+  Bouw het teken) tot het eindscherm loopt;
 - elke opname bestaat (de ontbrekende staan met naam in het verslag);
 - Opzoeken de juiste woorden geeft (kat, appel, mingzi, 中國);
 - het Rollenspel een juiste zin goed rekent en een zin met een fout teken niet;
-- op een gsm (375 × 812) de kaart en *Draai om* zonder scrollen te zien zijn;
+- op een gsm (375 × 812) de kaart en *Draai om* zonder scrollen te zien zijn, en een vraag van Bouw het teken;
 - de service worker, het manifest en de icoontjes werken;
 - Ongedaan maken, de adressen (#oefenen/toets, Terug en Vooruit), de instellingen Pinyin verbergen,
   automatisch afspelen en Grootte tekens, Oefen je fouten, Chinese tekst aantikken en het
-  overzicht met sneltoetsen werken.
+  overzicht met sneltoetsen werken;
+- de kop de juiste aantallen toont, en Privacy en Versie in de voetregel (en een link naar `#privacy`)
+  Instellingen openen op de juiste plaats.
 
 Mislukt hij, open dan bij **Actions** de publicatie en download onderaan *testverslag* (screenshots en
 het verslag van Playwright). Mist er audio omdat de dienst van Microsoft even haperde, start de
