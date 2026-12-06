@@ -512,6 +512,57 @@ span.gl{position:absolute;inset:0;display:grid;place-items:center;font-size:78cq
 .sheet.ink.finger .bxs{touch-action:none}
 .inkc,.inkp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .inkclr{margin-left:auto;font:inherit;font-size:13px;color:#555;background:none;border:1px solid #ccc;border-radius:999px;padding:2px 12px;cursor:pointer}
+/* XP en levels */
+.xpbar{margin:12px auto 14px;max-width:420px;text-align:left}
+.xptop{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:14px}
+.xplv{background:var(--red);color:#fff;border-radius:999px;padding:1px 10px;font-size:13px}
+.xptop .hz{font-size:calc(15px * var(--hzs,1))}
+.xpn{margin-left:auto;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+.xptrack{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:6px}
+.xptrack i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .5s ease}
+.xpfly{position:fixed;z-index:80;pointer-events:none;transform:translate(-50%,-100%);font-weight:800;font-size:16px;color:var(--gold);text-shadow:0 1px 2px rgba(0,0,0,.25);animation:xpfly .9s ease-out forwards}
+@keyframes xpfly{0%{opacity:0;translate:0 8px}20%{opacity:1}100%{opacity:0;translate:0 -40px}}
+.lvbox{padding:26px 24px 20px;text-align:center}
+.lvbox .jj{width:120px;height:120px}
+.lvbox h2{margin:4px 0 6px;font-size:28px}
+.lvbox p{margin:0 0 10px;color:var(--mut)}
+.lvbox .lvt{font-size:18px;font-weight:700;color:var(--ink)}
+.lvbox .lvt .hz{font-size:calc(22px * var(--hzs,1))}
+.lvbox .go{margin-top:6px}
+.lvbox .istep{font-size:13px;font-weight:700;color:var(--mut);letter-spacing:.05em;text-transform:uppercase;margin-top:6px}
+.jijrow{display:flex;align-items:center;gap:14px}
+.jijrow .jj{width:84px;height:84px}
+.jijrow>div{flex:1;min-width:0}
+.jijrow .xpbar{margin:0 0 6px;max-width:none}
+.jijrow .hint{margin:0;text-align:left}
+/* Woord van de dag */
+.wdno{font-size:.6em;color:var(--mut);font-weight:700}
+.wdgrid{display:grid;gap:6px;margin:14px auto 12px;width:max-content;max-width:100%}
+.wdrow{display:flex;gap:14px;justify-content:center}
+.wdsyl{display:flex;gap:4px}
+.wdlab span{width:48px;text-align:center;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.wdb{width:48px;height:50px;box-sizing:border-box;border-radius:9px;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+.wdb b{font-size:16px}
+.wdb i{font-style:normal;font-size:12px;font-weight:800}
+.wdb.ok{background:#2e8540;border-color:#2e8540;color:#fff}
+.wdb.near{background:#e0b000;border-color:#e0b000;color:#1b1414}
+.wdb.no{background:#7d7672;border-color:#7d7672;color:#fff}
+.wdb.sm{display:inline-flex;width:20px;height:20px;border-radius:5px;vertical-align:-5px;margin:0 2px 0 8px}
+.wdb.sm i{font-size:11px}
+.wdleg{margin-top:14px}
+.wdform{max-width:340px;margin:0 auto}
+.wdtones{display:flex;gap:6px;justify-content:center;margin:10px 0 4px}
+.wdtones .chip{min-width:56px}
+.wdtones span{color:var(--mut);margin-left:3px}
+.wdmsg{min-height:1.5em;margin:8px 0}
+.wdhintt{margin:6px 0}
+.wdres{font-size:18px;font-weight:700;margin:8px 0}
+.wdxp{color:var(--gold);margin-left:6px}
+.wdans .hz{font-size:calc(46px * var(--hzs,1));line-height:1.2}
+.wdans .big{font-size:22px;font-weight:700}
+.wdans .mean{margin:4px 0 10px}
+.wdmore{margin:10px 0 0}
+@media(max-width:400px){.wdb,.wdlab span{width:42px}.wdb{height:46px}.wdb b{font-size:15px}.wdrow{gap:10px}.wdsyl{gap:3px}}
 .cell .hw{touch-action:none}
 .cell.big{width:min(340px,84vw)}
 .card.drawing .facts{display:none}
@@ -883,6 +934,7 @@ html.lite .card.lift{scale:none}
   <section class="setsec"><h3>Overal</h3><dl class="keys2"><dt><kbd>?</kbd></dt><dd>dit overzicht</dd><dt><kbd>Esc</kbd></dt><dd>sluiten (lessenlijst, venster, rondleiding)</dd><dt><kbd>Tab</kbd></dt><dd>naar de volgende knop; Chinese tekst die je kunt horen, speelt af met <kbd>Enter</kbd></dd></dl></section>
   </div>
 </dialog>
+<dialog class="introdlg lvdlg" id="lvdlg" aria-labelledby="lvtitle"></dialog>
 <dialog class="introdlg" id="introdlg" aria-labelledby="introtitle"><div class="intro" id="introbody"></div></dialog>
 <div class="tour" id="tour" role="region" aria-label="Rondleiding" aria-live="polite" hidden></div>
 <script>/**
@@ -1055,6 +1107,7 @@ function practiced(){
   const t=dayNo(); if(days.day!==t){ days.day=t; days.n=0; }
   days.n++; hist[t] = (hist[t]||0) + 1; store.set("hz-hist", hist);
   if(days.n>=goal() && days.last!==t){ days.streak = days.last===t-1 ? days.streak+1 : 1; days.last=t;
+    xpAdd(50 + Math.min(50, 5*days.streak), null);
     fxGoal = true; queueMicrotask(()=>{ if(fxGoal) playFx("none"); }); }
   store.set("hz-days",days); showStreak();
 }
@@ -1128,7 +1181,10 @@ function openSettings(to){
 }
 function setRender(){
   const c = (k, v, label, on) => `<button class="chip" type="button" data-set="${k}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
-  let h = `<section class="setsec"><h3>Weergave</h3><p>Automatisch doet hetzelfde als je gsm of computer.</p><div class="bar">`
+  const xl = xpLevel(XP.xp);
+  let h = `<section class="setsec jij" id="jij"><h3>Jij</h3><div class="jijrow">${jiaojiao("ready")}<div>${xpBarHtml()}<p class="hint">${XP.xp} XP in totaal. Juist antwoord +10, typen, tekenen en spreken +15, examen +20 per juiste vraag, dagdoel +50.</p></div></div>`
+    + `<p>Wat draagt Jiaojiao? Elke 5 levels komt er iets bij.</p><div class="bar">${c("acc", "", "Niets", !jjAcc())}${XP_EXTRAS.map(([k,lv,n])=>lv<=xl.L ? c("acc", k, n, jjAcc()===k) : `<button class="chip" type="button" disabled>${n} (Lv ${lv})</button>`).join("")}</div></section>`;
+  h += `<section class="setsec"><h3>Weergave</h3><p>Automatisch doet hetzelfde als je gsm of computer.</p><div class="bar">`
     + [["auto","Automatisch"],["light","Licht"],["dark","Donker"]].map(([k,n])=>c("theme", k, n, st.theme===k)).join("") + `</div></section>`;
   h += `<section class="setsec" id="lite"><h3>Lichte modus</h3><p>Voor trage of oudere gsm's en weinig mobiele data.</p><div class="bar">`
     + [["auto","Automatisch"],["off","Uit"],["on","Aan"]].map(([k,n])=>c("lite", k, n, liteSet()===k)).join("") + `</div>`
@@ -1156,6 +1212,7 @@ function setRender(){
 }
 function setApply(k, v){
   if(k==="theme") setTheme(v);
+  else if(k==="acc"){ XP.acc = v; saveXp(); }
   else if(k==="goal"){ st.goal = +v; store.set("hz-pref",st); showStreak(); }
   else if(k==="auto"){ st.autoplay = +v; store.set("hz-pref",st); }
   else if(k==="nopy"){ st.nopy = v==="1"; store.set("hz-pref",st); applyLook(); if(!ex && st.view!=="cards") startView(); else if(G.ready) geoReq(); }
@@ -1258,7 +1315,8 @@ const TOUR = [
   ["exam", "", '[data-view="exam"]', "Examen", "Een oefentoets van 10 of 20 vragen met een score op 20: tekens schrijven, pinyin typen, vertalen, luisteren en zinnen ordenen. Geen hints, en je ziet je score pas na het inleveren."],
   ["zin", "read", '[data-zview="read"]', "Zinnen", "Korte dialogen met audio. Tik op een zin om hem te horen, of neem jezelf op en vergelijk."],
   ["zin", "role", '[data-zview="role"]', "Rollenspel", "De app speelt de ene persoon, jij zegt de zinnen van de andere. Je browser luistert mee of je de juiste woorden zegt."],
-  ["zin", "gram", '[data-zview="gram"]', "Grammatica", "10 zinspatronen (吗, 呢, 很, 不 ...) met een korte uitleg. Oefenen doe je door het ontbrekende woord te kiezen."],
+  ["zin", "gram", '[data-zview="gram"]', "Grammatica", "11 zinspatronen (吗, 呢, 很, 不, 没有 ...) met een korte uitleg. Oefenen doe je door het ontbrekende woord te kiezen."],
+  ["spel", "woord", '[data-gview="woord"]', "Woord van de dag", "Elke dag één woord uit CHIN1 om te raden in pinyin, in 6 pogingen. Per lettergreep zie je of de beginklank, slotklank en toon kloppen. Ook als kaart bij Vandaag."],
   ["spel", "mem", '[data-gview="mem"]', "Memory", "Zoek de paren: een teken en zijn betekenis, pinyin of klank. Hoe minder beurten, hoe beter."],
   ["spel", "puz", '[data-gview="puz"]', "Zinpuzzel", "Zet de woorden van een zin uit Zinnen in de juiste volgorde."],
   ["spel", "geo", '[data-gview="geo"]', "Wereld", "Een wereldbol met de landen en steden uit je lessen. Draai, zoom en tik op een land. Bij het oefenen zoek je plaatsen, ook op het gehoor, en krijg je vragen over taal en inwoners. Wat je 3 keer juist hebt, wordt goud op de bol."],
@@ -1558,7 +1616,7 @@ function quiz(){
   W.quiz({showHintAfterMisses:3,
     onCorrectStroke:s=>msg(s.strokesRemaining?`Goed! Trek ${s.strokeNum+2} van ${s.strokeNum+1+s.strokesRemaining}`:""),
     onMistake:s=>msg(s.mistakesOnStroke>=3?"Volg de hint die oplicht":"Niet helemaal, probeer die trek opnieuw"),
-    onComplete:s=>{ msg(s.totalMistakes?`Klaar, met ${s.totalMistakes} ${s.totalMistakes===1?"fout":"fouten"}`:"Perfect, geen fouten!"); q.setAttribute("aria-pressed","false");
+    onComplete:s=>{ if(s.totalMistakes<=X_DRAW_MAX) xpAdd(15, d0.id); msg(s.totalMistakes?`Klaar, met ${s.totalMistakes} ${s.totalMistakes===1?"fout":"fouten"}`:"Perfect, geen fouten!"); q.setAttribute("aria-pressed","false");
       if(W) W.showOutline();
       // na even kijken terug naar de gewone kaart
       if($("bcell")?.classList.contains("big")) setTimeout(()=>{ if(cur===d0 && $("quiz")?.getAttribute("aria-pressed")!=="true"){ const m=$("swmsg")?.textContent; setBig(false); msg(m||""); } },1600); }});
@@ -1589,6 +1647,7 @@ function undoRate(){
   if(s.hard) hard.add(id); else hard.delete(id);
   days = s.days; if(s.hist) hist[t] = s.hist; else delete hist[t];
   saveSrs(); saveHard(); store.set("hz-days",days); store.set("hz-hist",hist); showStreak();
+  if(s.xp){ XP = JSON.parse(s.xp); xpPend = s.xpPend; saveXp(); xpBars(); }
   if(st.les!==s.les){ st.les = s.les; savePref(); chips(); }
   queue = s.queue; queue.unshift(s.d); next();
   return true;
@@ -1596,10 +1655,10 @@ function undoRate(){
 function rate(r){
   if(!cur||!flipped) return;
   const id = cur.id;
-  undoSnap = {d:cur, queue:queue.slice(), srs:srs[id] && {...srs[id]}, hard:hard.has(id), days:{...days}, hist:hist[dayNo()], les:st.les};
+  undoSnap = {d:cur, queue:queue.slice(), srs:srs[id] && {...srs[id]}, hard:hard.has(id), days:{...days}, hist:hist[dayNo()], les:st.les, xp:JSON.stringify(XP), xpPend};
   undoShow(true);
   if(r===1) queue.splice(Math.min(3,queue.length),0,cur);   // Nog niet: zo meteen nog eens
-  srsSet(cur, r); practiced(); playFx(r>=3 ? "good" : r===1 ? "bad" : "mid");
+  srsSet(cur, r); practiced(); if(r>=2) xpAdd(10, id); playFx(r>=3 ? "good" : r===1 ? "bad" : "mid");
   const was=st.les; chips(); if(was!==st.les){ build(); return; }
   next(); cardInView();
 }
@@ -1783,7 +1842,7 @@ function selShow(){
   sb.hidden = !u && !keep; sb.classList.toggle("selnone", !u && keep); sb.inert = !u;
   if(!u && lesOpen) lesShow(false);
 }
-const usesSel = () => !!USESEL[st.view] || (st.view==="spel" && !["puz","geo","rest"].includes(st.gview));
+const usesSel = () => !!USESEL[st.view] || (st.view==="spel" && !["puz","geo","rest","woord"].includes(st.gview));
 if(!VIEWS.some(v=>v[0]===st.view)) st.view = "today";
 const EXV = $("v-ex");
 let ex = null, dlgTok = 0;
@@ -1798,8 +1857,8 @@ function selName(){
 // elke wissel van tab zet het adres; Terug en Vooruit van de browser wisselen van tab; een link opent het juiste onderdeel
 const HASH_TAB = {today:"vandaag", oef:"oefenen", zin:"zinnen", spel:"spelen", dict:"opzoeken"};
 const HASH_SUB = {cards:"kaarten", test:"toets", listen:"luisteren", tones:"tonen", type:"typen", num:"getallen", print:"oefenblad", exam:"examen",
-  read:"lezen", role:"rollenspel", gram:"grammatica", mem:"memory", puz:"zinpuzzel", geo:"wereld", bouw:"bouw", rest:"restaurant"};
-const zv = () => ["role","gram"].includes(st.zview) ? st.zview : "read", gv = () => ["puz","geo","bouw","rest"].includes(st.gview) ? st.gview : "mem";
+  read:"lezen", role:"rollenspel", gram:"grammatica", mem:"memory", puz:"zinpuzzel", geo:"wereld", bouw:"bouw", rest:"restaurant", woord:"woord"};
+const zv = () => ["role","gram"].includes(st.zview) ? st.zview : "read", gv = () => ["puz","geo","bouw","rest","woord"].includes(st.gview) ? st.gview : "mem";
 function hashOf(){
   const t = tabOf(st.view)[0], sub = t==="oef" ? st.view : t==="zin" ? zv() : t==="spel" ? gv() : "";
   return "#" + HASH_TAB[t] + (sub ? "/" + HASH_SUB[sub] : "");
@@ -1813,7 +1872,7 @@ function hashRead(){
   const t = Object.keys(HASH_TAB).find(k=>HASH_TAB[k]===a); if(!t) return false;
   const sub = Object.keys(HASH_SUB).find(k=>HASH_SUB[k]===b), oef = TABS[1][2];
   if(t==="oef") st.view = oef.includes(sub) ? sub : oef.includes(st.lastOef) ? st.lastOef : "cards";
-  else { st.view = t; if(t==="zin" && ["read","role","gram"].includes(sub)) st.zview = sub; if(t==="spel" && ["mem","puz","geo","bouw","rest"].includes(sub)) st.gview = sub; }
+  else { st.view = t; if(t==="zin" && ["read","role","gram"].includes(sub)) st.zview = sub; if(t==="spel" && ["mem","puz","geo","bouw","rest","woord"].includes(sub)) st.gview = sub; }
   return true;
 }
 function hashGo(){ if(location.hash===hashOf() || !hashRead()) return; savePref(); chips(); show(); window.scrollTo({top:0}); }
@@ -1854,7 +1913,7 @@ $("tabs").addEventListener("scroll", tabsEnd, {passive:true}); addEventListener(
 function refresh(){ undoSnap = null; undoShow(false); if(st.view==="cards") build(); else { stopEx(); startView(); } }
 // Spelen: de knoppen bovenaan scrollen op een gsm; het gekozen spel in beeld
 function segInView(){ const b = EXV.querySelector(".seg [aria-pressed=true]"), g = b && b.parentElement; if(g && g.scrollWidth>g.clientWidth) g.scrollLeft = b.offsetLeft - (g.clientWidth - b.offsetWidth)/2; segFadeAll(); }
-function startView(){ document.querySelectorAll("#subnav [data-gview]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.gview===gv())); ({today:todayView, num:numIntro, test:testIntro, listen:listenIntro, tones:()=>st.tview==="table"?klankView():tonesStart(), type:typeIntro, zin:zinView, spel:()=>({puz:puzIntro, geo:geoView, bouw:bouwIntro, rest:restIntro}[gv()] || memIntro)(), dict:dictView, print:sheetView, exam:examIntro})[st.view](); segInView(); }
+function startView(){ document.querySelectorAll("#subnav [data-gview]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.gview===gv())); ({today:todayView, num:numIntro, test:testIntro, listen:listenIntro, tones:()=>st.tview==="table"?klankView():tonesStart(), type:typeIntro, zin:zinView, spel:()=>({puz:puzIntro, geo:geoView, bouw:bouwIntro, rest:restIntro, woord:wdView}[gv()] || memIntro)(), dict:dictView, print:sheetView, exam:examIntro})[st.view](); segInView(); }
 function stopEx(){ try{ geoStill(); }catch(_){} if(ex){ clearInterval(ex.tick); clearTimeout(ex.auto); } ex = null; dlgTok++; recReset(); srStop(); stopSound(); }
 // 3 foute antwoorden: liefst uit dezelfde les en even lang, nooit hetzelfde teken
 // loose > 0: ook vaker woorden uit andere lessen (examen: om niet twee keer dezelfde reeks te geven)
@@ -1886,7 +1945,7 @@ function answer(k){
   q.chosen = k>=0 ? q.opts[k] : null;
   practiced();
   EXV.querySelectorAll(".opt").forEach((b,j)=>{ b.disabled=true; if(q.opts[j]===q.ans) b.classList.add("ok"); else if(j===k) b.classList.add("bad"); });
-  if(good){ ex.ok++; okShow(); }
+  if(good){ ex.ok++; okShow(); xpAdd(ex.kind==="type" ? 15 : 10, q.nocard ? "q:"+(q.t||ex.kind)+":"+((q.d&&q.d.hz)||q.ans) : xpKey(q.d)); }
   else if(ex.kind!=="tones"){ ex.wrong.push({q, d:q.d, got: k===-1 ? "geen antwoord (tijd om)" : q.gotText(q.opts[k])}); if(!q.nocard){ hard.add(q.d.id); saveHard(); } }
   // Vandaag: een kaart die je juist hebt, schuift op; fout = moeilijk en vandaag terug
   if(!q.nocard && ex.kind!=="tones") exReview(q.d, good);   // herhaling voor FSRS (max. 1 per kaart per dag)
@@ -2027,6 +2086,13 @@ function exClick(t){
   if(t.dataset.dlg){ playDlg(+t.dataset.dlg); return true; }
   if(t.dataset.pfaint){ st.pfaint=+t.dataset.pfaint; savePref(); sheetView(); return true; }
   if(t.dataset.porder){ st.porder=t.dataset.porder==="1"; savePref(); sheetView(); return true; }
+  if(id==="wdgo"){ st.view = "spel"; st.gview = "woord"; savePref(); chips(); show(); window.scrollTo({top:0}); return true; }
+  if(id==="wdhint"){ wd.hint = true; if(wd.daily) wdSave(); wdView(); return true; }
+  if(id==="wdshare"){ wdShare(); return true; }
+  if(id==="wdadd"){ wdAdd(); return true; }
+  if(id==="wdmore"){ wdOpen(false); wdView(); $("wdin")?.focus({preventScroll:true}); return true; }
+  if(id==="wdday"){ wdOpen(true); wdView(); return true; }
+  if(t.dataset.wdtone){ wdTone(t.dataset.wdtone); return true; }
   if(t.dataset.pmode){ st.pmode=t.dataset.pmode; savePref(); sheetView(); return true; }
   if(t.dataset.pfinger){ st.pfinger=t.dataset.pfinger==="1"; savePref(); sheetView(); return true; }
   if(id==="inkundo"){ inkUndoLast(); return true; }
@@ -2427,6 +2493,7 @@ function examHand(){
   // herhalen: alleen fouten tellen (Nog niet); juiste en niet beantwoorde vragen niet. Elke beantwoorde vraag telt voor je dagdoel.
   for(const q of fails){ if(q.t==="zin") zMark(q.d, false); else exReview(q.d, false); }
   for(const q of e.items) if(xDone(q)) practiced();
+  { let s = 0; for(const q of e.items) if(xRight(q)) s += xpAdd(20, q.t==="zin" ? "z:"+q.d.hz : xpKey(q.d), true); if(s){ xpPt = null; xpFly(s); } e.xp = s; }
   if(!e.redo){ xhist = [{t:Date.now(), s:score, n}, ...xhist].slice(0, 5); store.set("hz-exam", xhist); }
   playFx("done");
   const again = [...fails, ...open];
@@ -2732,6 +2799,7 @@ function chkJudge(d, alts, box){
   const han = alts.filter(a=>[...a].some(isHan));
   if(!han.length){
     const said = alts[0] || "", ok = alts.some(a=>pyFlat(a) && pyVariants(d.py).some(v=>pyFlat(v)===pyFlat(a)));
+    if(ok) xpAdd(15, xpKey(d));
     box.innerHTML = ok
       ? `<div class="chkok">✓ Goed gezegd!</div><div class="chkmsg">De app schreef het in letters (<i>${esc(said)}</i>), maar de klank klopt. Je tonen kan de app niet goed controleren: luister met Vergelijk.</div>`
       : `<div class="rpheard">Ik hoorde: <i>${esc(said)}</i></div><div class="chkmsg">De herkenning maakte er geen Chinees van. Dat gebeurt vaak bij één korte lettergreep en zegt niets over je uitspraak. Luister met Vergelijk of het hetzelfde klinkt, of neem opnieuw op.</div>`;
@@ -2743,6 +2811,7 @@ function chkJudge(d, alts, box){
   for(const a of alts){ const s = rpScore(want, rpNorm(a)); if(!best || rank(s)>rank(best)){ best = s; heard = a; } }
   const miss = want.filter((c,i)=>!best.hit[i]);
   const same = best.got.some((c,j)=>best.gm[j]>=0 && c!==want[best.gm[j]]);
+  if(best.pass) xpAdd(15, xpKey(d));
   box.innerHTML = best.pass
     ? `<div class="chkok">✓ Goed gezegd!</div><div class="rpheard">${heardHtml(d, best, heard)}</div><div class="chkmsg">${same ? "De app schreef een ander teken met dezelfde klank: dat telt als goed. " : ""}Je tonen kan de app niet goed controleren: luister met Vergelijk.</div>`
     : `<div class="chkno">✗ Dat was niet helemaal juist</div><div class="rpheard">${heardHtml(d, best, heard)}</div>`
@@ -2766,7 +2835,7 @@ function rpNext(ok){
 }
 function rpSelf(ok){
   if(!ex || ex.kind!=="rp" || ex.state!=="self") return;
-  if(ok){ if(!ex.tries){ ex.ok++; okShow(); zMark(ex.items[ex.i], true); } practiced(); }
+  if(ok){ if(!ex.tries){ ex.ok++; okShow(); zMark(ex.items[ex.i], true); } practiced(); xpAdd(15, "rp:"+ex.items[ex.i].hz); }
   rpNext(ok);
 }
 const RP_ERR = {"no-speech":"Ik hoorde niets. Tik op Spreek en praat iets luider.", "aborted":"",
@@ -2811,7 +2880,7 @@ function rpJudge(alts){
   ex.tries++; ex.heard = heard; ex.res = best;
   if(best.pass){
     if(ex.tries===1){ ex.ok++; okShow(); zMark(x, true); }
-    practiced(); ex.state = "good"; rpRender();
+    practiced(); xpAdd(15, "rp:"+x.hz); ex.state = "good"; rpRender();
     const e0 = ex; ex.auto = setTimeout(()=>{ if(ex===e0 && ex.state==="good") rpNext(true); }, 1600);
   } else { zMark(x, false); ex.state = "retry"; rpRender(); }
 }
@@ -3463,7 +3532,7 @@ function sandhiHtml(d){
 // ---- 8. Spelen: memory en zinpuzzel ----
 // de spellen staan in de sub-balk bovenaan (#subnav), net als bij Oefenen: boven Tekens/Woorden, en ze springen niet
 const gnav = () => "";
-const gnavHtml = () => `<div class="seg subnav" role="group" aria-label="Spel">${[["mem","Memory"],["puz","Zinpuzzel"],["geo","Wereld"],["bouw","Bouw het teken"],["rest","Restaurant"]].map(([k,n])=>`<button type="button" data-gview="${k}" aria-pressed="${gv()===k}">${n}</button>`).join("")}</div>`;
+const gnavHtml = () => `<div class="seg subnav" role="group" aria-label="Spel">${[["woord","Woord van de dag"],["mem","Memory"],["puz","Zinpuzzel"],["geo","Wereld"],["bouw","Bouw het teken"],["rest","Restaurant"]].map(([k,n])=>`<button type="button" data-gview="${k}" aria-pressed="${gv()===k}">${n}</button>`).join("")}</div>`;
 const MEM_N = 6, MEMP = [["nl","Betekenis"],["py","Pinyin"],["au","Klank"]];
 let gbest = store.get("hz-gbest",{});
 const memKey = () => MEMP.some(p=>p[0]===st.gpair) ? st.gpair : "nl";
@@ -3525,7 +3594,7 @@ function memFlip(i){
   const j = ex.first, a = ex.cards[j], match = a.d===c.d; ex.first = null; ex.moves++;
   if(c.side==="au"){ const e0 = ex; say(1, null, c.d, ()=>{ if(ex===e0) playFx(match ? "good" : "bad"); }); }
   if(match){
-    a.done = c.done = true; ex.found++; memSet(i); memSet(j); practiced(); exReview(c.d, true);
+    a.done = c.done = true; ex.found++; memSet(i); memSet(j); practiced(); exReview(c.d, true); xpAdd(10, xpKey(c.d));
     const fw = c.side==="au" ? playFx("none") : playFx("good");
     if(c.side!=="au" && a.side!=="au") sayAfter(fw, c.d);
     if(ex.found===ex.n){ const e0 = ex; ex.auto = setTimeout(()=>{ if(ex===e0) memDone(); }, 1900); }
@@ -3623,7 +3692,7 @@ function puzDone(shown){
   const q = ex.items[ex.i], first = !shown && !q.tries;
   ex.answered = true; q.bad = null; q.placed = q.t.toks.map((_,j)=>j);
   if(first){ ex.ok++; okShow(); } else ex.wrong.push({q, d:q.d, got: q.first || "oplossing bekeken"});
-  zMark(q.d, first); practiced();
+  zMark(q.d, first); practiced(); if(first) xpAdd(10, "z:"+q.d.hz);
   q.fb = `<span class="${first?"yes":"nope"}">${first ? "Juist!" : shown ? "Dit is de oplossing." : "Juist, maar niet in één keer."}</span><span>${pinC(q.d.py)}</span>`;
   puzRender(); sayAfter(playFx(shown ? "none" : "good"), q.d); showNext();
   $("exnext")?.focus({preventScroll:true});
@@ -3905,7 +3974,7 @@ function bouwDone(shown){
   const first = !shown && !q.miss;
   ex.answered = true; q.shown = shown; q.bad = -1;
   exReview(q.d, first);
-  if(first){ ex.ok++; okShow(); }
+  if(first){ ex.ok++; okShow(); xpAdd(10, xpKey(q.d)); }
   else { ex.wrong.push({q, d:q.d, got: shown ? `oplossing bekeken${q.got ? " (eerst "+q.got+")" : ""}` : `eerst ${q.got}`}); if(CARDS.has(q.d)){ hard.add(q.d.id); saveHard(); } }
   practiced();
   q.fb = `<span class="${first?"yes":"nope"}">${first ? "Juist!" : shown ? "Dit is de oplossing." : "Juist, maar niet in één keer."}</span><span class="bsum">${q.parts.map(p=>`<span class="hz">${esc(p.c)}</span>${p.m ? ` ${esc(p.m)}` : ""}`).join(" + ")}</span>`;
@@ -4064,6 +4133,7 @@ function restServe(timeout){
   // herhalen (FSRS): de bestelde producten; een fout product telt als Nog niet voor dat woord
   for(const [k,v] of want) exReview(words.get(k), !timeout && got.get(k)===v);
   if(ok){
+    xpAdd(10, "r:"+o.id);
     const base = 4 + 2*o.items.length + 2*(o.level-1) - (c.hint ? REST_HINT : 0), tip = Math.round(5*Math.max(0, c.pat)/c.patMax);
     ex.coins += Math.max(0, base) + tip; ex.served++; ex.run++; ex.best = Math.max(ex.best, ex.run);
     let up = "";
@@ -4532,22 +4602,274 @@ function jiaojiao(mood="ready", cls=""){
   const m = JJ_FACE[mood] ? mood : "ready", tired = m==="tired", O = JJ_O, R = "#c8102e";
   // moe: de hoofdband zakt links wat af en de knoop hangt naar beneden
   const band = tired ? "M10 34.6 Q32 28 54 32.6 L54 37 Q32 32.6 10 39 Z" : "M10 33 Q32 27 54 33 L54 37.5 Q32 31.5 10 37.5 Z";
+  const acc = jjAcc(), bandC = acc==="gold" ? "#e8b923" : R;
   const knot = tired ? "M53 34.6 l4.2 5.6 l-4.6 .6 z M53.4 36.6 l1.4 6.6 l-4.4 -1.6 z" : "M53 34 l6 -4 l-1 6 z M53 36 l6 3 l-5 3 z";
   return `<span class="jj jj-${m}${cls ? " "+cls : ""}"><svg viewBox="4 6 58 56" focusable="false" role="img" aria-label="Jiaojiao">`
     + `<ellipse cx="32" cy="57" rx="21" ry="3.5" fill="#000" opacity=".2"/>`
+    + (acc==="cape" ? `<path class="jjx" d="M15 31 Q1 46 3 61 Q32 57 61 61 Q63 46 49 31 Z" fill="#5b3fa6" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>` : "")
     + `<path d="M7 45 C7 29 18 19 32 19 C46 19 57 29 57 45 C57 52 47 55 32 55 C17 55 7 52 7 45 Z" fill="#f6ead6" stroke="${O}" stroke-width="2.4"/>`
     + jjLn("M18 25 Q21 18 24 23 Q27 16 30 22 Q32 15 34 22 Q37 16 40 23 Q43 18 46 25", 2.2)
-    + `<path d="${band}" fill="${R}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`
-    + `<path class="jjknot" d="${knot}" fill="${R}" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`
+    + `<path d="${band}" fill="${bandC}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`
+    + `<path class="jjknot" d="${knot}" fill="${bandC}" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`
     + JJ_FACE[m]
+    + (acc==="hat" ? `<path class="jjx" d="M7 26 L32 8 L57 26 Q32 31 7 26 Z" fill="#e2b35c" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><path d="M21 17 L23 27 M32 8 L32 29 M43 17 L41 27" stroke="${O}" stroke-width=".9" opacity=".45"/>` : "")
+    + (acc==="crown" ? `<path class="jjx" d="M20 23 L21 11 L26.5 17 L32 8 L37.5 17 L43 11 L44 23 Q32 20 20 23 Z" fill="#f2c230" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>` : "")
+    + (acc==="sticks" ? `<path class="jjx" d="M44 57 L60 29 M48.5 57.5 L62 32" stroke="#9b6a3c" stroke-width="2.4" stroke-linecap="round"/>` : "")
     + (tired ? `<g class="jjz" fill="currentColor" font-family="system-ui,sans-serif" font-weight="800"><text x="51" y="16" font-size="10">z</text><text x="57.5" y="9" font-size="7">z</text></g>` : "")
     + `</svg></span>`;
+}
+// ================= XP en levels =================
+// Juist antwoord +10; Typen, zelf tekenen en spreken (Rollenspel, Spreek op de kaart) +15; Examen +20 per juiste vraag.
+// Een fout geeft 0: er gaat nooit XP af. Dagdoel gehaald: +50, plus 5 per dag van je reeks (hoogstens 50 extra).
+// Dezelfde kaart (of vraag) geeft hoogstens 3 keer XP per dag. Woord van de dag: 60 min 10 per extra poging.
+// Opslag: localStorage hz-xp = {xp, day, per:{sleutel: keer XP vandaag}, shown: laatst gevierde level, acc: extraatje van Jiaojiao}
+const XP_CAP = 3;
+const XP_TITLES = [[1,"新手","Beginner"],[5,"学生","Student"],[10,"熊猫","Panda"],[15,"龙","Draak"],[20,"大师","Meester"],[25,"宗师","Grootmeester"],[30,"传奇","Legende"]];
+// [id, vanaf level, naam, zin in de level-up]
+const XP_EXTRAS = [["hat",5,"Strohoed","draagt nu een strohoed"],["sticks",10,"Eetstokjes","heeft nu eetstokjes"],["cape",15,"Cape","draagt nu een cape"],
+  ["crown",20,"Kroon","draagt nu een kroon"],["gold",25,"Gouden band","heeft nu een gouden hoofdband"]];
+const xpNeed = n => 100 + 50*(n-1);                 // XP om van level n naar n+1 te gaan
+function xpLevel(x){ let L = 1; while(x >= xpNeed(L)){ x -= xpNeed(L); L++; } return {L, into:x, need:xpNeed(L)}; }
+const xpTitle = L => XP_TITLES.filter(t=>t[0]<=L).pop();
+function xpLoad(){
+  let x = store.get("hz-xp", null);
+  if(!x || typeof x.xp!=="number"){
+    // wie de app al gebruikte, begint niet bij 0: 10 XP per gekende kaart (zonder feestje voor die levels)
+    const xp = Object.values(srs).filter(c=>c && c.s>=KNOWN_S).length * 10, L = xpLevel(xp).L;
+    x = {xp, day:-1, per:{}, shown:L, acc:(XP_EXTRAS.filter(e=>e[1]<=L).pop()||[""])[0]};
+    store.set("hz-xp", x);
+  }
+  if(!x.per || typeof x.per!=="object") x.per = {};
+  if(typeof x.shown!=="number") x.shown = xpLevel(x.xp).L;
+  if(typeof x.acc!=="string") x.acc = "";
+  return x;
+}
+let XP = xpLoad();
+const saveXp = () => store.set("hz-xp", XP);
+const jjAcc = () => XP_EXTRAS.some(e=>e[0]===XP.acc && xpLevel(XP.xp).L>=e[1]) ? XP.acc : "";
+const xpKey = d => d && d.id!=null ? d.id : "z:" + ((d && d.hz) || "");
+let xpPend = 0, xpPt = null;   // level-up dat nog getoond moet worden; waar je het laatst tikte (daar komt de +10)
+document.addEventListener("pointerdown", e=>{ xpPt = [e.clientX, e.clientY]; }, true);
+document.addEventListener("keydown", ()=>{ xpPt = null; }, true);
+// n XP erbij; key = kaart of vraag (max. 3 keer per dag), null = geen grens (dagdoel, woord van de dag).
+// quiet: geen +10 laten zien (het examen toont één som). Geeft terug hoeveel XP er echt bij kwam.
+function xpAdd(n, key, quiet){
+  if(!(n>0)) return 0;
+  const t = dayNo(); if(XP.day!==t){ XP.day = t; XP.per = {}; }
+  if(key!=null){ const k = String(key); if((XP.per[k]||0) >= XP_CAP) return 0; XP.per[k] = (XP.per[k]||0) + 1; }
+  XP.xp += n;
+  const L = xpLevel(XP.xp).L;
+  if(L > XP.shown){
+    const ne = XP_EXTRAS.filter(e=>e[1]>XP.shown && e[1]<=L).pop(); if(ne) XP.acc = ne[0];   // nieuw extraatje meteen aan
+    xpPend = L;
+  }
+  saveXp(); if(!quiet) xpFly(n); xpBars();
+  if(xpPend) setTimeout(lvMaybe, 60);
+  return n;
+}
+// kleine "+10 XP" die even opstijgt waar je tikte (niet bij Minder beweging of in de lichte modus)
+function xpFly(n){
+  if(calm()) return;
+  let [x, y] = xpPt || [innerWidth/2, innerHeight/2];
+  if(!xpPt){ const r = $("exok")?.getBoundingClientRect(); if(r && r.width) [x, y] = [r.left + r.width/2, r.top]; }
+  const s = document.createElement("span"); s.className = "xpfly"; s.setAttribute("aria-hidden", "true"); s.textContent = `+${n} XP`;
+  s.style.left = Math.max(30, Math.min(innerWidth-30, x)) + "px"; s.style.top = Math.max(30, y - 8) + "px";
+  document.body.append(s); setTimeout(()=>s.remove(), 1000);
+}
+function xpBarHtml(){
+  const {L, into, need} = xpLevel(XP.xp), [, zh, nl] = xpTitle(L);
+  return `<div class="xpbar" data-xpbar="1"><div class="xptop"><b class="xplv">Lv ${L}</b><span><span class="hz">${zh}</span> ${nl}</span><span class="xpn">${into} / ${need} XP</span></div>`
+    + `<div class="xptrack" role="progressbar" aria-label="XP tot level ${L+1}" aria-valuemin="0" aria-valuemax="${need}" aria-valuenow="${into}"><i style="width:${Math.round(into/need*100)}%"></i></div></div>`;
+}
+function xpBars(){ document.querySelectorAll("[data-xpbar]").forEach(el=>{ el.outerHTML = xpBarHtml(); }); }
+// level omhoog: een venster met Jiaojiao, pas als er geen oefening bezig is (anders na het eindscherm)
+function lvMaybe(){
+  if(!xpPend || ex || document.querySelector("dialog[open]")) return;
+  const L = xpPend, from = XP.shown; xpPend = 0; XP.shown = L; saveXp();
+  const [, zh, nl] = xpTitle(L), ne = XP_EXTRAS.filter(e=>e[1]>from && e[1]<=L).pop(), nt = XP_TITLES.some(t=>t[0]>from && t[0]<=L);
+  const d = $("lvdlg");
+  d.innerHTML = `<form method="dialog" class="lvbox">${jiaojiao("win", "jjlv")}<div class="istep">Level omhoog</div><h2 id="lvtitle">Level ${L}!</h2>`
+    + `<p class="lvt">${nt ? "Nieuwe titel: " : ""}<span class="hz">${zh}</span> ${nl}</p>`
+    + `<p>${ne ? `Jiaojiao ${ne[3]}. Bij Instellingen › Jij kies je wat ze draagt.` : `Nog ${xpNeed(L)} XP tot level ${L+1}.`}</p>`
+    + `<button class="go" type="submit" id="lvok">Verder</button></form>`;
+  try{ d.showModal(); }catch(e){ d.setAttribute("open", ""); }
+  playFx("done");
+}
+setInterval(lvMaybe, 800);
+
+// ================= Woord van de dag =================
+// Elke dag hetzelfde woord voor iedereen: een woord van 2 lettergrepen uit CHIN1. Welk woord hangt alleen af van de
+// datum: een vaste husseling van de woordenlijst (zelfde zaad op elk toestel), dus geen herhaling tot alles geweest is.
+// Raden in pinyin (toonnummers of toontekens); alleen woorden uit CHIN1 tellen. Per lettergreep 3 blokjes: beginklank,
+// slotklank en toon (neutraal = 5). Groen = juist op deze lettergreep, geel = zit in de andere lettergreep, grijs = komt niet voor.
+// Opslag: localStorage hz-wotd = {days:{nummer:{g:["lao3shi1", ...], hint, done, won, xp}}, streak, best, last: nummer van de laatste gewonnen dag}
+const WD_TRIES = 6, WD_HINT = 3, WD_START = dayOf(new Date(2026, 11, 1).getTime());
+const WD_INI = ["zh","ch","sh","b","p","m","f","d","t","n","l","g","k","h","j","q","x","r","z","c","s","y","w"];
+// "lao", 3 -> {i:"l", f:"ao", t:3}
+function wdSyl(b, t){ const i = WD_INI.find(x=>b.startsWith(x) && b.length>x.length) || ""; return {i, f:b.slice(i.length), t:t||5}; }
+const wdKeyOf = S => S.map(s=>s.i+s.f+s.t).join("");
+const wdParse = k => [...k.matchAll(/([a-z]+)([1-5])/g)].map(m=>wdSyl(m[1], +m[2]));
+let WDL = null;
+function wdList(){
+  if(WDL) return WDL;
+  WDL = [];
+  for(const d of DK.w){
+    if(cjk(d).length!==2 || [...d.hz].length!==2 || /\d/.test(d.py)) continue;
+    const vs = pyVariants(d.py).map(sylInfo).filter(s=>s.length===2 && s.every(([b])=>/^[a-z]+$/.test(b)));
+    if(!vs.length) continue;
+    // ook de toonvarianten van 一 en 不 tellen als hetzelfde woord
+    const re = vs.map(S=>new RegExp("^"+S.map(([b,t])=>b+(t===0 ? "[05]?" : b==="bu"&&(t===2||t===4) ? "[24]" : b==="yi"&&t!==3 ? "[124]" : String(t))).join("")+"$"));
+    WDL.push({d, S:vs[0].map(([b,t])=>wdSyl(b,t)), re, letters:vs.map(S=>S.map(x=>x[0]).join(""))});
+  }
+  return WDL;
+}
+// vaste husseling (mulberry32 met een vast zaad): elk toestel krijgt dezelfde volgorde
+function wdPerm(n){
+  let a = 20261201; const r = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const p = [...Array(n).keys()]; for(let i=n-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [p[i],p[j]] = [p[j],p[i]]; } return p;
+}
+const wdNo = () => dayNo() - WD_START + 1;
+function wdOfDay(n){ const L = wdList(), p = wdPerm(L.length); return L[p[(((n-1) % L.length) + L.length) % L.length]]; }
+let WD = store.get("hz-wotd", null);
+if(!WD || typeof WD!=="object" || !WD.days) WD = {days:{}, streak:0, best:0, last:0};
+const saveWd = () => store.set("hz-wotd", WD);
+const wdAlive = () => WD.last >= wdNo()-1 ? WD.streak : 0;
+let wd = null;   // het spel dat open staat: {daily, n, w, g:[[syl,syl],...], hint, done, won, msg}
+function wdOpen(daily){
+  if(daily){
+    const n = wdNo(), s = WD.days[n] || {g:[]};
+    wd = {daily:true, n, w:wdOfDay(n), g:s.g.map(wdParse), hint:!!s.hint, done:!!s.done, won:!!s.won, msg:""};
+  } else {
+    const L = wdList(), today = wdOfDay(wdNo());
+    let w; do { w = L[rnd(L.length)]; } while(L.length > 1 && (w===today || (wd && w===wd.w)));
+    wd = {daily:false, w, g:[], hint:false, done:false, won:false, msg:""};
+  }
+}
+// [[s,s,s],[s,s,s]] met "ok" (juist), "near" (in de andere lettergreep) of "no"
+function wdMark(G, A){
+  return G.map((g,k)=>["i","f","t"].map(p=>{
+    if(g[p]===A[k][p]) return "ok";
+    const o = 1-k;
+    return g[p]===A[o][p] && G[o][p]!==A[o][p] ? "near" : "no";
+  }));
+}
+const WD_SYM = {ok:"✓", near:"~", no:"✗"}, WD_SAY = {ok:"juist", near:"in de andere lettergreep", no:"komt niet voor"}, WD_PART = ["beginklank","slotklank","toon"];
+const wdTxt = (s, p) => p==="i" ? (s.i || "–") : p==="f" ? s.f.replace(/v/g,"ü") : String(s.t);
+function wdRowHtml(G, A){
+  const M = G && wdMark(G, A);
+  return `<div class="wdrow">${[0,1].map(k=>`<div class="wdsyl">${["i","f","t"].map((p,j)=>{
+    if(!G) return `<span class="wdb"></span>`;
+    const m = M[k][j];
+    return `<span class="wdb ${m}" aria-label="${WD_PART[j]} ${esc(wdTxt(G[k],p))}: ${WD_SAY[m]}"><b>${esc(wdTxt(G[k],p))}</b><i aria-hidden="true">${WD_SYM[m]}</i></span>`;
+  }).join("")}</div>`).join("")}</div>`;
+}
+function wdView(){
+  if(!wd || (wd.daily && wd.n!==wdNo())) wdOpen(true);
+  const A = wd.w.S, d = wd.w.d, left = WD_TRIES - wd.g.length, alive = wdAlive();
+  const head = wd.daily
+    ? `<h2>Woord van de dag <small class="wdno">#${wd.n}</small></h2><p>Raad het woord van vandaag: een woord van 2 lettergrepen uit CHIN1. Typ de pinyin met toonnummers (<b>lao3shi1</b>) of toontekens. Je hebt ${WD_TRIES} pogingen.${alive ? ` Je reeks: ${alive} ${alive===1?"dag":"dagen"}.` : ""}</p>`
+    : `<h2>Oefenwoord</h2><p>Een willekeurig woord uit CHIN1. Telt niet mee voor je reeks of je XP.</p>`;
+  const grid = `<div class="wdgrid" aria-label="Je pogingen"><div class="wdrow wdlab" aria-hidden="true">${[0,1].map(()=>`<div class="wdsyl">${["begin","slot","toon"].map(x=>`<span>${x}</span>`).join("")}</div>`).join("")}</div>`
+    + Array.from({length:WD_TRIES}, (_,r)=>wdRowHtml(wd.g[r], A)).join("") + `</div>`;
+  const legend = `<p class="hint wdleg"><span class="wdb ok sm"><i>✓</i></span> juist op deze lettergreep <span class="wdb near sm"><i>~</i></span> zit in de andere lettergreep <span class="wdb no sm"><i>✗</i></span> komt niet voor</p>`;
+  let body;
+  if(!wd.done){
+    body = `<form class="tform wdform" id="wdform" autocomplete="off"><input id="wdin" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="bv. lao3shi1" aria-label="Je gok in pinyin"><button class="go" type="submit">Raad</button></form>`
+      + `<div class="wdtones" role="group" aria-label="Toon toevoegen">${["ā","á","ǎ","à"].map((m,k)=>`<button type="button" class="chip" data-wdtone="${k+1}" aria-label="Toon ${k+1}">${k+1} <span>${m}</span></button>`).join("")}</div>`
+      + `<p class="wdmsg" id="wdmsg" aria-live="polite">${wd.msg || `Nog ${left} ${left===1?"poging":"pogingen"}.`}</p>`
+      + (wd.g.length >= WD_HINT ? (wd.hint ? `<p class="wdhintt">Betekenis: <b>${esc(d.nl)}</b></p>` : `<button class="chip" type="button" id="wdhint">Hint: toon de betekenis</button>`) : "");
+  } else {
+    const xp = wd.daily && wd.won ? (WD.days[wd.n]?.xp || 0) : 0;
+    body = `<p class="wdres">${wd.won ? `Geraden in ${wd.g.length} / ${WD_TRIES}!` : "Helaas, niet geraden. Het woord was:"}${xp ? ` <b class="wdxp">+${xp} XP</b>` : ""}</p>`
+      + `<div class="wdans"><div class="hz">${esc(d.hz)}</div><div class="big">${pinC(d.py)}</div><div class="mean">${esc(d.nl)}</div>${sayPair(d)}</div>`
+      + `<div class="saymsg" aria-live="polite"></div>`
+      + `<div class="exnav">${hard.has(d.id) ? `<button class="chip" type="button" disabled>Staat bij je kaarten</button>` : `<button class="chip" type="button" id="wdadd">Voeg toe aan mijn kaarten</button>`}`
+      + (wd.daily ? `<button class="go" type="button" id="wdshare">Delen</button>` : "") + `</div><p class="wdmsg" id="wdmsg" aria-live="polite">${wd.msg || (wd.daily ? "Morgen is er een nieuw woord." : "")}</p>`;
+  }
+  const more = wd.daily ? `<button class="link" type="button" id="wdmore">Oefenen met een ander woord</button>` : `<button class="link" type="button" id="wdmore">Nog een</button> · <button class="link" type="button" id="wdday">Terug naar het woord van vandaag</button>`;
+  EXV.innerHTML = gnav() + `<div class="exbox wdbox">${head}${grid}${body}${legend}<p class="wdmore">${more}</p></div>`;
+  tapHz(EXV);
+}
+// gok nakijken: pinyin -> woord uit CHIN1
+function wdGuess(raw){
+  if(!wd || wd.done) return;
+  let u = String(raw||"").trim().toLowerCase(); if(!u) return;
+  if(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(u)) u = sylInfo(u).map(([b,t])=>b+(t||"")).join("");
+  u = u.replace(/u:|ü/g,"v").replace(/[^a-z0-5]/g,"");
+  const L = wdList(); let hit = null;
+  for(const w of L){ const k = w.re.findIndex(r=>r.test(u)); if(k>=0){ hit = w; break; } }
+  if(!hit){
+    const letters = u.replace(/[0-5]/g,""), n = syls(letters).length;
+    wd.msg = n && n!==2 ? "Typ een woord van 2 lettergrepen, bv. lao3shi1."
+      : L.some(w=>w.letters.includes(letters)) ? "Dat woord staat niet in CHIN1 met die tonen. Kijk de toonnummers na." : "Dat woord staat niet in CHIN1.";
+    wdView(); $("wdin").value = raw; $("wdin").focus(); return;
+  }
+  wd.msg = ""; wd.g.push(hit.S);
+  const won = hit.S.every((s,k)=>s.i===wd.w.S[k].i && s.f===wd.w.S[k].f && s.t===wd.w.S[k].t);
+  if(won || wd.g.length>=WD_TRIES){ wd.done = true; wd.won = won; wdEnd(); }
+  else if(wd.daily) wdSave();
+  playFx(won ? "good" : "none");
+  wdView();
+  if(!wd.done) $("wdin")?.focus({preventScroll:true});
+  else sayAfter(won ? 400 : 0, wd.w.d);
+}
+function wdSave(){
+  const n = wd.n, s = WD.days[n] || (WD.days[n] = {});
+  s.g = wd.g.map(wdKeyOf); s.hint = wd.hint; s.done = wd.done; s.won = wd.won;
+  for(const k of Object.keys(WD.days)) if(+k < n-60) delete WD.days[k];   // alleen de laatste 2 maanden bewaren
+  saveWd();
+}
+function wdEnd(){
+  practiced();
+  if(!wd.daily) return;
+  const n = wd.n, s = WD.days[n] || (WD.days[n] = {});
+  if(wd.won && !s.xp){
+    WD.streak = WD.last===n-1 ? WD.streak+1 : 1; WD.last = n; WD.best = Math.max(WD.best||0, WD.streak);
+    s.xp = 60 - 10*(wd.g.length-1); xpPt = null; xpAdd(s.xp, null);
+  } else if(!wd.won) WD.streak = 0;
+  wdSave();
+}
+function wdShareText(){
+  const sq = {ok:"🟩", near:"🟨", no:"⬜"};
+  return `Woord van de dag #${wd.n} · ${wd.won ? wd.g.length : "X"}/${WD_TRIES}\n`
+    + wd.g.map(G=>wdMark(G, wd.w.S).map(s=>s.map(x=>sq[x]).join("")).join(" ")).join("\n")
+    + `\n${location.origin}${location.pathname.replace(/index\.html$/,"")}#spelen/woord`;
+}
+async function wdShare(){
+  const text = wdShareText(), m = () => $("wdmsg");
+  try{
+    if(matchMedia("(pointer:coarse)").matches && navigator.share){ await navigator.share({text}); return; }
+  }catch(e){ if(e && e.name==="AbortError") return; }
+  try{ await navigator.clipboard.writeText(text); wd.msg = "Gekopieerd. Plak het in een bericht aan je klasgenoten."; }
+  catch(e){ wd.msg = "Kopiëren lukte niet. Neem een schermafdruk van je blokjes."; }
+  const el = m(); if(el) el.textContent = wd.msg;
+}
+// "Voeg toe aan mijn kaarten": bij Moeilijk, en vandaag terug als je hem al aan het leren was
+function wdAdd(){
+  const d = wd.w.d; hard.add(d.id); saveHard();
+  if(srs[d.id]){ srs[d.id].due = Date.now(); saveSrs(); }
+  wd.msg = `Toegevoegd: je oefent ${d.hz} bij Kaarten › Woorden › Moeilijk en bij Vandaag.`; chips(); wdView();
+}
+function wdCardHtml(){
+  const n = wdNo(), s = WD.days[n], alive = wdAlive();
+  const txt = !s || !s.g?.length ? "Raad het woord van vandaag in 6 pogingen." : s.won ? `Geraden in ${s.g.length} / ${WD_TRIES}.` : s.done ? "Vandaag niet geraden. Morgen een nieuw woord." : `Bezig: ${s.g.length} / ${WD_TRIES} pogingen.`;
+  return `<div class="exbox wdcard"><h2>Woord van de dag <small class="wdno">#${n}</small></h2><p>${txt}${alive ? ` Reeks: ${alive} ${alive===1?"dag":"dagen"}.` : ""}</p>`
+    + `<button class="${s?.done ? "chip" : "go"}" type="button" id="wdgo">${s?.done ? "Bekijken" : s?.g?.length ? "Verder spelen" : "Spelen"}</button></div>`;
+}
+// tooncijfer invoegen waar de cursor staat (de knoppen nemen de focus niet af, het toetsenbord blijft open)
+document.addEventListener("pointerdown", e=>{ if(e.target.closest?.("[data-wdtone]")) e.preventDefault(); });
+document.addEventListener("submit", e=>{ if(e.target.id!=="wdform") return; e.preventDefault(); wdGuess($("wdin").value); });
+function wdTone(t){
+  const i = $("wdin"); if(!i) return;
+  const a = i.selectionStart ?? i.value.length, b = i.selectionEnd ?? a;
+  i.value = i.value.slice(0, a) + t + i.value.slice(b); i.focus(); i.setSelectionRange(a+1, a+1);
 }
 function todayView(){
   const t = dayNo(), n = days.day===t ? days.n : 0, g = goal(), alive = days.last>=t-1 ? days.streak : 0;
   const nd = [...DK.c, ...DK.w].filter(isDue).length;
   EXV.innerHTML = `<div class="exbox"><h2>Vandaag</h2><div class="jjrow">${jiaojiao(n>=g ? "win" : n ? "ready" : "tired")}<p>${n>=g ? `Dagdoel gehaald (${n}/${g}). Nog een ronde mag altijd.` : `Nog ${g-n} om je dagdoel te halen (${n}/${g}).`}${alive ? ` Je reeks: ${alive} ${alive===1?"dag":"dagen"} op rij.` : ""}</p></div>`
-    + `<button class="go" type="button" id="exstart">Start</button><p class="hint">${mixCards()+MIX_X} vragen: ${nd ? `${nd} om te herhalen, ` : ""}nieuwe kaarten, tonen, getallen en een zinnetje.</p></div>`
+    + xpBarHtml() + `<button class="go" type="button" id="exstart">Start</button><p class="hint">${mixCards()+MIX_X} vragen: ${nd ? `${nd} om te herhalen, ` : ""}nieuwe kaarten, tonen, getallen en een zinnetje.</p></div>`
+    + wdCardHtml()
     + `<div class="exbox prog2"><h2>Voortgang</h2>${calHtml()}`
     + `${deckSum("c","Tekens")}<details class="pdet"><summary>Per les</summary>${progRows("c", LESC)}</details>`
     + `${deckSum("w","Woorden")}<details class="pdet"><summary>Per thema</summary>${progRows("w", LESW)}</details></div>`;
@@ -4946,7 +5268,7 @@ function geoAnswer(hit){
   if(ex.answered || !(q.t==="waar" || q.t==="hoor") || !hit || hit.sea) return;   // op de zee tikken telt niet
   ex.answered = true; practiced();
   const good = hit.p === q.p, d = q.d;
-  geoLearn(q.p, good); exReview(d, good);
+  geoLearn(q.p, good); exReview(d, good); if(good) xpAdd(10, xpKey(d));
   if(good){ ex.ok++; okShow(); }
   else { ex.wrong.push({q, d, got: hit.p ? `${hit.p.hz} (${hit.p.d.nl})` : `een ander land (${hit.f.properties.name})`}); hard.add(d.id); saveHard(); }
   if(!good) G.mark.set(hit.p ? geoK(hit.p) : hit.f.id, "sel");
@@ -4990,7 +5312,7 @@ function showNext(){
 // alleen in de testmodus (5x op de titel van Opzoeken tikken): testpagina's mogen de app bekijken
 try{ if(localStorage.getItem("hz-test")==="1") window.__hz = s => eval(s); }catch(_){}
 
-const BK_KEYS = ["hz-srs","hz-box","hz-hard","hz-pref","hz-tbest","hz-thist","hz-due","hz-days","hz-gbest","hz-zhard","hz-hist","hz-geok","hz-exam","hz-rbest"];
+const BK_KEYS = ["hz-srs","hz-box","hz-hard","hz-pref","hz-tbest","hz-thist","hz-due","hz-days","hz-gbest","hz-zhard","hz-hist","hz-geok","hz-exam","hz-rbest","hz-xp","hz-wotd"];
 async function backupOut(){
   const m = $("bkmsg"), data = {app:"hanzi-flashcards", v:1, saved:new Date().toISOString(), data:{}};
   for(const k of BK_KEYS){ const v = store.get(k, null); if(v!==null) data.data[k] = v; }
@@ -5020,7 +5342,7 @@ $("bkfile").addEventListener("change", async e=>{
   hard = new Set(store.get("hz-hard",[])); TH = store.get("hz-thist",{});
   srs = srsLoad();   // een oude back-up zonder hz-srs wordt hier omgezet uit hz-box
   days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0}); hist = store.get("hz-hist",{}); zhard = new Set(store.get("hz-zhard",[]));  gknow = store.get("hz-geok",{});
-  st = Object.assign({}, ST_DEF, store.get("hz-pref",{})); gbest = store.get("hz-gbest",{}); xhist = store.get("hz-exam",[]); rbest = store.get("hz-rbest",0);
+  st = Object.assign({}, ST_DEF, store.get("hz-pref",{})); gbest = store.get("hz-gbest",{}); xhist = store.get("hz-exam",[]); rbest = store.get("hz-rbest",0); XP = xpLoad(); xpPend = 0; WD = store.get("hz-wotd",null) || {days:{}, streak:0, best:0, last:0}; wd = null;
   applyTheme(); applyLook(); applyLite(); showStreak();
   if(!DK[st.deck]) st.deck = "c"; D = DK[st.deck];
   if(st.les!=="all" && st.les!=="hard" && st.les!=="due" && !D.some(d=>d.les===st.les)) st.les = "all";

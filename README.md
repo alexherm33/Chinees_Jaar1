@@ -11,7 +11,16 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen, Oefenbl
   en een grammaticazinnetje. Daaronder je
   **Voortgang**: een kalender van 12 weken (hoe donkerder, hoe meer je die dag oefende; hij
   begint te tellen vanaf deze versie) en per les hoeveel kaarten je kent. Tik op een les om
-  die kaarten te openen.
+  die kaarten te openen. Bovenaan je **level** met een XP-balk, en een kaart **Woord van de dag**.
+- **XP en levels**: een juist antwoord geeft 10 XP; Typen, zelf een teken tekenen (hoogstens 2 fouten) en spreken
+  (Rollenspel, uitspraak controleren op een kaart) 15 XP; het Examen 20 XP per juiste vraag bij het inleveren. Een fout
+  geeft 0, er gaat nooit iets af. Dagdoel gehaald: 50 XP plus 5 per dag van je reeks (hoogstens 50 extra). Dezelfde kaart
+  of vraag geeft hoogstens 3 keer XP per dag. Level n naar n+1 kost 100 + 50·(n−1) XP. Titels: Lv 1 新手 Beginner,
+  Lv 5 学生 Student, Lv 10 熊猫 Panda, Lv 15 龙 Draak, Lv 20 大师 Meester, Lv 25 宗师 Grootmeester, Lv 30 传奇 Legende.
+  Bij een juist antwoord stijgt even *+10 XP* op (niet bij Minder beweging of in de lichte modus); bij een nieuw level
+  komt een venster met Jiaojiao, na het eindscherm als je midden in een oefening zat. Elke 5 levels krijgt Jiaojiao
+  iets extra (strohoed, eetstokjes, cape, kroon, gouden hoofdband), te kiezen bij Instellingen › **Jij**. Wie de app al
+  gebruikte, begint met 10 XP per gekende kaart. Alles staat in `hz-xp` en gaat mee in de back-up.
 - **Kaarten**: flashcards per les of thema. Na het omdraaien kies je *Nog niet*, *Bijna*, *Ken ik*
   of *Makkelijk* (toetsen 1 tot 4); onder elke knop staat wanneer de kaart dan terugkomt
   (bv. 10 min, 1 d, 3 d, 16 d; elke knop geeft altijd een ander moment). Het herhalen werkt met **FSRS-5**: per kaart onthoudt de app hoe stabiel
@@ -101,6 +110,14 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen, Oefenbl
   *Oefen je fouten*. Het record blijft bewaard. Producten en de 80 vaste bestellingen staan in
   `site/data/restaurant.json` (gemaakt met `node tools/make_restaurant.js`); GitHub neemt ze op als
   `audio/r-<id>.mp3` (en `-slow`). Die opnames bewaart de app de eerste keer dat je speelt, voor offline.
+- **Woord van de dag** (`#spelen/woord`, ook als kaart bij Vandaag): elke dag één woord van 2 lettergrepen uit
+  CHIN1, voor iedereen hetzelfde (gekozen uit de datum en een vaste husseling van de woordenlijst). Je hebt 6 pogingen
+  en typt pinyin met toonnummers of toontekens (op een gsm ook knoppen 1 tot 4). Alleen woorden uit CHIN1 tellen. Per
+  lettergreep 3 blokjes: beginklank, slotklank en toon (neutraal = 5); groen ✓ = juist op die lettergreep, geel ~ = zit
+  in de andere lettergreep, grijs ✗ = komt niet voor. Na 3 pogingen een hint (de betekenis). Op het einde het woord met
+  uitspraak en betekenis, *Voeg toe aan mijn kaarten* (bij Moeilijk) en *Delen* (bv. `Woord van de dag #12 · 3/6` met
+  de gekleurde blokjes, zonder het antwoord). Een eigen reeks; 60 XP min 10 per extra poging. *Oefenen met een ander
+  woord* geeft willekeurige woorden, zonder reeks of XP. Opslag: `hz-wotd` (gaat mee in de back-up).
 - **Opzoeken**: kies de taal waarin je zoekt.
   - *Chinees*: zeg een woord of zinnetje (of typ/plak tekens) en je krijgt de tekens, de
     pinyin en de betekenis (Engels), met een knop om het te horen. Je kunt ook pinyin typen,
@@ -233,6 +250,13 @@ test, dan gaat er niets online en blijft de vorige versie staan. De test kijkt o
 - de pagina laadt zonder fouten, en elk tabblad en onderdeel inhoud toont;
 - elke oefening (Vandaag, Toets, Luisteren, Typen, Getallen, Grammatica, Memory, Zinpuzzel, Wereld,
   Bouw het teken, ook met Woorden, Restaurant) tot het eindscherm loopt;
+- XP klopt (juist 10, fout 0, Typen 15, max. 3 keer per kaart per dag, dagdoel 50 plus reeksbonus tot 50), de levels
+  en het venster bij een nieuw level met de strohoed, de kaart Jij bij Instellingen, de *+10* (niet bij Minder beweging)
+  en 10 XP per gekende kaart voor wie de app al gebruikte. Elke andere test zet `hz-xp` op "al gevierd", zodat er geen
+  venster midden in een test opent;
+- Woord van de dag: hetzelfde woord in een andere browser, alleen CHIN1-woorden, de kleuren en symbolen per blokje,
+  de hint na 3 pogingen (ook na herladen), winnen met toontekens (XP en reeks), delen zonder het antwoord, Voeg toe,
+  Nog een zonder XP, verliezen na 6 pogingen, en dat alles op 375 px past;
 - het Examen elk soort vraag toont en juist rekent (ook een getekend teken), eerst vraagt of je wilt
   inleveren als er nog vragen open zijn, 20 / 20 geeft, de score bewaart en vanzelf inlevert als de tijd op is;
   dat niet beantwoorde vragen apart staan (niet bij de fouten, niet bij het herhalen) en dat er nooit twee keer
@@ -294,7 +318,7 @@ Zie je toch de oude versie, sluit de app dan helemaal af en open ze opnieuw.
 Bij Instellingen staat **Versie**: het nummer van de publicatie, met de datum en het uur
 (GitHub vult dat zelf in, bv. `57 (04-12-2026 21:30)`). Zo zie je of je klasgenoten de nieuwste versie hebben.
 Lokaal geopend staat er *lokaal (nog niet gepubliceerd)*.
-Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v8`, dan `v9`).
+Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v9`, dan `v10`).
 De lettertypes neemt de service worker zelf uit `fonts/fonts.css`: daarvoor hoeft niets te veranderen.
 Verander je een bestaande opname (ander teken in `tools/speak.json`), zet die dan in
 `AUDIO_STALE` in `site/sw.js`: zo gooit de app de oude opname meteen weg. GitHub maakt

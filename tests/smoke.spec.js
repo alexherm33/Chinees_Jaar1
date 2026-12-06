@@ -20,6 +20,8 @@ test.beforeEach(async ({ page }) => {
       localStorage.setItem("hz-test", "1"); // window.__hz: de test mag de app bekijken
       // Lichte modus: geen vraag "Gaat het traag?" (de testcomputer kan traag zijn) ...
       if (!localStorage.getItem("hz-liteask")) localStorage.setItem("hz-liteask", "no");
+      // ... en geen venster "Level omhoog" midden in een andere test (de XP-tests zetten dit zelf terug)
+      if (!localStorage.getItem("hz-xp")) localStorage.setItem("hz-xp", JSON.stringify({ xp: 0, day: -1, per: {}, shown: 999, acc: "" }));
     } catch (e) {}
     // ... en een gewoon toestel (geen databesparing, genoeg geheugen), zodat Automatisch = uit, ook op de server van GitHub.
     // Een test kan dit daarna met een eigen addInitScript veranderen (configurable).
@@ -140,7 +142,7 @@ test("elk tabblad en onderdeel toont inhoud", async ({ page }) => {
   const SUB = [
     ["oef", "data-view", [["cards", "Kaarten"], ["test", "Toets"], ["listen", "Luisteren"], ["tones", "Tonen"], ["type", "Typen"], ["num", "Getallen"], ["print", "Oefenblad"], ["exam", "Examen"]]],
     ["zin", "data-zview", [["read", "Lezen"], ["role", "Rollenspel"], ["gram", "Grammatica"]]],
-    ["spel", "data-gview", [["mem", "Memory"], ["puz", "Zinpuzzel"], ["geo", "Wereld"], ["bouw", "Bouw het teken"], ["rest", "Restaurant"]]],
+    ["spel", "data-gview", [["woord", "Woord van de dag"], ["mem", "Memory"], ["puz", "Zinpuzzel"], ["geo", "Wereld"], ["bouw", "Bouw het teken"], ["rest", "Restaurant"]]],
   ];
   for (const [k, attr, subs] of SUB) {
     await tab(page, k);
@@ -1553,4 +1555,196 @@ test("Grammatica: 没有 (niet hebben) met uitleg, voorbeeldzinnen en oefenvrage
   const qs = await page.evaluate(() => JSON.parse(window.__hz(`JSON.stringify(gramQs().filter(q=>q.w==="没有").map(q=>[q.blank, q.alt]))`)));
   expect(qs.length).toBe(3);
   for (const [blank, alt] of qs) { expect(blank).toContain("＿＿"); expect(alt).toContain("不有"); }
+});
+
+// ---------- XP en levels ----------
+// eenmalig (per tab) een eigen XP-stand zetten, ook als de pagina daarna herlaadt
+const xpStart = (page, val) => page.addInitScript((v) => {
+  if (sessionStorage.getItem("xpset")) return; sessionStorage.setItem("xpset", "1");
+  if (v === null) localStorage.removeItem("hz-xp"); else localStorage.setItem("hz-xp", JSON.stringify(v));
+}, val);
+const hzv = (page, s) => page.evaluate((s) => window.__hz(s), s);
+
+test("XP: juist +10, fout 0, Typen +15, max. 3 keer per kaart per dag, dagdoel +50 met reeksbonus, levels, level omhoog met Jiaojiao en extraatje", async ({ page }) => {
+  await xpStart(page, { xp: 0, day: -1, per: {}, shown: 1, acc: "" });
+  await open(page);
+  await expect(page.locator("#v-ex [data-xpbar]")).toContainText("Lv 1");
+  await expect(page.locator("#v-ex [data-xpbar]")).toContainText("0 / 100 XP");
+  // Toets: één juist, één fout
+  await tab(page, "oef");
+  await page.locator('#subnav [data-view="test"]').click();
+  await exv(page).locator("#exstart").click();
+  const right = () => hzv(page, "ex.items[ex.i].opts.indexOf(ex.items[ex.i].ans)");
+  await exv(page).locator(`.opt[data-opt="${await right()}"]`).click();
+  expect(await hzv(page, "XP.xp")).toBe(10);
+  await exv(page).locator("#exnext").click();
+  const wrong = ((await right()) + 1) % 4;
+  await exv(page).locator(`.opt[data-opt="${wrong}"]`).click();
+  expect(await hzv(page, "XP.xp"), "fout = 0, er gaat niets af").toBe(10);
+  // Typen: +15
+  await page.locator('#subnav [data-view="type"]').click();
+  await exv(page).locator("#exstart").click();
+  await exv(page).locator("#pyin").fill(await hzv(page, "numbered(pyVariants(ex.items[ex.i].d.py)[0])"));
+  await exv(page).locator("#pyin").press("Enter");
+  expect(await hzv(page, "XP.xp")).toBe(25);
+  // dezelfde kaart hoogstens 3 keer per dag
+  expect(await hzv(page, `[xpAdd(10,"c-x"), xpAdd(10,"c-x"), xpAdd(10,"c-x"), xpAdd(10,"c-x")]`)).toEqual([10, 10, 10, 0]);
+  // dagdoel: +50 en 5 per dag van de reeks (reeks wordt 4: +20)
+  expect(await hzv(page, "stopEx(); days = {last:dayNo()-1, streak:3, day:dayNo(), n:goal()-1}; const a0 = XP.xp; practiced(); XP.xp - a0")).toBe(70);
+  expect(await hzv(page, "days = {last:dayNo()-1, streak:20, day:dayNo(), n:goal()-1}; const a1 = XP.xp; practiced(); XP.xp - a1"), "reeksbonus hoogstens 50").toBe(100);
+  // levels: 100, 150, 200 ... XP per level
+  expect(await hzv(page, "[xpLevel(99).L, xpLevel(100).L, xpLevel(249).L, xpLevel(250).L, xpLevel(700).L, xpNeed(1), xpNeed(5)]")).toEqual([1, 2, 2, 3, 5, 100, 300]);
+  // level 5: venster met Jiaojiao, titel en de strohoed
+  await hzv(page, `stopEx(); XP.xp = 695; XP.shown = 4; XP.per = {}; xpAdd(10, "lv")`);
+  const dlg = page.locator("#lvdlg");
+  await expect(dlg).toBeVisible();
+  await expect(dlg).toContainText("Level 5!");
+  await expect(dlg).toContainText("学生 Student");
+  await expect(dlg).toContainText("strohoed");
+  await expect(dlg.locator(".jj svg .jjx")).toHaveCount(1);
+  await dlg.locator("#lvok").click();
+  await expect(dlg).toBeHidden();
+  expect(await hzv(page, "[XP.acc, XP.shown]")).toEqual(["hat", 5]);
+  // Instellingen › Jij: balk, gekozen extraatje, de volgende nog op slot; Niets doet de hoed af
+  await page.locator("#setbtn").click();
+  const jij = page.locator("#jij");
+  await expect(jij).toContainText("Lv 5");
+  await expect(jij.locator('[data-set="acc"][data-v="hat"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(jij.getByRole("button", { name: "Eetstokjes (Lv 10)" })).toBeDisabled();
+  await jij.locator('[data-set="acc"][data-v=""]').click();
+  expect(await hzv(page, "XP.acc")).toBe("");
+  await expect(page.locator("#jij .jj .jjx")).toHaveCount(0);
+  // back-up neemt hz-xp mee
+  expect(await hzv(page, "BK_KEYS.includes('hz-xp') && BK_KEYS.includes('hz-wotd')")).toBe(true);
+});
+
+test("XP: +10 stijgt op bij een juist antwoord, niet bij Minder beweging of in de lichte modus; bestaande gebruiker krijgt 10 XP per gekende kaart", async ({ page }) => {
+  await xpStart(page, null);
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("srsset")) return; sessionStorage.setItem("srsset", "1");
+    const c = { due: Date.now() + 864e5 * 40, s: 30, d: 5, reps: 4, lapses: 0, last: Date.now() };
+    localStorage.setItem("hz-srs", JSON.stringify({ 1: c, 2: c, 3: c, 4: { ...c, s: 3 } }));
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await open(page);
+  expect(await hzv(page, "[XP.xp, XP.shown]"), "3 gekende kaarten = 30 XP, geen feestje").toEqual([30, 1]);
+  await tab(page, "oef");
+  await page.locator('#subnav [data-view="test"]').click();
+  await exv(page).locator("#exstart").click();
+  const k = await hzv(page, "ex.items[ex.i].opts.indexOf(ex.items[ex.i].ans)");
+  await exv(page).locator(`.opt[data-opt="${k}"]`).click();
+  await expect(page.locator(".xpfly")).toHaveText("+10 XP");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await exv(page).locator("#exnext").click();
+  await page.waitForTimeout(1100);
+  const k2 = await hzv(page, "ex.items[ex.i].opts.indexOf(ex.items[ex.i].ans)");
+  await exv(page).locator(`.opt[data-opt="${k2}"]`).click();
+  await page.waitForTimeout(100);
+  await expect(page.locator(".xpfly")).toHaveCount(0);
+  expect(await hzv(page, "XP.xp")).toBe(50);
+});
+
+// ---------- Woord van de dag ----------
+test("Woord van de dag: elke dag hetzelfde woord, alleen CHIN1-woorden, blokjes per lettergreep, hint na 3, winnen met XP en reeks, delen zonder antwoord, Nog een", async ({ page, browser }) => {
+  await xpStart(page, { xp: 0, day: -1, per: {}, shown: 999, acc: "" });
+  await page.addInitScript(() => {
+    window.__copied = null;
+    try { Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { window.__copied = t; } }, configurable: true }); } catch (e) {}
+    // op een gsm opent Delen het deelmenu van het toestel (navigator.share), op de computer wordt het gekopieerd
+    navigator.share = async (d) => { window.__copied = d.text; };
+  });
+  await page.setViewportSize({ width: 375, height: 800 });
+  await open(page);
+  // kaart op Vandaag
+  await expect(exv(page).locator(".wdcard")).toContainText("Woord van de dag");
+  await exv(page).locator("#wdgo").click();
+  await expect(page).toHaveURL(/#spelen\/woord$/);
+  const ans = await hzv(page, "wdKeyOf(wdOfDay(wdNo()).S)");
+  const A = await hzv(page, "JSON.stringify(wdOfDay(wdNo()).S)").then(JSON.parse);
+  // hetzelfde woord op een ander toestel (nieuwe browser, niets bewaard)
+  const ctx2 = await browser.newContext(); const p2 = await ctx2.newPage();
+  await p2.addInitScript(() => { localStorage.setItem("hz-test", "1"); localStorage.setItem("hz-intro", "1"); });
+  await p2.goto("http://localhost:8080/");
+  await expect(p2.locator("#tabs [data-tab]")).toHaveCount(5);
+  expect(await p2.evaluate(() => window.__hz("wdKeyOf(wdOfDay(wdNo()).S)"))).toBe(ans);
+  await ctx2.close();
+  // een vaste husseling: elk woord één keer per ronde
+  expect(await hzv(page, "const pp = wdPerm(wdList().length); new Set(pp).size === pp.length && wdList().length > 50")).toBe(true);
+  // geen CHIN1-woord, of geen 2 lettergrepen
+  const inp = exv(page).locator("#wdin");
+  await inp.fill("xxx1yyy2"); await inp.press("Enter");
+  await expect(exv(page).locator("#wdmsg")).toContainText("staat niet in CHIN1");
+  await inp.fill("ni3"); await inp.press("Enter");
+  await expect(exv(page).locator("#wdmsg")).toContainText("2 lettergrepen");
+  expect(await hzv(page, "wd.g.length")).toBe(0);
+  // toonknoppen zetten een cijfer waar de cursor staat
+  await inp.fill("lao"); await exv(page).locator('[data-wdtone="3"]').click();
+  await expect(inp).toHaveValue("lao3");
+  // 3 foute gokken (andere woorden), met de kleuren zelf nagerekend
+  const others = (await hzv(page, `JSON.stringify(wdList().map(w=>[wdKeyOf(w.S), w.S]).filter(x=>x[0]!==wdKeyOf(wdOfDay(wdNo()).S)))`).then(JSON.parse)).slice(0, 3);
+  const exp = (G) => G.map((g, k) => ["i", "f", "t"].map((p) => g[p] === A[k][p] ? "ok" : (g[p] === A[1 - k][p] && G[1 - k][p] !== A[1 - k][p] ? "near" : "no")));
+  for (let r = 0; r < 3; r++) {
+    await inp.fill(others[r][0]); await inp.press("Enter");
+    const row = exv(page).locator(".wdgrid .wdrow:not(.wdlab)").nth(r);
+    const got = await row.locator(".wdb").evaluateAll((bs) => bs.map((b) => ["ok", "near", "no"].find((c) => b.classList.contains(c))));
+    expect(got, `rij ${r + 1}`).toEqual(exp(others[r][1]).flat());
+    // symbool voor kleurenblinden
+    const sym = await row.locator(".wdb i").allInnerTexts();
+    expect(sym).toEqual(got.map((c) => ({ ok: "✓", near: "~", no: "✗" })[c]));
+  }
+  // hint na 3 pogingen; blijft na herladen
+  await exv(page).locator("#wdhint").click();
+  const nl = await hzv(page, "wd.w.d.nl");
+  await expect(exv(page).locator(".wdhintt")).toContainText(nl);
+  await page.reload();
+  await expect(exv(page).locator(".wdgrid .wdrow:not(.wdlab) .wdb.ok, .wdgrid .wdrow:not(.wdlab) .wdb.near, .wdgrid .wdrow:not(.wdlab) .wdb.no")).toHaveCount(18);
+  await expect(exv(page).locator(".wdhintt")).toBeVisible();
+  // raden met toontekens in de 4e poging: 60 - 30 = 30 XP, reeks 1
+  const marks = await hzv(page, "wdOfDay(wdNo()).d.py.split('/')[0]");
+  await exv(page).locator("#wdin").fill(marks); await exv(page).locator("#wdin").press("Enter");
+  await expect(exv(page).locator(".wdres")).toContainText("Geraden in 4 / 6");
+  await expect(exv(page).locator(".wdres")).toContainText("+30 XP");
+  expect(await hzv(page, "[XP.xp, WD.streak, wdAlive()]"), "alleen de XP van het woord: 60 - 3 x 10").toEqual([30, 1, 1]);
+  // delen: nummer, 4/6, 4 rijen blokjes, niet het antwoord
+  await exv(page).locator("#wdshare").click();
+  await expect.poll(() => page.evaluate(() => window.__copied)).not.toBeNull();
+  const txt = await page.evaluate(() => window.__copied);
+  expect(txt).toMatch(/^Woord van de dag #\d+ · 4\/6\n/);
+  expect(txt.split("\n").filter((l) => /🟩|🟨|⬜/.test(l))).toHaveLength(4);
+  const w = await hzv(page, "JSON.stringify([wd.w.d.hz, wd.w.d.py])").then(JSON.parse);
+  expect(txt).not.toContain(w[0]); expect(txt).not.toContain(w[1]);
+  // voeg toe aan mijn kaarten
+  await exv(page).locator("#wdadd").click();
+  expect(await hzv(page, "hard.has(wd.w.d.id)")).toBe(true);
+  await expect(exv(page).getByRole("button", { name: "Staat bij je kaarten" })).toBeDisabled();
+  // Vandaag-kaart
+  await tab(page, "today");
+  await expect(exv(page).locator(".wdcard")).toContainText("Geraden in 4 / 6");
+  await expect(exv(page).locator(".wdcard")).toContainText("Reeks: 1 dag");
+  // Nog een: geen XP, geen reeks
+  await exv(page).locator("#wdgo").click();
+  await exv(page).locator("#wdmore").click();
+  await expect(exv(page).locator("h2")).toContainText("Oefenwoord");
+  const xp0 = await hzv(page, "XP.xp");
+  await exv(page).locator("#wdin").fill(await hzv(page, "wdKeyOf(wd.w.S)")); await exv(page).locator("#wdin").press("Enter");
+  await expect(exv(page).locator(".wdres")).toContainText("Geraden in 1 / 6");
+  expect(await hzv(page, "[XP.xp - " + xp0 + ", WD.streak]")).toEqual([0, 1]);
+  // past op 375 px
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("Woord van de dag: 6 keer fout = niet geraden, reeks terug naar 0, het woord met uitspraak en betekenis", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("wdset")) return; sessionStorage.setItem("wdset", "1");
+    localStorage.setItem("hz-wotd", JSON.stringify({ days: {}, streak: 5, best: 5, last: 0 }));
+  });
+  await page.goto("/#spelen/woord");
+  await expect(exv(page).locator("#wdin")).toBeVisible();
+  await page.evaluate(() => window.__hz("WD.last = wdNo()-1; saveWd()"));
+  const others = await page.evaluate(() => JSON.parse(window.__hz(`JSON.stringify(wdList().map(w=>wdKeyOf(w.S)).filter(k=>k!==wdKeyOf(wdOfDay(wdNo()).S)).slice(0,6))`)));
+  for (const k of others) { await exv(page).locator("#wdin").fill(k); await exv(page).locator("#wdin").press("Enter"); }
+  await expect(exv(page).locator(".wdres")).toContainText("niet geraden");
+  await expect(exv(page).locator(".wdans .hz")).toHaveText(await page.evaluate(() => window.__hz("wdOfDay(wdNo()).d.hz")));
+  await expect(exv(page).locator(".wdans [data-say]").first()).toBeVisible();
+  expect(await page.evaluate(() => window.__hz("[WD.streak, WD.best, XP.xp]"))).toEqual([0, 5, 0]);
 });
