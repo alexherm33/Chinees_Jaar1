@@ -1467,3 +1467,72 @@ test("Oefenblad op het scherm: met pen of muis in de vakjes schrijven, vinger sc
   await exv(page).locator('[data-pmode="paper"]').click();
   await expect(exv(page).locator("#doprint")).toBeVisible();
 });
+
+test("gsm: tabbalk weg zolang het toetsenbord open is, terug als je het sluit (ook als het vakje gekozen blijft, zoals met de terugknop op Android)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  // het toetsenbord nabootsen: de zichtbare hoogte (visualViewport) wordt kleiner
+  await page.addInitScript(() => {
+    let h = null;
+    Object.defineProperty(VisualViewport.prototype, "height", { get() { return h ?? window.innerHeight; }, configurable: true });
+    window.__kbd = (open) => { h = open ? 380 : null; window.visualViewport.dispatchEvent(new Event("resize")); };
+  });
+  await open(page);
+  await tab(page, "oef");
+  await page.locator('#subnav [data-view="type"]').click();
+  await exv(page).locator("#exstart").click();
+  const tabs = page.locator("#tabs");
+  await exv(page).locator("#pyin").focus();
+  await expect(tabs).toBeVisible();                    // gekozen, maar nog geen toetsenbord
+  await page.evaluate(() => window.__kbd(true));
+  await expect(tabs).toBeHidden();
+  await page.evaluate(() => window.__kbd(false));      // toetsenbord dicht, vakje nog gekozen
+  await expect(exv(page).locator("#pyin")).toBeFocused();
+  await expect(tabs).toBeVisible();
+  await tab(page, "today");
+  await expectContent(page, "Vandaag");
+});
+
+test("Back-up maken en terugzetten: voortgang, examens en restaurantrecord komen terug", async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    localStorage.setItem("hz-exam", JSON.stringify([{ t: Date.now(), s: 17, n: 20 }]));
+    localStorage.setItem("hz-rbest", "42");
+    localStorage.setItem("hz-srs", JSON.stringify({ "c-1": { due: Date.now() + 864e5 * 30, s: 30, d: 5, reps: 3, lapses: 0, last: Date.now() } }));
+  });
+  await page.reload();
+  await page.locator("#setbtn").click();
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("#bkout").click()]);
+  const file = await dl.path();
+  const data = JSON.parse(fs.readFileSync(file, "utf8")).data;
+  expect(data["hz-exam"][0].s).toBe(17);
+  expect(data["hz-rbest"]).toBe(42);
+  // alles wissen en terugzetten
+  await page.evaluate(() => { for (const k of ["hz-exam", "hz-rbest", "hz-srs"]) localStorage.removeItem(k); });
+  page.once("dialog", (d) => d.accept());
+  await page.locator("#bkfile").setInputFiles(file);
+  await expect(page.locator("#bkmsg")).toContainText("teruggezet");
+  expect(await page.evaluate(() => [JSON.parse(localStorage.getItem("hz-exam"))[0].s, +localStorage.getItem("hz-rbest"), !!JSON.parse(localStorage.getItem("hz-srs"))["c-1"]])).toEqual([17, 42, true]);
+  // ook meteen in de app, zonder herladen
+  expect(await page.evaluate(() => window.__hz("[xhist[0].s, rbest]"))).toEqual([17, 42]);
+});
+
+test("offline: na één bezoek opent de app zonder internet, met kaarten en oefeningen", async ({ page, context }) => {
+  await open(page);
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload();                       // nu onder de service worker
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await page.waitForTimeout(1500);           // lettertypes en strokes.json bewaren
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator("#tabs [data-tab]")).toHaveCount(5);
+  await expectContent(page, "Vandaag offline");
+  await tab(page, "oef");
+  await page.locator('#subnav [data-view="cards"]').click();
+  await page.locator("#card").click();
+  await expect(page.locator("#hw svg").first()).toBeVisible();   // trekvolgorde uit de bewaarde strokes.json
+  await page.locator('#subnav [data-view="test"]').click();
+  await exv(page).locator("#exstart").click();
+  await exv(page).locator(".opt").first().click();
+  await expect(exv(page).locator("#fb")).not.toBeEmpty();
+  await context.setOffline(false);
+});

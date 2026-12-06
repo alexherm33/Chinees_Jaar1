@@ -156,7 +156,7 @@ Met het tandwieltje bovenaan open je de **Instellingen**: licht of donker, de **
 en op de wereldbol, ook als het daar aan staat; bij de antwoorden en in Opzoeken blijft ze staan),
 **Grootte tekens** (80 tot 140 %, voor alle Chinese tekst behalve het oefenrooster op de kaart),
 **geluidseffecten** (een zacht geluidje bij juist, fout en als je klaar bent; niet bij Luisteren,
-Tonen en het Rollenspel) en op een iPhone hoe het inspreken gaat. Daar staan ook de **back-up** (een klein
+Tonen en het Rollenspel) en op een iPhone hoe het inspreken gaat. Daar staan ook de **back-up** (je kaarten, records, examens en instellingen in een klein
 `.json`-bestand dat je op een ander toestel terugzet), alle audio offline bewaren,
 voortgang wissen en de versie. Voortgang staat alleen in de browser.
 
@@ -294,7 +294,7 @@ Zie je toch de oude versie, sluit de app dan helemaal af en open ze opnieuw.
 Bij Instellingen staat **Versie**: het nummer van de publicatie, met de datum en het uur
 (GitHub vult dat zelf in, bv. `57 (04-12-2026 21:30)`). Zo zie je of je klasgenoten de nieuwste versie hebben.
 Lokaal geopend staat er *lokaal (nog niet gepubliceerd)*.
-Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v6`, dan `v7`).
+Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v7`, dan `v8`).
 De lettertypes neemt de service worker zelf uit `fonts/fonts.css`: daarvoor hoeft niets te veranderen.
 Verander je een bestaande opname (ander teken in `tools/speak.json`), zet die dan in
 `AUDIO_STALE` in `site/sw.js`: zo gooit de app de oude opname meteen weg. GitHub maakt

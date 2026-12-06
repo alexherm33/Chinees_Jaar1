@@ -1675,8 +1675,20 @@ $("q").addEventListener("input", list);
 // grote schermen: lijst met alle kaarten meteen open; gsm: dicht (minder scrollen)
 if(!phone()) $("alldet").open = true;
 // gsm: als het toetsenbord open is, de tabbalk onderaan verbergen (anders neemt hij de helft van het scherm)
-document.addEventListener("focusin", e=>{ if(e.target.matches("input:not([type=file]),textarea")) document.body.classList.add("kb"); });
-document.addEventListener("focusout", ()=>setTimeout(()=>{ if(!document.activeElement?.matches?.("input,textarea")) document.body.classList.remove("kb"); }, 50));
+// Toetsenbord open (gsm): de tabbalk onderaan verbergen. Alleen zolang het toetsenbord echt open is: op Android
+// sluit je het met de terugknop terwijl het vakje gekozen blijft, en dan moet de tabbalk terugkomen.
+// Open = een tekstvak heeft de focus en het zichtbare deel van het scherm is flink kleiner dan zonder toetsenbord.
+let vvMax = 0;
+function kbSync(){
+  const vv = window.visualViewport, h = vv ? vv.height * (vv.scale || 1) : innerHeight;
+  vvMax = Math.max(vvMax, h);
+  const f = !!document.activeElement?.matches?.("input:not([type=file]),textarea");
+  document.body.classList.toggle("kb", f && (!vv || h < vvMax * .8));
+}
+document.addEventListener("focusin", kbSync);
+document.addEventListener("focusout", ()=>setTimeout(kbSync, 50));
+window.visualViewport?.addEventListener("resize", kbSync);
+addEventListener("orientationchange", ()=>{ vvMax = 0; setTimeout(kbSync, 300); });
 $("q").addEventListener("keydown", e=>{ if(e.key==="Escape"){ e.target.value=""; list(); } });
 // knoppen op de kaart (luisteren, opnemen, trekvolgorde ...) draaien hem niet om; na vegen ook niet
 $("card").addEventListener("click",e=>{ if(swBusy(e.target)||e.target.closest(".sw,.sayrow")||Date.now()-swClick<400) return; e.stopPropagation(); flip(); });
@@ -4967,7 +4979,7 @@ function showNext(){
 // alleen in de testmodus (5x op de titel van Opzoeken tikken): testpagina's mogen de app bekijken
 try{ if(localStorage.getItem("hz-test")==="1") window.__hz = s => eval(s); }catch(_){}
 
-const BK_KEYS = ["hz-srs","hz-box","hz-hard","hz-pref","hz-tbest","hz-thist","hz-due","hz-days","hz-gbest","hz-zhard","hz-hist","hz-geok"];
+const BK_KEYS = ["hz-srs","hz-box","hz-hard","hz-pref","hz-tbest","hz-thist","hz-due","hz-days","hz-gbest","hz-zhard","hz-hist","hz-geok","hz-exam","hz-rbest"];
 async function backupOut(){
   const m = $("bkmsg"), data = {app:"hanzi-flashcards", v:1, saved:new Date().toISOString(), data:{}};
   for(const k of BK_KEYS){ const v = store.get(k, null); if(v!==null) data.data[k] = v; }
@@ -4997,7 +5009,7 @@ $("bkfile").addEventListener("change", async e=>{
   hard = new Set(store.get("hz-hard",[])); TH = store.get("hz-thist",{});
   srs = srsLoad();   // een oude back-up zonder hz-srs wordt hier omgezet uit hz-box
   days = store.get("hz-days",{last:-1,streak:0,day:-1,n:0}); hist = store.get("hz-hist",{}); zhard = new Set(store.get("hz-zhard",[]));  gknow = store.get("hz-geok",{});
-  st = Object.assign({}, ST_DEF, store.get("hz-pref",{})); gbest = store.get("hz-gbest",{});
+  st = Object.assign({}, ST_DEF, store.get("hz-pref",{})); gbest = store.get("hz-gbest",{}); xhist = store.get("hz-exam",[]); rbest = store.get("hz-rbest",0);
   applyTheme(); applyLook(); applyLite(); showStreak();
   if(!DK[st.deck]) st.deck = "c"; D = DK[st.deck];
   if(st.les!=="all" && st.les!=="hard" && st.les!=="due" && !D.some(d=>d.les===st.les)) st.les = "all";
