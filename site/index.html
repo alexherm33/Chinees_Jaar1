@@ -1581,11 +1581,19 @@ function msg(t){const m=$("swmsg"); if(m) m.textContent=t}
 // sneller op een tragere gsm of tablet. hw() maakt hem meteen als je hem al eerder nodig hebt.
 let wLazy = false, wTok = 0;
 function mkWriterSoon(){ W = null; wLazy = true; const t = ++wTok; requestAnimationFrame(()=>setTimeout(()=>{ if(t===wTok && wLazy){ wLazy = false; mkWriter(); } }, 0)); }
+let wRO = null;
+function wWait(cell){
+  if(wRO || !window.ResizeObserver) return;
+  wRO = new ResizeObserver(()=>{ const c = $("bcell"); if(!c || c.clientWidth < 24) return; wRO.disconnect(); wRO = null; if(wLazy) mkWriter(); });
+  wRO.observe(cell);
+}
 function hw(){ if(wLazy){ wLazy = false; mkWriter(); } return W; }
 function mkWriter(){
   W=null; wLazy=false; const c=cur&&sc(cur); if(!c||!window.HanziWriter) return;
   $("hw").innerHTML="";
-  const cell=$("bcell"), size=cell.clientWidth-4, ink=getComputedStyle(cell).color, red=getComputedStyle(cell).borderTopColor;
+  const cell=$("bcell");
+  if(cell.clientWidth < 24){ wLazy = true; wWait(cell); return; }   // verborgen: pas maken als het vak een maat heeft
+  const size=cell.clientWidth-4, ink=getComputedStyle(cell).color, red=getComputedStyle(cell).borderTopColor;
   try{
     W=HanziWriter.create($("hw"),c,{width:size,height:size,padding:Math.round(size*.07),showOutline:true,showCharacter:true,strokeColor:ink,radicalColor:red,outlineColor:"rgba(140,120,115,.28)",highlightColor:red,drawingColor:ink,drawingWidth:Math.max(6,size/22),strokeAnimationSpeed:1.1,delayBetweenStrokes:220,charDataLoader:(ch,done)=>done(S[ch])});
     cell.classList.add("live");
@@ -1616,7 +1624,7 @@ function quiz(){
   W.quiz({showHintAfterMisses:3,
     onCorrectStroke:s=>msg(s.strokesRemaining?`Goed! Trek ${s.strokeNum+2} van ${s.strokeNum+1+s.strokesRemaining}`:""),
     onMistake:s=>msg(s.mistakesOnStroke>=3?"Volg de hint die oplicht":"Niet helemaal, probeer die trek opnieuw"),
-    onComplete:s=>{ if(s.totalMistakes<=X_DRAW_MAX) xpAdd(15, d0.id); msg(s.totalMistakes?`Klaar, met ${s.totalMistakes} ${s.totalMistakes===1?"fout":"fouten"}`:"Perfect, geen fouten!"); q.setAttribute("aria-pressed","false");
+    onComplete:s=>{ if(s.totalMistakes<=X_DRAW_MAX && xpFresh(d0)) xpAdd(15, "kd:"+d0.id, false, 1); msg(s.totalMistakes?`Klaar, met ${s.totalMistakes} ${s.totalMistakes===1?"fout":"fouten"}`:"Perfect, geen fouten!"); q.setAttribute("aria-pressed","false");
       if(W) W.showOutline();
       // na even kijken terug naar de gewone kaart
       if($("bcell")?.classList.contains("big")) setTimeout(()=>{ if(cur===d0 && $("quiz")?.getAttribute("aria-pressed")!=="true"){ const m=$("swmsg")?.textContent; setBig(false); msg(m||""); } },1600); }});
@@ -1658,7 +1666,8 @@ function rate(r){
   undoSnap = {d:cur, queue:queue.slice(), srs:srs[id] && {...srs[id]}, hard:hard.has(id), days:{...days}, hist:hist[dayNo()], les:st.les, xp:JSON.stringify(XP), xpPend};
   undoShow(true);
   if(r===1) queue.splice(Math.min(3,queue.length),0,cur);   // Nog niet: zo meteen nog eens
-  srsSet(cur, r); practiced(); if(r>=2) xpAdd(10, id); playFx(r>=3 ? "good" : r===1 ? "bad" : "mid");
+  const fresh = xpFresh(cur);
+  srsSet(cur, r); practiced(); if(r>=2 && fresh) xpAdd(5, "k:"+id, false, 1); playFx(r>=3 ? "good" : r===1 ? "bad" : "mid");
   const was=st.les; chips(); if(was!==st.les){ build(); return; }
   next(); cardInView();
 }
@@ -4647,16 +4656,18 @@ function xpLoad(){
 let XP = xpLoad();
 const saveXp = () => store.set("hz-xp", XP);
 const jjAcc = () => XP_EXTRAS.some(e=>e[0]===XP.acc && xpLevel(XP.xp).L>=e[1]) ? XP.acc : "";
+// Kaarten: XP alleen voor een kaart die vandaag aan de beurt is of nog nieuw is (niet-geplande kaarten drillen = 0 XP)
+const xpFresh = d => !!d && (!srs[d.id] || isDue(d));
 const xpKey = d => d && d.id!=null ? d.id : "z:" + ((d && d.hz) || "");
 let xpPend = 0, xpPt = null;   // level-up dat nog getoond moet worden; waar je het laatst tikte (daar komt de +10)
 document.addEventListener("pointerdown", e=>{ xpPt = [e.clientX, e.clientY]; }, true);
 document.addEventListener("keydown", ()=>{ xpPt = null; }, true);
-// n XP erbij; key = kaart of vraag (max. 3 keer per dag), null = geen grens (dagdoel, woord van de dag).
+// n XP erbij; key = kaart of vraag (max. cap = 3 keer per dag), null = geen grens (dagdoel, woord van de dag).
 // quiet: geen +10 laten zien (het examen toont één som). Geeft terug hoeveel XP er echt bij kwam.
-function xpAdd(n, key, quiet){
+function xpAdd(n, key, quiet, cap = XP_CAP){
   if(!(n>0)) return 0;
   const t = dayNo(); if(XP.day!==t){ XP.day = t; XP.per = {}; }
-  if(key!=null){ const k = String(key); if((XP.per[k]||0) >= XP_CAP) return 0; XP.per[k] = (XP.per[k]||0) + 1; }
+  if(key!=null){ const k = String(key); if((XP.per[k]||0) >= cap) return 0; XP.per[k] = (XP.per[k]||0) + 1; }
   XP.xp += n;
   const L = xpLevel(XP.xp).L;
   if(L > XP.shown){
@@ -4703,13 +4714,24 @@ setInterval(lvMaybe, 800);
 // Raden in pinyin (toonnummers of toontekens); alleen woorden uit CHIN1 tellen. Per lettergreep 3 blokjes: beginklank,
 // slotklank en toon (neutraal = 5). Groen = juist op deze lettergreep, geel = zit in de andere lettergreep, grijs = komt niet voor.
 // Opslag: localStorage hz-wotd = {days:{nummer:{g:["lao3shi1", ...], hint, done, won, xp}}, streak, best, last: nummer van de laatste gewonnen dag}
-const WD_TRIES = 6, WD_HINT = 3, WD_START = dayOf(new Date(2026, 11, 1).getTime());
+const WD_TRIES = 6, WD_START = dayOf(new Date(2026, 11, 1).getTime());
 const WD_INI = ["zh","ch","sh","b","p","m","f","d","t","n","l","g","k","h","j","q","x","r","z","c","s","y","w"];
 // "lao", 3 -> {i:"l", f:"ao", t:3}
 function wdSyl(b, t){ const i = WD_INI.find(x=>b.startsWith(x) && b.length>x.length) || ""; return {i, f:b.slice(i.length), t:t||5}; }
 const wdKeyOf = S => S.map(s=>s.i+s.f+s.t).join("");
 const wdParse = k => [...k.matchAll(/([a-z]+)([1-5])/g)].map(m=>wdSyl(m[1], +m[2]));
-let WDL = null;
+let WDL = null, WDT = null;
+// de volle tonen die een teken zelf heeft (生 sheng1): bij een neutrale toon mag je die ook typen, de blokjes tonen 5
+function wdOwn(c, b){
+  if(!WDT){
+    WDT = new Map();
+    for(const d of [...DK.c, ...DK.w, ...ZINL]){
+      const cs = [...d.hz].filter(isHan), ss = sylInfo(d.py.split("/")[0]); if(cs.length!==ss.length) continue;
+      cs.forEach((ch,i)=>{ const [x,t] = ss[i]; if(t){ const k = ch+x; if(!WDT.has(k)) WDT.set(k, new Set()); WDT.get(k).add(t); } });
+    }
+  }
+  return [...(WDT.get(c+b) || [])].join("");
+}
 function wdList(){
   if(WDL) return WDL;
   WDL = [];
@@ -4718,7 +4740,8 @@ function wdList(){
     const vs = pyVariants(d.py).map(sylInfo).filter(s=>s.length===2 && s.every(([b])=>/^[a-z]+$/.test(b)));
     if(!vs.length) continue;
     // ook de toonvarianten van 一 en 不 tellen als hetzelfde woord
-    const re = vs.map(S=>new RegExp("^"+S.map(([b,t])=>b+(t===0 ? "[05]?" : b==="bu"&&(t===2||t===4) ? "[24]" : b==="yi"&&t!==3 ? "[124]" : String(t))).join("")+"$"));
+    const cs = cjk(d);
+    const re = vs.map(S=>new RegExp("^"+S.map(([b,t],k)=>b+(t===0 ? "[05"+wdOwn(cs[k], b)+"]?" : b==="bu"&&(t===2||t===4) ? "[24]" : b==="yi"&&t!==3 ? "[124]" : String(t))).join("")+"$"));
     WDL.push({d, S:vs[0].map(([b,t])=>wdSyl(b,t)), re, letters:vs.map(S=>S.map(x=>x[0]).join(""))});
   }
   return WDL;
@@ -4777,7 +4800,7 @@ function wdView(){
     body = `<form class="tform wdform" id="wdform" autocomplete="off"><input id="wdin" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="bv. lao3shi1" aria-label="Je gok in pinyin"><button class="go" type="submit">Raad</button></form>`
       + `<div class="wdtones" role="group" aria-label="Toon toevoegen">${["ā","á","ǎ","à"].map((m,k)=>`<button type="button" class="chip" data-wdtone="${k+1}" aria-label="Toon ${k+1}">${k+1} <span>${m}</span></button>`).join("")}</div>`
       + `<p class="wdmsg" id="wdmsg" aria-live="polite">${wd.msg || `Nog ${left} ${left===1?"poging":"pogingen"}.`}</p>`
-      + (wd.g.length >= WD_HINT ? (wd.hint ? `<p class="wdhintt">Betekenis: <b>${esc(d.nl)}</b></p>` : `<button class="chip" type="button" id="wdhint">Hint: toon de betekenis</button>`) : "");
+      + (wd.hint ? `<p class="wdhintt">Betekenis: <b>${esc(d.nl)}</b></p>` : `<button class="chip" type="button" id="wdhint">Hint: toon de betekenis</button>`);
   } else {
     const xp = wd.daily && wd.won ? (WD.days[wd.n]?.xp || 0) : 0;
     body = `<p class="wdres">${wd.won ? `Geraden in ${wd.g.length} / ${WD_TRIES}!` : "Helaas, niet geraden. Het woord was:"}${xp ? ` <b class="wdxp">+${xp} XP</b>` : ""}</p>`

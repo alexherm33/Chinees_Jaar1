@@ -5,7 +5,7 @@
 // - strokes.json, iconen en lettertypes (fonts/): bewaarde versie meteen, op de achtergrond bijwerken.
 // - Woordenboek (dict/*.json): pas bewaard als je een woord opzoekt, daarna werkt dat stukje ook offline.
 // Verander CORE_CACHE (v1 -> v2) als je de lijst CORE aanpast.
-const CORE_CACHE = "hanzi-core-v9", AUDIO = "hanzi-audio", FONTS = "hanzi-fonts", DICT = "hanzi-dict";
+const CORE_CACHE = "hanzi-core-v10", AUDIO = "hanzi-audio", FONTS = "hanzi-fonts", DICT = "hanzi-dict";
 const CORE = ["./", "strokes.json", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 // Lettertypes (fonts/, eigen server): fonts.css en elk bestand dat erin staat, zodat alles ook offline werkt.

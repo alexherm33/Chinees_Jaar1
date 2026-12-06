@@ -14,7 +14,8 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen, Oefenbl
   die kaarten te openen. Bovenaan je **level** met een XP-balk, en een kaart **Woord van de dag**.
 - **XP en levels**: een juist antwoord geeft 10 XP; Typen, zelf een teken tekenen (hoogstens 2 fouten) en spreken
   (Rollenspel, uitspraak controleren op een kaart) 15 XP; het Examen 20 XP per juiste vraag bij het inleveren. Een fout
-  geeft 0, er gaat nooit iets af. Dagdoel gehaald: 50 XP plus 5 per dag van je reeks (hoogstens 50 extra). Dezelfde kaart
+  geeft 0, er gaat nooit iets af. Kaarten: 5 XP per kaart die vandaag aan de beurt of nieuw is (één keer per dag), en
+  15 XP voor zelf tekenen op zo'n kaart; kaarten herhalen die niet aan de beurt zijn geeft geen XP. Dagdoel gehaald: 50 XP plus 5 per dag van je reeks (hoogstens 50 extra). Dezelfde kaart
   of vraag geeft hoogstens 3 keer XP per dag. Level n naar n+1 kost 100 + 50·(n−1) XP. Titels: Lv 1 新手 Beginner,
   Lv 5 学生 Student, Lv 10 熊猫 Panda, Lv 15 龙 Draak, Lv 20 大师 Meester, Lv 25 宗师 Grootmeester, Lv 30 传奇 Legende.
   Bij een juist antwoord stijgt even *+10 XP* op (niet bij Minder beweging of in de lichte modus); bij een nieuw level
@@ -113,8 +114,8 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen, Oefenbl
 - **Woord van de dag** (`#spelen/woord`, ook als kaart bij Vandaag): elke dag één woord van 2 lettergrepen uit
   CHIN1, voor iedereen hetzelfde (gekozen uit de datum en een vaste husseling van de woordenlijst). Je hebt 6 pogingen
   en typt pinyin met toonnummers of toontekens (op een gsm ook knoppen 1 tot 4). Alleen woorden uit CHIN1 tellen. Per
-  lettergreep 3 blokjes: beginklank, slotklank en toon (neutraal = 5); groen ✓ = juist op die lettergreep, geel ~ = zit
-  in de andere lettergreep, grijs ✗ = komt niet voor. Na 3 pogingen een hint (de betekenis). Op het einde het woord met
+  lettergreep 3 blokjes: beginklank, slotklank en toon (neutraal = 5; je mag een neutrale toon ook met de volle toon van het teken typen, xue2sheng1 = xue2sheng); groen ✓ = juist op die lettergreep, geel ~ = zit
+  in de andere lettergreep, grijs ✗ = komt niet voor. Een hint (de betekenis) kan meteen. Op het einde het woord met
   uitspraak en betekenis, *Voeg toe aan mijn kaarten* (bij Moeilijk) en *Delen* (bv. `Woord van de dag #12 · 3/6` met
   de gekleurde blokjes, zonder het antwoord). Een eigen reeks; 60 XP min 10 per extra poging. *Oefenen met een ander
   woord* geeft willekeurige woorden, zonder reeks of XP. Opslag: `hz-wotd` (gaat mee in de back-up).
@@ -250,12 +251,12 @@ test, dan gaat er niets online en blijft de vorige versie staan. De test kijkt o
 - de pagina laadt zonder fouten, en elk tabblad en onderdeel inhoud toont;
 - elke oefening (Vandaag, Toets, Luisteren, Typen, Getallen, Grammatica, Memory, Zinpuzzel, Wereld,
   Bouw het teken, ook met Woorden, Restaurant) tot het eindscherm loopt;
-- XP klopt (juist 10, fout 0, Typen 15, max. 3 keer per kaart per dag, dagdoel 50 plus reeksbonus tot 50), de levels
+- XP klopt (juist 10, fout 0, Typen 15, max. 3 keer per kaart per dag, Kaarten 5 alleen voor geplande of nieuwe kaarten, dagdoel 50 plus reeksbonus tot 50), de levels
   en het venster bij een nieuw level met de strohoed, de kaart Jij bij Instellingen, de *+10* (niet bij Minder beweging)
   en 10 XP per gekende kaart voor wie de app al gebruikte. Elke andere test zet `hz-xp` op "al gevierd", zodat er geen
   venster midden in een test opent;
 - Woord van de dag: hetzelfde woord in een andere browser, alleen CHIN1-woorden, de kleuren en symbolen per blokje,
-  de hint na 3 pogingen (ook na herladen), winnen met toontekens (XP en reeks), delen zonder het antwoord, Voeg toe,
+  de hint meteen (ook na herladen), een neutrale toon met de volle toon getypt (telt, blokje toont 5), winnen met toontekens (XP en reeks), delen zonder het antwoord, Voeg toe,
   Nog een zonder XP, verliezen na 6 pogingen, en dat alles op 375 px past;
 - het Examen elk soort vraag toont en juist rekent (ook een getekend teken), eerst vraagt of je wilt
   inleveren als er nog vragen open zijn, 20 / 20 geeft, de score bewaart en vanzelf inlevert als de tijd op is;
@@ -318,7 +319,7 @@ Zie je toch de oude versie, sluit de app dan helemaal af en open ze opnieuw.
 Bij Instellingen staat **Versie**: het nummer van de publicatie, met de datum en het uur
 (GitHub vult dat zelf in, bv. `57 (04-12-2026 21:30)`). Zo zie je of je klasgenoten de nieuwste versie hebben.
 Lokaal geopend staat er *lokaal (nog niet gepubliceerd)*.
-Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v9`, dan `v10`).
+Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v10`, dan `v11`).
 De lettertypes neemt de service worker zelf uit `fonts/fonts.css`: daarvoor hoeft niets te veranderen.
 Verander je een bestaande opname (ander teken in `tools/speak.json`), zet die dan in
 `AUDIO_STALE` in `site/sw.js`: zo gooit de app de oude opname meteen weg. GitHub maakt

@@ -91,14 +91,16 @@ desired retention 0.9.
 
 - `xpAdd(n, key, quiet)` is the only way to give XP. `key` is a card id (or `"q:…"`, `"z:"+hz`, `"rp:"+hz`, `"r:"+order`):
   at most `XP_CAP` (3) times per key per day; `null` = no cap (daily goal, Woord van de dag). Never subtract XP.
-- Amounts: correct 10; Typen, Kaarten Zelf tekenen (≤ `X_DRAW_MAX` mistakes) and speaking (Rollenspel, `chkJudge`) 15;
+- Amounts: correct 10; Kaarten rating (Bijna or better) 5, only for cards that are due or new (`xpFresh`), key `"k:"+id`
+  with cap 1 (`xpAdd`'s 4th argument); Kaarten Zelf tekenen 15 (≤ `X_DRAW_MAX` mistakes), same rule, key `"kd:"+id`; Typen and speaking (Rollenspel, `chkJudge`) 15;
   Examen 20 per correct question at hand-in (one summed `xpFly`); daily goal in `practiced()` 50 + min(50, 5 × streak).
 - Levels: `xpNeed(n) = 100 + 50(n-1)`, `XP_TITLES`, `XP_EXTRAS` (every 5 levels; drawn in `jiaojiao()` via `jjAcc()`).
   Level-up dialog `#lvdlg` via `lvMaybe()` only when no exercise runs (`ex` null; polled every 800 ms).
 - Storage `hz-xp` = `{xp, day, per, shown, acc}`; first load without it: 10 XP per known card. Kaarten Undo restores XP.
 - Woord van de dag (`gview` `woord`, `wdView`): `wdList()` = 2-syllable `DK.w` words; `wdOfDay(n)` uses a fixed
   mulberry32 shuffle (seed 20261201) and `wdNo()` = days since `WD_START` + 1. Changing the word list changes the order.
-  Storage `hz-wotd`; the open game is `wd` (not `ex`). Both keys are in `BK_KEYS`.
+  Neutral tones: the regex also accepts the character's own full tone (`wdOwn`, built from all cards and sentences); the
+  guess is stored as tone 5. The hint is available from the first try. Storage `hz-wotd`; the open game is `wd` (not `ex`). Both keys are in `BK_KEYS`.
 - Tests: `beforeEach` sets `hz-xp` with `shown: 999` so no level-up dialog opens in other tests.
 
 ## Data files
