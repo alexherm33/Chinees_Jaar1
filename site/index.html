@@ -2508,7 +2508,16 @@ const ZIN = [
     ["B","今天星期三。","jīntiān xīngqīsān.","Vandaag is het woensdag."],
     ["A","你的生日是几月几号？","nǐ de shēngrì shì jǐ yuè jǐ hào?","Wanneer is je verjaardag?"],
     ["B","我的生日是五月八号。你呢？","wǒ de shēngrì shì wǔ yuè bā hào. nǐ ne?","Mijn verjaardag is op 8 mei. En die van jou?"],
-    ["A","我的生日是十月三号。","wǒ de shēngrì shì shí yuè sān hào.","Mijn verjaardag is op 3 oktober."]]}
+    ["A","我的生日是十月三号。","wǒ de shēngrì shì shí yuè sān hào.","Mijn verjaardag is op 3 oktober."]]},
+  {t:"Heb je…?", l:[
+    ["A","你有哥哥吗？","nǐ yǒu gēge ma?","Heb je een oudere broer?"],
+    ["B","没有。我有一个姐姐。你呢？","méiyǒu. wǒ yǒu yí ge jiějie. nǐ ne?","Nee. Ik heb een oudere zus. En jij?"],
+    ["A","我没有哥哥，也没有姐姐。","wǒ méiyǒu gēge, yě méiyǒu jiějie.","Ik heb geen oudere broer en ook geen oudere zus."],
+    ["B","你有弟弟妹妹吗？","nǐ yǒu dìdi mèimei ma?","Heb je jongere broers of zussen?"],
+    ["A","有，我有一个妹妹。","yǒu, wǒ yǒu yí ge mèimei.","Ja, ik heb een jongere zus."],
+    ["B","你今天有时间吗？","nǐ jīntiān yǒu shíjiān ma?","Heb je vandaag tijd?"],
+    ["A","没有时间，我今天很忙。","méiyǒu shíjiān, wǒ jīntiān hěn máng.","Nee, ik heb vandaag geen tijd, ik heb het druk."],
+    ["B","没关系！","méi guānxi!","Geeft niet!"]]}
 ];
 ZIN.forEach((g,i)=>{ g.items = g.l.map((l,j)=>({sid:`s${i+1}-${j+1}`, who:l[0], hz:l[1], py:l[2], nl:l[3]})); });
 const ZINL = ZIN.flatMap(g=>g.items);
@@ -4382,6 +4391,8 @@ const GRAM = [
     s:["他很帅！","饺子很好吃！","很饿！我要吃饺子。"], w:"很", alt:["是","吗","的"]},
   {h:"不", t:"niet", e:"不 <i>bù</i> staat vóór het werkwoord of het bijvoeglijk naamwoord. Voor een 4e toon wordt het <i>bú</i>: 不是 <i>bú shì</i>.",
     s:["我不太忙。","不说。我说汉语。","不是，那是我弟弟。"], w:"不", alt:["很","吗","是"]},
+  {h:"没有", t:"niet hebben, er is geen", e:"有 <i>yǒu</i> = hebben, er is. \"Niet hebben\" is altijd 没有 <i>méiyǒu</i>, nooit 不有. Op een vraag met 有 antwoord je kort met 有 (ja) of 没有 (nee). 没关系 <i>méi guānxi</i> betekent \"het geeft niet\".",
+    s:["我没有哥哥，也没有姐姐。","没有时间，我今天很忙。","没有。我有一个姐姐。你呢？"], w:"没有", alt:["不有","不","有"]},
   {h:"也", t:"ook", e:"也 <i>yě</i> staat vóór het werkwoord (of vóór 很), nooit achteraan zoals \"ook\" in het Nederlands.",
     s:["我也很高兴！"], w:"也", alt:["吗","的","几"]},
   {h:"是", t:"zijn (tussen twee dingen)", e:"是 <i>shì</i> zet je tussen twee zelfstandige naamwoorden: ik ben Belg, dit is mijn mama.",

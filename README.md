@@ -63,7 +63,7 @@ Onder Oefenen kies je Kaarten, Toets, Luisteren, Tonen, Typen, Getallen, Oefenbl
   Ook hier kun je jezelf opnemen. Bij **Rollenspel** speelt de app de ene persoon en
   zeg jij de zinnen van de andere; de spraakherkenning van je browser kijkt of je de
   juiste woorden zegt (Chrome, Edge, Safari; anders kijk je zelf). Gratis, geen account nodig.
-  Bij **Grammatica** staan 10 zinspatronen (吗, 呢, 很, 不, 也, 是, 的, vraagwoorden, 要, 请)
+  Bij **Grammatica** staan 11 zinspatronen (吗, 呢, 很, 不, 没有, 也, 是, 的, vraagwoorden, 要, 请)
   met een korte uitleg en de zinnen uit de dialogen; oefenen doe je door het ontbrekende
   woord te kiezen. De uitleg is zelf geschreven: kijk ze na met de cursus.
 - **Spelen**: **Memory** (zoek het teken bij de betekenis, de pinyin of de klank) en
@@ -294,7 +294,7 @@ Zie je toch de oude versie, sluit de app dan helemaal af en open ze opnieuw.
 Bij Instellingen staat **Versie**: het nummer van de publicatie, met de datum en het uur
 (GitHub vult dat zelf in, bv. `57 (04-12-2026 21:30)`). Zo zie je of je klasgenoten de nieuwste versie hebben.
 Lokaal geopend staat er *lokaal (nog niet gepubliceerd)*.
-Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v7`, dan `v8`).
+Pas je de lijst `CORE` in `site/sw.js` aan, verhoog dan ook het nummer in `CORE_CACHE` (nu `hanzi-core-v8`, dan `v9`).
 De lettertypes neemt de service worker zelf uit `fonts/fonts.css`: daarvoor hoeft niets te veranderen.
 Verander je een bestaande opname (ander teken in `tools/speak.json`), zet die dan in
 `AUDIO_STALE` in `site/sw.js`: zo gooit de app de oude opname meteen weg. GitHub maakt

@@ -1536,3 +1536,21 @@ test("offline: na één bezoek opent de app zonder internet, met kaarten en oefe
   await expect(exv(page).locator("#fb")).not.toBeEmpty();
   await context.setOffline(false);
 });
+
+test("Grammatica: 没有 (niet hebben) met uitleg, voorbeeldzinnen en oefenvragen; dialoog Heb je…? bij Lezen", async ({ page }) => {
+  await open(page);
+  await tab(page, "zin");
+  await page.locator('[data-zview="read"]').first().click();
+  await expect(exv(page)).toContainText("Heb je…?");
+  await expect(exv(page)).toContainText("我没有哥哥，也没有姐姐。");
+  await page.locator('[data-zview="gram"]').first().click();
+  const g = exv(page).locator("details.gram").filter({ has: page.locator("summary", { hasText: "没有" }) });
+  await expect(g).toHaveCount(1);
+  await g.locator("summary").click();
+  await expect(g).toContainText("nooit 不有");
+  await expect(g.locator(".gline")).toHaveCount(2);
+  // de oefenvragen met 没有: elke zin uit de dialogen gevonden, 不有 als foute keuze
+  const qs = await page.evaluate(() => JSON.parse(window.__hz(`JSON.stringify(gramQs().filter(q=>q.w==="没有").map(q=>[q.blank, q.alt]))`)));
+  expect(qs.length).toBe(3);
+  for (const [blank, alt] of qs) { expect(blank).toContain("＿＿"); expect(alt).toContain("不有"); }
+});
